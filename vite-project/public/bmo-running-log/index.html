@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running log · TrainPace</title>
+<!-- Design review used Unslop by Damir Sokolovsky, CC BY 4.0: https://github.com/heydamir/unslop -->
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <span class="brand">TrainPace</span>
+    <nav id="log-nav" aria-label="Page sections" hidden><a href="#history" aria-current="location">History</a><a href="#bmo">BMO</a><a href="#activity">Activities</a></nav>
+    <button class="button" id="import-btn" type="button" hidden>Import FIT files</button>
+    <input id="files" type="file" accept=".fit" multiple hidden>
+  </div>
+</header>
+<section class="wrap setup" id="compare-setup" aria-labelledby="setup-title">
+  <h1 id="setup-title">Compare your BMO half marathons</h1>
+  <p class="sub">Load your 2025 and 2026 race files to map where you gained or lost time. FIT files are processed in this browser.</p>
+  <form id="compare-form">
+    <label>BMO 2025 FIT file<input type="file" id="race-2025" accept=".fit" required></label>
+    <label>BMO 2026 FIT file<input type="file" id="race-2026" accept=".fit" required></label>
+    <button class="button" type="submit">Compare races</button>
+  </form>
+  <p id="compare-status" class="sub" role="status"></p>
+</section>
+<main class="wrap" id="running-log" hidden>
+  <section id="history" class="hero" aria-labelledby="page-title">
+    <div><h1 id="page-title">Your running log</h1><p id="intro">Compare your early runs with the pace you held at BMO.</p></div>
+    <div class="benchmark"><span>BMO Half Marathon · May 3, 2026</span><strong id="benchmark-time"></strong><small id="benchmark-pace"></small></div>
+  </section>
+  <div class="import-status"><p id="status" role="status"><strong>2 runs loaded.</strong> Import older runs to fill in your history.</p><span>Files stay on this device</span></div>
+  <ul class="issues" id="issues" aria-label="Import issues"></ul>
+
+  <section class="section" aria-labelledby="moments-title">
+    <h2 id="moments-title">Running milestones</h2>
+    <div class="ledger">
+      <article class="entry" id="first-card"></article>
+      <article class="entry" id="middle-card"></article>
+      <article class="entry" id="pace-card"></article>
+    </div>
+  </section>
+
+  <section class="section race-section" id="bmo" aria-labelledby="bmo-title">
+    <h2 id="bmo-title">BMO 2026 · <span id="race-difference"></span></h2>
+    <p class="sub" id="race-summary"></p>
+    <div class="race-grid">
+      <div class="panel split-panel">
+        <h3>Where the race changed</h3>
+        <table class="split key-splits" aria-label="Biggest segment changes from BMO 2025 to 2026">
+          <thead><tr><th scope="col">Segment</th><th scope="col">2026 difference</th></tr></thead>
+          <tbody id="key-splits"></tbody>
+        </table>
+      </div>
+      <figure class="panel gap-panel">
+        <figcaption><h3>Cumulative time gap vs 2025</h3><p class="legend">Above zero means 2026 was behind</p></figcaption>
+        <canvas id="gap-chart" role="img" aria-label="Cumulative 2026 time gap versus 2025"></canvas>
+        <p class="fine" id="race-chart-summary"></p>
+      </figure>
+    </div>
+    <section class="course-inspector" aria-labelledby="course-title">
+      <h3 id="course-title">Where the races differed</h3>
+      <div class="course-controls" id="course-controls" role="group" aria-label="Highlight a course section">
+        <button class="button secondary" type="button" data-section="late" aria-pressed="true">Km 18–21</button>
+        <button class="button secondary" type="button" data-section="18" aria-pressed="false">Km 18–19</button>
+        <button class="button secondary" type="button" data-section="19" aria-pressed="false">Km 19–20</button>
+        <button class="button secondary" type="button" data-section="20" aria-pressed="false">Km 20–21</button>
+        <button class="button secondary" type="button" data-section="14" aria-pressed="false">Km 14–15</button>
+        <button class="button secondary" type="button" data-section="full" aria-pressed="false">Full course</button>
+      </div>
+      <p class="course-selection" id="course-selection" role="status"></p>
+      <div class="course-visuals">
+        <figure>
+          <figcaption><h4>Course map</h4><p class="legend" id="course-map-legend">Red marks the selected kilometres</p></figcaption>
+          <canvas id="course-map" role="img" aria-label="Course map of the selected BMO section"></canvas>
+        </figure>
+        <figure>
+          <figcaption><h4>Recorded elevation</h4><p class="legend">2026 solid · 2025 dashed · highlighted band shows the selected kilometres</p></figcaption>
+          <canvas id="elevation-profile" role="img" aria-label="Elevation profiles of the selected BMO section for 2025 and 2026"></canvas>
+        </figure>
+      </div>
+      <p class="fine course-sources">Route from the 2026 activity. Elevation traces are GPS-matched, smoothed watch readings. <a href="https://bmovanmarathon.ca/halfmarathon">RUNVAN turn-by-turn</a> · <a href="https://opendata.vancouver.ca/pages/licence/">Contains information licensed under the Open Government Licence – Vancouver</a>.</p>
+    </section>
+    <details class="all-splits">
+      <summary>All kilometre differences</summary>
+      <table class="split" aria-label="Every matched segment and its time difference">
+        <thead><tr><th scope="col">Segment</th><th scope="col">2026 difference</th><th scope="col">2025</th><th scope="col">2026</th></tr></thead>
+        <tbody id="all-splits"></tbody>
+      </table>
+      <p class="fine split-notes">GPS-matched split estimates. Differences use split times before rounding.</p>
+    </details>
+  </section>
+
+  <section class="section" id="activity" aria-labelledby="activity-title">
+    <div class="section-head"><div><h2 id="activity-title">Activities</h2><p class="sub">Recorded distance and watch time</p></div><button class="button secondary" id="clear-btn" type="button" hidden>Clear imported runs</button></div>
+    <ul id="timeline" class="timeline"></ul>
+    <button class="button secondary more" id="more-btn" type="button" hidden>Show all runs</button>
+  </section>
+</main>
+<script src="./fit.js" defer></script>
+<script src="./map-data.js" defer></script>
+<script src="./comparison.js" defer></script>
+<script src="./running-log.js" defer></script>
+<script src="./page.js" defer></script>
+</body>
+</html>
