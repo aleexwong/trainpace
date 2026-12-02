@@ -1520,6 +1520,300 @@ export const calculatorSeoPages: SeoPageConfig[] = [
   },
 
   // ===========================================================================
+  // Goal-time gap fill. Paces, zones and equivalents come from the app's own
+  // calculateTrainingPaces() and VDOT predictRaceTime(), so the page and the
+  // calculator beside it agree.
+  // ===========================================================================
+  {
+    id: generatePageId('pace', 'sub-22-5k-pace'),
+    slug: 'sub-22-5k-pace',
+    tool: 'pace',
+    path: '/calculator/sub-22-5k-pace',
+    title: 'Sub-22 Minute 5K Pace - Splits + Training Zones | TrainPace',
+    description:
+      'Sub-22 5K pace guide. Required pace is 4:24/km (7:04/mi). Training zones, track splits, and workouts to break 22 minutes.',
+    h1: 'Sub-22 Minute 5K Pace',
+    intro:
+      'Breaking 22 minutes requires 4:24/km (7:04/mi), or 1:45 per 400m lap. It sits between a solid first-year time and the sub-20 benchmark, and it rewards steady pacing more than a fast start.',
+    bullets: [
+      'Required pace: 4:24/km or 7:04/mile',
+      'Splits: 1:45 per 400m, 8:48 at 2 km, 13:12 at 3 km',
+      'Calculator easy range for this goal: 5:16-5:43/km',
+      'Equivalent fitness: about 45:37 for 10K (VDOT 44.5)',
+    ],
+    cta: { href: '/calculator', label: 'Calculate Sub-22 Training Paces' },
+    initialInputs: { distance: '5', minutes: '21', seconds: '59' },
+    faq: [
+      {
+        question: 'What pace do I need for a sub-22 5K?',
+        answer:
+          'An average of 4:24 per km or 7:04 per mile. Many runners aim for 4:22/km so a slow kilometre does not cost the goal.',
+      },
+      {
+        question: 'What 10K time suggests I can break 22 minutes for 5K?',
+        answer:
+          'By VDOT equivalence, a 22:00 5K matches about 45:37 for 10K and 1:41 for the half marathon. If your recent 10K is near 45-46 minutes, sub-22 is a realistic target.',
+      },
+      {
+        question: 'What workouts help break 22 minutes?',
+        answer:
+          'Intervals of 400m-1 km at 3:57-4:24/km with equal-time jog recovery, one tempo run at 4:10-4:37/km, and mostly easy running at 5:16-5:43/km. Those are the ranges the TrainPace calculator gives for a 22:00 5K.',
+      },
+    ],
+    howTo: {
+      name: 'How to run a sub-22 5K',
+      description: 'Training approach for breaking 22 minutes.',
+      steps: [
+        { name: 'Set zones from a current time', text: 'Enter a recent 5K or 10K in the calculator and train at those paces, not goal pace.' },
+        { name: 'Run one interval session a week', text: 'Repeat 400m-1 km at interval pace with equal jog recovery.' },
+        { name: 'Add a tempo run', text: 'Hold tempo pace for 15-25 minutes once a week.' },
+        { name: 'Pace the race evenly', text: 'Pass 1 km at about 4:24, not 4:10. The last kilometre is where sub-22 is decided.' },
+      ],
+    },
+    relatedPageIds: ['pace:sub-20-5k-pace', 'pace:sub-25-5k-pace'],
+  },
+  {
+    id: generatePageId('pace', 'sub-35-10k-pace'),
+    slug: 'sub-35-10k-pace',
+    tool: 'pace',
+    path: '/calculator/sub-35-10k-pace',
+    title: 'Sub-35 Minute 10K Pace - Splits + Training Zones | TrainPace',
+    description:
+      'Sub-35 10K pace guide. Required pace is 3:30/km (5:37/mi). Training zones, splits, and the workouts behind a sub-35 10K.',
+    h1: 'Sub-35 Minute 10K Pace',
+    intro:
+      'Breaking 35 minutes requires 3:30/km (5:37/mi) for the full 10 km, which is 17:30 through 5K. It is a competitive club-level time that usually takes years of consistent volume and structured speed work.',
+    bullets: [
+      'Required pace: 3:30/km or 5:37/mile',
+      'Splits: 17:30 at 5 km, 1:24 per 400m',
+      'Calculator tempo range for this goal: 3:19-3:40/km',
+      'Equivalent fitness: about 16:52 for 5K and 1:17:19 for the half (VDOT 60.7)',
+    ],
+    cta: { href: '/calculator', label: 'Calculate Sub-35 Training Paces' },
+    initialInputs: { distance: '10', minutes: '34', seconds: '59' },
+    faq: [
+      {
+        question: 'What pace do I need for a sub-35 10K?',
+        answer:
+          'An average of 3:30 per km or 5:37 per mile, which is 17:30 at halfway.',
+      },
+      {
+        question: 'What 5K time suggests sub-35 10K fitness?',
+        answer:
+          'By VDOT equivalence, a 35:00 10K matches about 16:52 for 5K. A recent 5K near 17 minutes suggests sub-35 is within reach.',
+      },
+      {
+        question: 'How should I train for a sub-35 10K?',
+        answer:
+          'Combine threshold work at 3:19-3:40/km, intervals at 3:09-3:30/km, and a large base of easy running at 4:12-4:33/km. Those are the TrainPace calculator ranges for a 35:00 10K.',
+      },
+    ],
+    howTo: {
+      name: 'How to run a sub-35 10K',
+      description: 'Training approach for breaking 35 minutes.',
+      steps: [
+        { name: 'Build volume first', text: 'Sub-35 needs a consistent aerobic base, mostly at easy pace.' },
+        { name: 'Train threshold weekly', text: 'Run 20-30 minutes at tempo pace, continuous or as cruise intervals.' },
+        { name: 'Add VO2max intervals', text: 'Repeat 800m-1 km at interval pace with short jog recoveries.' },
+        { name: 'Race to halfway in 17:30', text: 'An even first half leaves room to close in the last 2 km.' },
+      ],
+    },
+    relatedPageIds: ['pace:sub-40-10k-pace', 'pace:sub-18-5k-pace'],
+  },
+  {
+    id: generatePageId('pace', 'sub-55-10k-pace'),
+    slug: 'sub-55-10k-pace',
+    tool: 'pace',
+    path: '/calculator/sub-55-10k-pace',
+    title: 'Sub-55 Minute 10K Pace - Splits + Training Zones | TrainPace',
+    description:
+      'Sub-55 10K pace guide. Required pace is 5:30/km (8:51/mi). Training zones and tips to break 55 minutes in the 10K.',
+    h1: 'Sub-55 Minute 10K Pace',
+    intro:
+      'Breaking 55 minutes requires 5:30/km (8:51/mi), or 27:30 at halfway. It is a natural next target once a sub-60 10K feels comfortable.',
+    bullets: [
+      'Required pace: 5:30/km or 8:51/mile',
+      'Splits: 27:30 at 5 km, 2:12 per 400m',
+      'Calculator easy range for this goal: 6:36-7:09/km',
+      'Equivalent fitness: about 26:29 for 5K (VDOT 35.8)',
+    ],
+    cta: { href: '/calculator', label: 'Calculate Sub-55 Training Paces' },
+    initialInputs: { distance: '10', minutes: '54', seconds: '59' },
+    faq: [
+      {
+        question: 'What pace do I need for a sub-55 10K?',
+        answer:
+          'An average of 5:30 per km or 8:51 per mile, which is 27:30 at 5 km.',
+      },
+      {
+        question: 'What 5K time suggests I can break 55 minutes for 10K?',
+        answer:
+          'By VDOT equivalence, a 55:00 10K matches about 26:29 for 5K and just over 2 hours for the half marathon.',
+      },
+      {
+        question: 'How fast should my easy runs be for a sub-55 10K?',
+        answer:
+          'The TrainPace calculator gives 6:36-7:09/km for easy running at this goal, about a minute per km slower than race pace. Most weekly running should feel conversational.',
+      },
+    ],
+    howTo: {
+      name: 'How to run a sub-55 10K',
+      description: 'Training approach for breaking 55 minutes.',
+      steps: [
+        { name: 'Run 3-4 times a week', text: 'Consistency matters more than any single workout at this level.' },
+        { name: 'Add one tempo run', text: 'Run 15-20 minutes at 5:13-5:46/km once a week.' },
+        { name: 'Extend the long run', text: 'Build an easy long run to 12-14 km so 10 km feels short.' },
+        { name: 'Start at goal pace', text: 'Hold 5:30/km for the first 5 km before speeding up.' },
+      ],
+    },
+    relatedPageIds: ['pace:sub-60-10k-pace', 'pace:sub-50-10k-pace'],
+  },
+  {
+    id: generatePageId('pace', 'sub-1-40-half-marathon-pace'),
+    slug: 'sub-1-40-half-marathon-pace',
+    tool: 'pace',
+    path: '/calculator/sub-1-40-half-marathon-pace',
+    title: 'Sub-1:40 Half Marathon Pace - Splits + Zones | TrainPace',
+    description:
+      'Sub-1:40 half marathon pace guide. Required pace is 4:44/km (7:37/mi). Training zones, splits, and equivalent race times.',
+    h1: 'Sub-1:40 Half Marathon Pace',
+    intro:
+      'Breaking 1:40 requires 4:44/km (7:37/mi) for 21.1 km. It is the step between the popular sub-1:45 goal and the sub-90 benchmark.',
+    bullets: [
+      'Required pace: 4:44/km or 7:37/mile',
+      'Splits: 23:41 at 5 km, 47:23 at 10 km, 1:11:05 at 15 km',
+      'Calculator tempo range for this goal: 4:30-4:58/km',
+      'Equivalent fitness: about 21:46 for 5K, 45:07 for 10K (VDOT 45.1)',
+    ],
+    cta: { href: '/calculator', label: 'Calculate Sub-1:40 Training Paces' },
+    initialInputs: { distance: '21.0975', hours: '1', minutes: '39', seconds: '59' },
+    faq: [
+      {
+        question: 'What pace do I need for a sub-1:40 half marathon?',
+        answer:
+          'An average of 4:44 per km or 7:37 per mile. That puts you through 10 km in about 47:23.',
+      },
+      {
+        question: 'What 10K time predicts a sub-1:40 half marathon?',
+        answer:
+          'By VDOT equivalence, a 1:40:00 half matches about 45:07 for 10K and 21:46 for 5K. A recent 10K under 45 minutes makes sub-1:40 a realistic goal.',
+      },
+      {
+        question: 'What marathon time does a 1:40 half suggest?',
+        answer:
+          'VDOT predicts about 3:28 from a 1:40 half, assuming you have done the long runs and fueling that a marathon needs.',
+      },
+    ],
+    howTo: {
+      name: 'How to run a sub-1:40 half marathon',
+      description: 'Training approach for breaking 1:40.',
+      steps: [
+        { name: 'Build the long run', text: 'Work up to 18-21 km at easy pace (5:41-6:09/km).' },
+        { name: 'Run threshold weekly', text: 'Hold 4:30-4:58/km for 20-30 minutes, continuous or broken.' },
+        { name: 'Practice goal pace', text: 'Include 6-10 km at 4:44/km inside a long run in the final month.' },
+        { name: 'Fuel and pace evenly', text: 'Take carbs around 45-60 minutes and pass 10 km near 47:20.' },
+      ],
+    },
+    relatedPageIds: ['pace:sub-1-45-half-marathon-pace', 'pace:sub-1-30-half-marathon-pace'],
+  },
+  {
+    id: generatePageId('pace', 'sub-2-45-marathon-pace'),
+    slug: 'sub-2-45-marathon-pace',
+    tool: 'pace',
+    path: '/calculator/sub-2-45-marathon-pace',
+    title: 'Sub-2:45 Marathon Pace - Splits + Training Zones | TrainPace',
+    description:
+      'Sub-2:45 marathon pace guide. Required pace is 3:54/km (6:17/mi). Training zones, splits, and the half marathon time it takes.',
+    h1: 'Sub-2:45 Marathon Pace',
+    intro:
+      'Breaking 2:45 requires 3:54/km (6:17/mi) for 42.2 km, about 1:22:30 at halfway. It is a sub-elite amateur goal built on high mileage, long marathon-pace sessions, and careful fueling.',
+    bullets: [
+      'Required pace: 3:54/km or 6:17/mile',
+      'Splits: 19:33 per 5 km, 1:22:30 at halfway',
+      'Calculator easy range for this goal: 4:41-5:05/km',
+      'Equivalent fitness: about 1:18:56 for the half, 35:43 for 10K (VDOT 59.3)',
+    ],
+    cta: { href: '/calculator', label: 'Calculate Sub-2:45 Training Paces' },
+    initialInputs: { distance: '42.195', hours: '2', minutes: '44', seconds: '59' },
+    faq: [
+      {
+        question: 'What pace do I need for a sub-2:45 marathon?',
+        answer:
+          'An average of 3:54 per km or 6:17 per mile, with the halfway mark at about 1:22:30.',
+      },
+      {
+        question: 'What half marathon time do I need for a sub-2:45 marathon?',
+        answer:
+          'By VDOT equivalence, a 2:45 marathon matches about 1:18:56 for the half. That assumes full marathon training; a fast half alone does not guarantee the marathon.',
+      },
+      {
+        question: 'How should I fuel a 2:45 marathon?',
+        answer:
+          'Plan carbohydrate across the whole race rather than waiting until late. Use the TrainPace fuel planner to estimate carbs per hour and gel timing for your finish time, and rehearse it in long runs.',
+      },
+    ],
+    howTo: {
+      name: 'How to run a sub-2:45 marathon',
+      description: 'Training approach for breaking 2:45.',
+      steps: [
+        { name: 'Prove the half first', text: 'Race a half near 1:19 or faster during the build.' },
+        { name: 'Run long marathon-pace sessions', text: 'Build to 16-25 km at 3:54/km inside long runs.' },
+        { name: 'Keep easy days easy', text: 'Most mileage at 4:41-5:05/km so the key sessions stay high quality.' },
+        { name: 'Fuel and pace evenly', text: 'Pass halfway near 1:22:30 and follow a practiced fueling plan.' },
+      ],
+    },
+    relatedPageIds: ['pace:sub-3-marathon-pace', 'pace:sub-1-20-half-marathon-pace'],
+  },
+  {
+    id: generatePageId('pace', 'sub-3-10-marathon-pace'),
+    slug: 'sub-3-10-marathon-pace',
+    tool: 'pace',
+    path: '/calculator/sub-3-10-marathon-pace',
+    title: 'Sub-3:10 Marathon Pace - Splits + Training Zones | TrainPace',
+    description:
+      'Sub-3:10 marathon pace guide. Required pace is 4:30/km (7:14/mi). Training zones, splits, and the half marathon time it takes.',
+    h1: 'Sub-3:10 Marathon Pace',
+    intro:
+      'Breaking 3:10 requires 4:30/km (7:14/mi), a round 22:30 per 5 km and 1:35 at halfway. The even numbers make it one of the easiest marathon goals to pace by watch.',
+    bullets: [
+      'Required pace: 4:30/km or 7:14/mile',
+      'Splits: 22:30 per 5 km, 1:35:00 at halfway, 3:00:00 at 40 km',
+      'Calculator easy range for this goal: 5:24-5:51/km',
+      'Equivalent fitness: about 1:31:12 for the half, 41:11 for 10K (VDOT 50.2)',
+    ],
+    cta: { href: '/calculator', label: 'Calculate Sub-3:10 Training Paces' },
+    initialInputs: { distance: '42.195', hours: '3', minutes: '9', seconds: '59' },
+    faq: [
+      {
+        question: 'What pace do I need for a sub-3:10 marathon?',
+        answer:
+          'An average of 4:30 per km or 7:14 per mile: 22:30 every 5 km and 1:35:00 at halfway.',
+      },
+      {
+        question: 'What half marathon time do I need for a sub-3:10 marathon?',
+        answer:
+          'By VDOT equivalence, a 3:10 marathon matches about 1:31:12 for the half and 41:11 for 10K, assuming the long runs and fueling are in place.',
+      },
+      {
+        question: 'Is sub-3:10 a Boston qualifying time?',
+        answer:
+          'It depends on your age group, sex, and the current year\'s standards and cutoff, which change. Check the Boston Athletic Association\'s published standards for your category before choosing a goal.',
+      },
+    ],
+    howTo: {
+      name: 'How to run a sub-3:10 marathon',
+      description: 'Training approach for breaking 3:10.',
+      steps: [
+        { name: 'Set zones from a recent race', text: 'A half near 1:31 or a 10K near 41 minutes is the right starting point.' },
+        { name: 'Build long runs to 30-32 km', text: 'Run them mostly at easy pace (5:24-5:51/km).' },
+        { name: 'Add marathon-pace blocks', text: 'Finish some long runs with 10-16 km at 4:30/km.' },
+        { name: 'Pace by 5 km splits', text: 'Aim for 22:30 per 5 km and resist banking time early.' },
+      ],
+    },
+    relatedPageIds: ['pace:sub-3-15-marathon-pace', 'pace:sub-3-marathon-pace'],
+  },
+
+  // ===========================================================================
   // Competitor comparison pages
   // ===========================================================================
   {
@@ -2964,6 +3258,276 @@ export const planSeoPages: SeoPageConfig[] = [
       ],
     },
     relatedPageIds: ['plan-half-marathon-training-plan', 'plan-10k-training-plan'],
+  },
+
+  // ==========================================================================
+  // Plan-length and goal gap fill. Week counts, volumes and long-run peaks are
+  // what generateTrainingPlan() produces (PLAN_WEEKS caps the length; a race
+  // date closer than that shortens the plan to fit).
+  // ==========================================================================
+  {
+    id: generatePageId('plan', '12-week-marathon-training-plan'),
+    slug: '12-week-marathon-training-plan',
+    tool: 'plan',
+    path: '/plan/12-week-marathon-training-plan',
+    title: '12-Week Marathon Training Plan | Free Generator | TrainPace',
+    description: 'Free 12-week marathon training plan for runners who already have a base. Base, development, sharpening, and a 2-week taper. Export to calendar.',
+    h1: '12-Week Marathon Training Plan',
+    intro: 'Twelve weeks is a short marathon build. It works when you are already running regularly and the race is close; it is not enough time to build a base from scratch. Set a race date 12 weeks out and the plan builder fits every phase into the time you have.',
+    bullets: [
+      '4 weeks base, 3 development, 2 sharpening, 2 taper, then race week',
+      'Intermediate setting: about 56 km/week rising to about 75 km/week',
+      'Long run peaks near 26 km on the intermediate setting',
+      'Every 4th week drops volume by 20% for recovery',
+    ],
+    cta: { href: '/plan', label: 'Build My 12-Week Plan' },
+    faq: [
+      { question: 'Is 12 weeks enough to train for a marathon?', answer: 'For a runner who already runs 40-55 km a week, 12 weeks is enough to finish well. It is tight for a big PR and too short for a first marathon from a low base. A 16-20 week plan gives more room to build long-run endurance.' },
+      { question: 'How long is the longest run in a 12-week marathon plan?', answer: 'In the TrainPace generator the long run peaks near 26 km on the intermediate setting and near 19 km on the beginner setting, because a 12-week plan cannot reach the volume of a full-length build. If you need a longer peak long run, choose a race further away.' },
+      { question: 'How does the plan builder make a 12-week plan?', answer: 'Each level has a default length (16-20 weeks for the marathon). When your race date is closer, the builder shortens the plan to the weeks available and keeps the same phase order: base, development, sharpening, a 2-week taper, and race week.' },
+    ],
+    howTo: {
+      name: 'How to build a 12-week marathon training plan',
+      description: 'Generate a compressed marathon plan that fits a race 12 weeks away',
+      steps: [
+        { name: 'Select Marathon', text: 'Choose Marathon as your goal race' },
+        { name: 'Set a race date 12 weeks out', text: 'The builder fits the plan into the weeks before your race' },
+        { name: 'Choose your level honestly', text: 'Intermediate assumes 40-60 km a week of current running' },
+        { name: 'Generate and export', text: 'Review the weekly volume, then export to your calendar' },
+      ],
+    },
+    relatedPageIds: ['plan:16-week-marathon-training-plan', 'plan:marathon-training-plan'],
+  },
+  {
+    id: generatePageId('plan', '12-week-half-marathon-training-plan'),
+    slug: '12-week-half-marathon-training-plan',
+    tool: 'plan',
+    path: '/plan/12-week-half-marathon-training-plan',
+    title: '12-Week Half Marathon Training Plan | Free | TrainPace',
+    description: 'Free 12-week half marathon training plan. Week-by-week schedule with easy, tempo, interval, and long runs, a 2-week taper, and calendar export.',
+    h1: '12-Week Half Marathon Training Plan',
+    intro: 'Twelve weeks is the standard length for a beginner half marathon in the TrainPace plan builder, and a focused block for intermediate runners with a race coming up. Pick your level and set the race date; the builder lays out each week with paced workouts.',
+    bullets: [
+      '4 weeks base, 3 development, 2 sharpening, 2 taper, then race week',
+      'Beginner: about 32 km/week rising to about 56 km/week',
+      'Intermediate: about 48 km/week rising to about 70 km/week',
+      'Long run peaks near 19 km (beginner) or 24 km (intermediate)',
+    ],
+    cta: { href: '/plan', label: 'Build My 12-Week Half Plan' },
+    faq: [
+      { question: 'Is 12 weeks enough to train for a half marathon?', answer: 'Yes, if you are already running regularly. Twelve weeks is the default beginner half marathon length in the TrainPace builder, and the beginner setting starts near 32 km a week with an 11 km long run, so build to that first if you are below it. Intermediate runners default to 14 weeks but can fit a good block into 12.' },
+      { question: 'How far is the longest run in a 12-week half marathon plan?', answer: 'The generator peaks the long run near 19 km on the beginner setting and near 24 km on the intermediate setting, about 3 weeks before race day.' },
+      { question: 'How many days a week does the plan use?', answer: 'You choose which days you can train. The builder schedules a long run, quality sessions, and easy runs across those days.' },
+    ],
+    howTo: {
+      name: 'How to build a 12-week half marathon training plan',
+      description: 'Generate a 12-week half marathon schedule',
+      steps: [
+        { name: 'Select Half Marathon', text: 'Choose Half Marathon as your goal race' },
+        { name: 'Set a race date 12 weeks out', text: 'Beginners get 12 weeks by default; other levels are fitted to the date' },
+        { name: 'Pick your training days', text: 'Choose the days you can run each week' },
+        { name: 'Generate and export', text: 'Get your week-by-week plan and export to calendar' },
+      ],
+    },
+    relatedPageIds: ['plan:half-marathon-training-plan', 'plan:half-marathon-training-plan-beginners'],
+  },
+  {
+    id: generatePageId('plan', '8-week-5k-training-plan'),
+    slug: '8-week-5k-training-plan',
+    tool: 'plan',
+    path: '/plan/8-week-5k-training-plan',
+    title: '8-Week 5K Training Plan | Free Generator | TrainPace',
+    description: 'Free 8-week 5K training plan. Base, speed development, sharpening, and a 1-week taper with paced workouts. Export to Google or Apple Calendar.',
+    h1: '8-Week 5K Training Plan',
+    intro: 'Eight weeks is enough to sharpen for a 5K: a short base, interval and tempo work, then a light final week. It is the default beginner 5K length in the TrainPace plan builder, and intermediate runners can fit their plan into 8 weeks by setting the race date.',
+    bullets: [
+      '2 weeks base, 2 development, 2 sharpening, 1 taper, then race week',
+      'Beginner: about 20 km/week rising to about 36 km/week',
+      'Intermediate: about 32 km/week rising to about 46 km/week',
+      'Workouts use your own easy, tempo, and interval paces',
+    ],
+    cta: { href: '/plan', label: 'Build My 8-Week 5K Plan' },
+    faq: [
+      { question: 'Can I improve my 5K in 8 weeks?', answer: 'Yes. Eight weeks of consistent running with one or two quality sessions a week is enough to see a clear 5K improvement, especially if you have not done structured speed work before.' },
+      { question: 'What does an 8-week 5K plan include?', answer: 'Easy runs, a weekly long run, tempo and interval sessions, a recovery week, a 1-week taper, and race week. Paces come from the TrainPace calculator if you open the builder from your results.' },
+      { question: 'Is an 8-week 5K plan suitable for beginners?', answer: 'It is the default beginner length, but the beginner setting starts near 20 km a week. If you cannot yet run that comfortably, build up with easy running or run/walk before starting the plan.' },
+    ],
+    howTo: {
+      name: 'How to build an 8-week 5K training plan',
+      description: 'Generate an 8-week 5K schedule with paced workouts',
+      steps: [
+        { name: 'Get your paces', text: 'Enter a recent race in the pace calculator and choose Build plan' },
+        { name: 'Select 5K', text: 'Choose 5K as your goal race' },
+        { name: 'Set a race date 8 weeks out', text: 'Beginners get 8 weeks by default; other levels are fitted to the date' },
+        { name: 'Generate and export', text: 'Get your plan and export it to your calendar' },
+      ],
+    },
+    relatedPageIds: ['plan:5k-training-plan', 'plan:5k-training-plan-beginners'],
+  },
+  {
+    id: generatePageId('plan', '10-week-10k-training-plan'),
+    slug: '10-week-10k-training-plan',
+    tool: 'plan',
+    path: '/plan/10-week-10k-training-plan',
+    title: '10-Week 10K Training Plan | Free Generator | TrainPace',
+    description: 'Free 10-week 10K training plan with base, development, sharpening, and taper phases. Paced tempo and interval workouts. Export to calendar.',
+    h1: '10-Week 10K Training Plan',
+    intro: 'Ten weeks gives a 10K block room for a real base phase before the harder sessions. It is the default beginner 10K length in the TrainPace plan builder; intermediate runners can fit their plan into 10 weeks by setting the race date.',
+    bullets: [
+      '3 weeks base, 2 development, 3 sharpening, 1 taper, then race week',
+      'Beginner: about 24 km/week rising to about 45 km/week',
+      'Intermediate: about 40 km/week rising to about 56 km/week',
+      'Long run peaks near 15 km (beginner) or 19 km (intermediate)',
+    ],
+    cta: { href: '/plan', label: 'Build My 10-Week 10K Plan' },
+    faq: [
+      { question: 'Is 10 weeks enough to train for a 10K?', answer: 'Yes. Ten weeks is enough to build aerobic volume and add tempo and interval work for a 10K, whether it is your first or you are chasing a PR.' },
+      { question: 'How long is the longest run in a 10-week 10K plan?', answer: 'The TrainPace generator peaks the long run near 15 km on the beginner setting and near 19 km on the intermediate setting. Running further than race distance in training makes 10 km feel more manageable.' },
+      { question: 'What paces does the plan use?', answer: 'Open the plan builder from your pace calculator results and it uses your own easy, tempo, and interval paces. Without them it uses typical paces for your chosen level.' },
+    ],
+    howTo: {
+      name: 'How to build a 10-week 10K training plan',
+      description: 'Generate a 10-week 10K schedule',
+      steps: [
+        { name: 'Get your paces', text: 'Enter a recent race in the pace calculator and choose Build plan' },
+        { name: 'Select 10K', text: 'Choose 10K as your goal race' },
+        { name: 'Set a race date 10 weeks out', text: 'Beginners get 10 weeks by default; other levels are fitted to the date' },
+        { name: 'Generate and export', text: 'Get your plan and export it to your calendar' },
+      ],
+    },
+    relatedPageIds: ['plan:10k-training-plan', 'plan:10k-training-plan-beginners'],
+  },
+  {
+    id: generatePageId('plan', '5k-training-plan-beginners'),
+    slug: '5k-training-plan-beginners',
+    tool: 'plan',
+    path: '/plan/5k-training-plan-beginners',
+    title: '5K Training Plan for Beginners | Free Generator | TrainPace',
+    description: 'Free beginner 5K training plan. 8 weeks of easy runs, gentle speed work, and a taper, built from your days and pace. Export to calendar.',
+    h1: 'Beginner 5K Training Plan',
+    intro: 'The beginner 5K plan is for runners with under two years of running and fewer than 30 km a week. It runs 8 weeks: mostly easy running, a little speed work introduced gradually, a recovery week, and a light final week before the race.',
+    bullets: [
+      '8 weeks, the default beginner 5K length',
+      'Starts near 20 km/week and peaks near 36 km/week',
+      'Long run builds to about 12 km',
+      'You choose the days you run; the plan fits around them',
+    ],
+    cta: { href: '/plan', label: 'Build My Beginner 5K Plan' },
+    faq: [
+      { question: 'Who is the beginner 5K plan for?', answer: 'Runners with less than two years of running who currently run under 30 km a week. The first week is about 20 km, so you should be able to run 20-30 minutes continuously before you start.' },
+      { question: 'What if I cannot run 20 km a week yet?', answer: 'Spend a few weeks building up with easy running or run/walk until three or four 20-30 minute runs a week feel comfortable, then start the plan. The plan builder does not generate run/walk sessions.' },
+      { question: 'How fast should a beginner run easy runs?', answer: 'Slow enough to talk in full sentences. If you open the builder from your pace calculator results, the plan uses your own easy pace range.' },
+    ],
+    howTo: {
+      name: 'How to build a beginner 5K training plan',
+      description: 'Generate an 8-week first 5K schedule',
+      steps: [
+        { name: 'Select 5K', text: 'Choose 5K as your goal race' },
+        { name: 'Set your race date', text: 'Pick a date at least 8 weeks away for the full plan' },
+        { name: 'Choose Beginner', text: 'Select Beginner for the lowest starting volume' },
+        { name: 'Generate and export', text: 'Get your 8-week plan and export it to your calendar' },
+      ],
+    },
+    relatedPageIds: ['plan:5k-training-plan', 'plan:8-week-5k-training-plan'],
+  },
+  {
+    id: generatePageId('plan', '10k-training-plan-beginners'),
+    slug: '10k-training-plan-beginners',
+    tool: 'plan',
+    path: '/plan/10k-training-plan-beginners',
+    title: '10K Training Plan for Beginners | Free Generator | TrainPace',
+    description: 'Free beginner 10K training plan. 10 weeks of easy running, gradual tempo and interval work, and a taper. Fits your schedule. Export to calendar.',
+    h1: 'Beginner 10K Training Plan',
+    intro: 'The beginner 10K plan runs 10 weeks for runners who are newer to the sport or coming up from the 5K. Most running stays easy, quality sessions are added gradually, and every 4th week is lighter so the body can absorb the work.',
+    bullets: [
+      '10 weeks, the default beginner 10K length',
+      'Starts near 24 km/week and peaks near 45 km/week',
+      'Long run builds to about 15 km',
+      'Every 4th week drops volume by 20% for recovery',
+    ],
+    cta: { href: '/plan', label: 'Build My Beginner 10K Plan' },
+    faq: [
+      { question: 'Who is the beginner 10K plan for?', answer: 'Runners with less than two years of running and under 30 km a week. The plan starts near 24 km a week, so you should already be running three or four times a week.' },
+      { question: 'Should I run a 5K before my first 10K?', answer: 'It helps but is not required. A 5K gives you a race time to set training paces, and the beginner 5K plan is a shorter 8-week starting point.' },
+      { question: 'How long is the longest run in the beginner 10K plan?', answer: 'About 15 km, reached late in the plan. Running past 10 km in training makes race day feel more manageable.' },
+    ],
+    howTo: {
+      name: 'How to build a beginner 10K training plan',
+      description: 'Generate a 10-week first 10K schedule',
+      steps: [
+        { name: 'Select 10K', text: 'Choose 10K as your goal race' },
+        { name: 'Set your race date', text: 'Pick a date at least 10 weeks away for the full plan' },
+        { name: 'Choose Beginner', text: 'Select Beginner for the lowest starting volume' },
+        { name: 'Generate and export', text: 'Get your 10-week plan and export it to your calendar' },
+      ],
+    },
+    relatedPageIds: ['plan:10k-training-plan', 'plan:10-week-10k-training-plan'],
+  },
+  {
+    id: generatePageId('plan', 'sub-4-marathon-training-plan'),
+    slug: 'sub-4-marathon-training-plan',
+    tool: 'plan',
+    path: '/plan/sub-4-marathon-training-plan',
+    title: 'Sub-4 Marathon Training Plan | Free Generator | TrainPace',
+    description: 'Free sub-4 hour marathon training plan with workouts paced for 5:41/km (9:09/mi) race pace. Get your zones, then build the plan. Export to calendar.',
+    h1: 'Sub-4 Hour Marathon Training Plan',
+    intro: 'Breaking 4 hours means averaging 5:41/km (9:09/mi) for 42.2 km. Get your training paces from the sub-4 pace calculator, choose Build plan from the results, and the plan builder schedules every easy run, tempo, interval, and long run at those paces.',
+    bullets: [
+      'Race pace: 5:41/km or 9:09/mile',
+      'Calculator ranges for this goal: easy 6:49-7:23/km, tempo 5:24-5:58/km',
+      'Intermediate setting: 18 weeks, about 56 rising to 90 km/week',
+      'Long run peaks near 31 km on the intermediate setting',
+    ],
+    cta: { href: '/calculator/sub-4-marathon-pace', label: 'Get Sub-4 Paces, Then Build Plan' },
+    faq: [
+      { question: 'How do I make the plan use sub-4 paces?', answer: 'Enter 3:59:59 for the marathon in the pace calculator and choose Build plan from the results. The builder then uses those easy, tempo, and interval paces. Typing a goal time into the plan form only labels the plan.' },
+      { question: 'How long should a sub-4 marathon plan be?', answer: 'The TrainPace builder uses 16 weeks for beginners, 18 for intermediate runners, and 20 for advanced runners. A closer race date shortens the plan to fit.' },
+      { question: 'What weekly mileage do I need for a sub-4 marathon?', answer: 'On the intermediate setting the plan builds from about 56 to about 90 km a week. Many runners break 4 hours on less, but consistent volume and long runs near 30 km make the second half far more comfortable.' },
+    ],
+    howTo: {
+      name: 'How to build a sub-4 marathon training plan',
+      description: 'Generate a marathon plan paced for a sub-4 finish',
+      steps: [
+        { name: 'Get sub-4 paces', text: 'Enter 3:59:59 for the marathon in the pace calculator' },
+        { name: 'Choose Build plan', text: 'Open the plan builder from your results so it uses those paces' },
+        { name: 'Set race date and level', text: 'Pick your marathon date and an honest fitness level' },
+        { name: 'Generate and export', text: 'Get your week-by-week plan and export it to your calendar' },
+      ],
+    },
+    relatedPageIds: ['pace:sub-4-marathon-pace', 'plan:marathon-training-plan'],
+  },
+  {
+    id: generatePageId('plan', 'sub-2-hour-half-marathon-training-plan'),
+    slug: 'sub-2-hour-half-marathon-training-plan',
+    tool: 'plan',
+    path: '/plan/sub-2-hour-half-marathon-training-plan',
+    title: 'Sub-2 Hour Half Marathon Training Plan | Free | TrainPace',
+    description: 'Free sub-2 hour half marathon training plan with workouts paced for 5:41/km (9:09/mi). Get your zones, then build the plan. Export to calendar.',
+    h1: 'Sub-2 Hour Half Marathon Training Plan',
+    intro: 'Breaking 2 hours in the half marathon means averaging 5:41/km (9:09/mi) for 21.1 km. Get your training paces from the sub-2 pace calculator, choose Build plan from the results, and the plan builder paces every session for that goal.',
+    bullets: [
+      'Race pace: 5:41/km or 9:09/mile',
+      'Calculator ranges for this goal: easy 6:49-7:23/km, tempo 5:24-5:58/km',
+      'Beginner setting: 12 weeks, about 32 rising to 56 km/week',
+      'Intermediate setting: 14 weeks, long run peaking near 26 km',
+    ],
+    cta: { href: '/calculator/sub-2-hour-half-marathon-pace', label: 'Get Sub-2 Paces, Then Build Plan' },
+    faq: [
+      { question: 'How do I make the plan use sub-2 paces?', answer: 'Enter 1:59:59 for the half marathon in the pace calculator and choose Build plan from the results. The builder then uses those paces. Typing a goal time into the plan form only labels the plan.' },
+      { question: 'How long should a sub-2 half marathon plan be?', answer: 'The TrainPace builder uses 12 weeks for beginners, 14 for intermediate runners, and 16 for advanced runners. A closer race date shortens the plan to fit.' },
+      { question: 'What 10K time suggests sub-2 half marathon fitness?', answer: 'By VDOT equivalence, a 2:00 half marathon matches about 54:07 for 10K. If your recent 10K is near 54 minutes or faster, sub-2 is a realistic target.' },
+    ],
+    howTo: {
+      name: 'How to build a sub-2 hour half marathon training plan',
+      description: 'Generate a half marathon plan paced for a sub-2 finish',
+      steps: [
+        { name: 'Get sub-2 paces', text: 'Enter 1:59:59 for the half marathon in the pace calculator' },
+        { name: 'Choose Build plan', text: 'Open the plan builder from your results so it uses those paces' },
+        { name: 'Set race date and level', text: 'Pick your race date and an honest fitness level' },
+        { name: 'Generate and export', text: 'Get your week-by-week plan and export it to your calendar' },
+      ],
+    },
+    relatedPageIds: ['pace:sub-2-hour-half-marathon-pace', 'plan:half-marathon-training-plan'],
   },
 ];
 
