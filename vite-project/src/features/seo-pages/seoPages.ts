@@ -80,6 +80,48 @@ export const calculatorSeoPages: SeoPageConfig[] = [
     },
   },
   {
+    id: generatePageId('pace', '200m-interval-pace'),
+    slug: '200m-interval-pace',
+    tool: 'pace',
+    path: '/calculator/200m-interval-pace',
+    title: '200m Interval Pace and Track Splits | TrainPace',
+    description:
+      'Convert kilometre or mile pace to a 200m track split. See worked examples and learn how to keep short repetitions smooth and consistent.',
+    h1: '200m Interval Pace and Track Splits',
+    intro:
+      'A 200m repetition is half a lap in lane one of a standard 400m track. Short reps can be used for relaxed turnover or faster repetition work. Use the pace and recovery called for by your workout, and check the split after each rep instead of chasing instant GPS pace.',
+    bullets: [
+      'Multiply seconds per kilometre by 0.2. At 4:00/km, a 200m repetition takes 48 seconds; at 5:00/km, it takes 60 seconds.',
+      'For mile pace, multiply seconds per mile by 200 / 1609.344. At 8:00/mile, 200m takes about 60 seconds.',
+      'Use the marked 200m start and finish for your lane on a track, or use a measured stretch with clear endpoints.',
+      'Warm up first and aim for a relaxed stride and consistent times across repetitions.',
+    ],
+    cta: { href: '/calculator', label: 'Find Training Paces for 200m Repeats' },
+    faq: [
+      {
+        question: 'What is a 200m split at 4:30 per kilometre?',
+        answer: '4:30 per kilometre is 270 seconds per kilometre. Multiply by 0.2 to get 54 seconds for 200m.',
+      },
+      {
+        question: 'Why does my watch pace jump during a 200m repeat?',
+        answer: 'Instant GPS pace can lag as you speed up and fluctuate on bends. For a measured 200m rep, use elapsed time between the marks to check your split.',
+      },
+      {
+        question: 'How should I recover between 200m repetitions?',
+        answer: 'Use the recovery set by your session. When the goal is relaxed speed and good form, take enough recovery to start the next rep smoothly. For a session with short jog recoveries, start at a pace you can repeat under those conditions.',
+      },
+    ],
+    howTo: {
+      name: 'How to time a 200m repetition',
+      description: 'Convert a prescribed pace to a time you can check at the finish mark.',
+      steps: [
+        { name: 'Choose the pace', text: 'Use your workout instructions and a recent race result to choose a training pace.' },
+        { name: 'Convert the pace', text: 'Multiply seconds per kilometre by 0.2 and round to the nearest second.' },
+        { name: 'Time the rep', text: 'Use the lap button at the measured start and finish, then compare elapsed time with the target.' },
+      ],
+    },
+  },
+  {
     id: generatePageId('pace', '400m-interval-pace'),
     slug: '400m-interval-pace',
     tool: 'pace',
@@ -166,6 +208,48 @@ export const calculatorSeoPages: SeoPageConfig[] = [
         { name: 'Choose the effort', text: 'Use a recent race result and your workout instructions to select an appropriate training pace.' },
         { name: 'Calculate the target', text: 'Multiply seconds per kilometre by 0.8 for the full repetition and by 0.4 for each lap.' },
         { name: 'Run evenly', text: 'Check the first lap, avoid banking time, and keep the prescribed recovery between repetitions.' },
+      ],
+    },
+  },
+  {
+    id: generatePageId('pace', '1k-interval-pace'),
+    slug: '1k-interval-pace',
+    tool: 'pace',
+    path: '/calculator/1k-interval-pace',
+    title: '1K Interval Pace and 1000m Track Splits | TrainPace',
+    description:
+      'Find 1000m interval splits from kilometre or mile pace. Work out 400m and 800m checkpoints and learn how to pace a set of 1K repeats.',
+    h1: '1K Interval Pace and 1000m Track Splits',
+    intro:
+      'A 1K repetition is 1000m, or two and a half laps in lane one of a standard 400m track. Use a 400m checkpoint to catch an overly fast start, then aim for repeatable effort across the set.',
+    bullets: [
+      'Your min/km pace is your 1K split. At 4:00/km, aim to pass 400m in 1:36 and 800m in 3:12, then finish in 4:00.',
+      'Divide seconds per mile by 1.609344 to get seconds per kilometre. At 8:00/mile, a 1K rep takes about 4:58.',
+      'Use a measured 1K route or mark 1000m on the track. With a common finish line, start 200m before it and run two more laps after passing it the first time.',
+      'A threshold set with short recoveries and an interval set with longer recoveries can both use 1K repetitions at different paces.',
+    ],
+    cta: { href: '/calculator', label: 'Find Training Paces for 1K Repeats' },
+    faq: [
+      {
+        question: 'What are the track checkpoints for a 4:30 1K?',
+        answer: 'For a 4:30 repetition, the even checkpoints are 1:48 at 400m and 3:36 at 800m. The final 200m takes 54 seconds.',
+      },
+      {
+        question: 'Should I run 1K intervals at 5K pace?',
+        answer: 'Current 5K pace can be a starting point for some 5K-specific sessions. Threshold sessions usually call for a slower pace. Use the prescribed effort and recovery, and back off if the early reps leave you unable to hold pace through the set.',
+      },
+      {
+        question: 'How do I pace 1K repeats on a hilly route?',
+        answer: 'Run by the intended effort when the hill makes even splits impractical. Use the same stretch for each repetition if you want to compare times, or move to a flatter route for a session with strict pace targets.',
+      },
+    ],
+    howTo: {
+      name: 'How to pace 1K repetitions',
+      description: 'Set a kilometre target and use checkpoints to keep the work even.',
+      steps: [
+        { name: 'Match the session', text: 'Use recent race fitness and the purpose of the workout to choose a target pace.' },
+        { name: 'Set checkpoints', text: 'Multiply your target seconds per kilometre by 0.4 and 0.8 for the 400m and 800m marks.' },
+        { name: 'Adjust across the set', text: 'Check the first rep and adjust the target if you cannot repeat it with the planned recovery.' },
       ],
     },
   },
@@ -2635,8 +2719,10 @@ export const calculatorSeoPageMap = new Map(
 /** Practical guides linked from every calculator landing page. */
 export const paceGuideLinks = [
   'recovery-run-pace',
+  '200m-interval-pace',
   '400m-interval-pace',
   '800m-interval-pace',
+  '1k-interval-pace',
   'negative-split-marathon',
 ].map((slug) => {
   const page = calculatorSeoPageMap.get(slug)!;
