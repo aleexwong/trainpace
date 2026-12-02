@@ -40,6 +40,8 @@ export const STATIC_PAGE_TITLES = {
   "/terms": "Terms of Service | TrainPace",
 } as const;
 
+export const ADMIN_ROUTES_TITLE = "Race Route Admin | TrainPace";
+
 /** Shared by the prerendered page and the simulator's <Helmet>. */
 export const SIMULATE_DESCRIPTION =
   "Split-by-split marathon pacing for 15 major courses. Set a goal time and get even-effort splits adjusted for every hill on the course.";

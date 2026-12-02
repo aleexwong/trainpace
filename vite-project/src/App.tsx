@@ -48,6 +48,10 @@ const BlogPost = lazy(() =>
   import("./features/blog").then((m) => ({ default: m.BlogPost }))
 );
 
+const RouteAdmin = lazy(() =>
+  import("./features/admin").then((m) => ({ default: m.RouteAdmin }))
+);
+
 function App() {
   return (
     <>
@@ -94,6 +98,7 @@ function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/reset-confirmed" element={<ResetConfirmed />} />
             <Route path="/settings" element={<AuthGuard><Settings /></AuthGuard>} />
+            <Route path="/admin/routes" element={<AuthGuard><RouteAdmin /></AuthGuard>} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />

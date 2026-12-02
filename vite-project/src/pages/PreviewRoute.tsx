@@ -18,7 +18,7 @@ import { previewRouteTitle } from "@/lib/seo/titles";
 import { SavePreviewRouteButton } from "../components/SavePreviewRouteButton";
 import { db } from "../lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
-import { getCurrentDocumentId } from "../config/routes";
+import { resolveRaceDocId } from "../config/routes";
 import marathonData from "@/data/marathon-data.json";
 
 interface PaceSegment {
@@ -119,13 +119,13 @@ export default function PreviewRoute() {
 
   // Load display/thumbnail points and dynamic stats from ElevationFinder doc
   useEffect(() => {
-    if (!route) return;
+    if (!route || !slug) return;
     let cancelled = false;
     const load = async () => {
       try {
         setLoadingPoints(true);
         setLoadError(null);
-        const resolvedId = getCurrentDocumentId(route.slug);
+        const resolvedId = await resolveRaceDocId(slug, route.slug);
         const ref = doc(db, "gpx_uploads", resolvedId);
         const snap = await getDoc(ref);
         if (!snap.exists()) return;
@@ -187,7 +187,7 @@ export default function PreviewRoute() {
     return () => {
       cancelled = true;
     };
-  }, [route?.slug]);
+  }, [slug, route?.slug]);
 
   if (!slug || !route) {
     return <Navigate to="/" replace />;
