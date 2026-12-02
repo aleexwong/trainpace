@@ -15,6 +15,9 @@ import {
   calculatorSeoPages,
   comparisonLinks,
   paceGuideLinks,
+  goalPaceLinks,
+  planGuideLinks,
+  getRelatedLinks,
   elevationGuideSeoPages,
   fuelSeoPages,
   raceSeoPages,
@@ -702,6 +705,12 @@ function seoPageBlocks(url: string): DocBlock[] {
     });
   }
 
+  const related = getRelatedLinks(page);
+  if (related.length) {
+    blocks.push({ type: "heading", level: 2, text: "Related" });
+    blocks.push({ type: "linkList", items: related });
+  }
+
   // The pace pages share the reference table — a crawler landing on
   // "/calculator/5k-pace-calculator" gets numbers, not just a CTA.
   if (page.tool === "pace") {
@@ -715,6 +724,8 @@ function seoPageBlocks(url: string): DocBlock[] {
   } else if (page.tool === "plan") {
     blocks.push({ type: "heading", level: 2, text: "Plan length and phase structure" });
     blocks.push(planStructureTable());
+    blocks.push({ type: "heading", level: 2, text: "More training plans" });
+    blocks.push({ type: "linkList", items: planGuideLinks.filter((l) => l.href !== url) });
   }
 
   if (comparisonPaths.has(url)) {
@@ -753,6 +764,8 @@ function calculatorBlocks(): DocBlock[] {
         "Repetition — short 200-400m reps for speed, running economy, and neuromuscular power.",
       ],
     },
+    { type: "heading", level: 2, text: "Goal-time pace guides" },
+    { type: "linkList", items: goalPaceLinks },
   ];
 }
 
@@ -799,6 +812,8 @@ function planBlocks(): DocBlock[] {
       type: "paragraph",
       text: "Every plan ends with a race week in addition to the taper weeks shown. Weekly volume starts from your current fitness level and builds with down weeks for recovery; workout paces come from the same VDOT zones as the pace calculator.",
     },
+    { type: "heading", level: 2, text: "Training plan guides" },
+    { type: "linkList", items: planGuideLinks },
   ];
 }
 

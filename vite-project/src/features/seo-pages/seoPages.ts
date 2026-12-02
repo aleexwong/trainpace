@@ -3027,7 +3027,7 @@ export const planSeoPages: SeoPageConfig[] = [
         { name: 'Generate your plan', text: 'Get a complete week-by-week training schedule with daily workouts' },
       ],
     },
-    relatedPageIds: ['plan-half-marathon-training-plan', 'plan-marathon-training-plan-beginners'],
+    relatedPageIds: ['plan:half-marathon-training-plan', 'plan:marathon-training-plan-beginners'],
   },
   {
     id: generatePageId('plan', 'half-marathon-training-plan'),
@@ -3060,7 +3060,7 @@ export const planSeoPages: SeoPageConfig[] = [
         { name: 'Generate plan', text: 'Get a complete 12–16 week schedule with daily workouts and paces' },
       ],
     },
-    relatedPageIds: ['plan-marathon-training-plan', 'plan-10k-training-plan'],
+    relatedPageIds: ['plan:marathon-training-plan', 'plan:10k-training-plan'],
   },
   {
     id: generatePageId('plan', '10k-training-plan'),
@@ -3093,7 +3093,7 @@ export const planSeoPages: SeoPageConfig[] = [
         { name: 'Generate plan', text: 'Get a complete 10–14 week schedule' },
       ],
     },
-    relatedPageIds: ['plan-half-marathon-training-plan', 'plan-5k-training-plan'],
+    relatedPageIds: ['plan:half-marathon-training-plan', 'plan:5k-training-plan'],
   },
   {
     id: generatePageId('plan', '5k-training-plan'),
@@ -3126,7 +3126,7 @@ export const planSeoPages: SeoPageConfig[] = [
         { name: 'Generate plan', text: 'Get a complete 8–12 week schedule with exact paces' },
       ],
     },
-    relatedPageIds: ['plan-10k-training-plan', 'plan-beginner-running-training-plan'],
+    relatedPageIds: ['plan:10k-training-plan', 'plan:5k-training-plan-beginners'],
   },
   {
     id: generatePageId('plan', 'marathon-training-plan-beginners'),
@@ -3159,7 +3159,7 @@ export const planSeoPages: SeoPageConfig[] = [
         { name: 'Generate and export', text: 'Get your plan and export to calendar for daily reminders' },
       ],
     },
-    relatedPageIds: ['plan-marathon-training-plan', 'plan-half-marathon-training-plan-beginners'],
+    relatedPageIds: ['plan:marathon-training-plan', 'plan:half-marathon-training-plan-beginners'],
   },
   {
     id: generatePageId('plan', '16-week-marathon-training-plan'),
@@ -3192,7 +3192,7 @@ export const planSeoPages: SeoPageConfig[] = [
         { name: 'Generate and export', text: 'Get your week-by-week plan and export to calendar' },
       ],
     },
-    relatedPageIds: ['plan-marathon-training-plan', 'plan-20-week-marathon-training-plan'],
+    relatedPageIds: ['plan:marathon-training-plan', 'plan:20-week-marathon-training-plan'],
   },
   {
     id: generatePageId('plan', '20-week-marathon-training-plan'),
@@ -3224,7 +3224,7 @@ export const planSeoPages: SeoPageConfig[] = [
         { name: 'Generate and export', text: 'Get your plan and export to calendar for daily workout reminders' },
       ],
     },
-    relatedPageIds: ['plan-marathon-training-plan', 'plan-16-week-marathon-training-plan'],
+    relatedPageIds: ['plan:marathon-training-plan', 'plan:16-week-marathon-training-plan'],
   },
   {
     id: generatePageId('plan', 'half-marathon-training-plan-beginners'),
@@ -3257,7 +3257,7 @@ export const planSeoPages: SeoPageConfig[] = [
         { name: 'Generate and export', text: 'Get your 16-week plan and export to calendar' },
       ],
     },
-    relatedPageIds: ['plan-half-marathon-training-plan', 'plan-10k-training-plan'],
+    relatedPageIds: ['plan:half-marathon-training-plan', 'plan:10k-training-plan'],
   },
 
   // ==========================================================================
@@ -3542,6 +3542,29 @@ export function getAllSeoPages(): SeoPageConfig[] {
     ...raceSeoPages,
     ...planSeoPages,
   ];
+}
+
+// =============================================================================
+// Internal links (hub lists + per-page "Related"), shaped like paceGuideLinks
+// =============================================================================
+
+const toLink = (p: SeoPageConfig) => ({ href: p.path, label: p.h1 });
+const seoPageById = new Map(getAllSeoPages().map((p) => [p.id, p]));
+
+/** Goal-time pace pages (sub-X), listed on the /calculator hub. */
+export const goalPaceLinks = calculatorSeoPages
+  .filter((p) => p.slug.startsWith('sub-'))
+  .map(toLink);
+
+/** Every plan landing page, listed on the /plan hub. */
+export const planGuideLinks = planSeoPages.map(toLink);
+
+/** A page's relatedPageIds resolved to links; unknown ids are dropped. */
+export function getRelatedLinks(page: SeoPageConfig) {
+  return (page.relatedPageIds ?? [])
+    .map((id) => seoPageById.get(id))
+    .filter((p): p is SeoPageConfig => Boolean(p))
+    .map(toLink);
 }
 
 /**

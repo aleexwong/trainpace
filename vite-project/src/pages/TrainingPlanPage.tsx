@@ -4,6 +4,8 @@ import { useSearchParams } from "react-router-dom";
 import { TrainingPlanGenerator } from "@/features/plan";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useTrainingGoals, goalToPlanInputs } from "@/features/goals";
+import { planGuideLinks } from "@/features/seo-pages/seoPages";
+import { SeoLinkList } from "@/components/seo/SeoLinkList";
 
 export default function TrainingPlanPage() {
   const [searchParams] = useSearchParams();
@@ -98,6 +100,9 @@ export default function TrainingPlanPage() {
         prefillSource={source}
         prefillGoal={prefillGoal}
       />
+      <section className="px-4 sm:px-6 py-12">
+        <SeoLinkList title="Training plan guides" links={planGuideLinks} className="max-w-4xl mx-auto" />
+      </section>
     </>
   );
 }
