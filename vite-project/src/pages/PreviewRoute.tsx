@@ -113,6 +113,7 @@ export default function PreviewRoute() {
     endElevation?: number;
   }>({});
   const [openFAQIndex, setOpenFAQIndex] = useState<number | null>(0);
+  const [resolvedDocId, setResolvedDocId] = useState<string | null>(null);
 
   // Get the preview data (may be undefined before guard)
   const route = slug ? marathonRoutesData[slug] : undefined;
@@ -126,6 +127,7 @@ export default function PreviewRoute() {
         setLoadingPoints(true);
         setLoadError(null);
         const resolvedId = await resolveRaceDocId(slug, route.slug);
+        if (!cancelled) setResolvedDocId(resolvedId);
         const ref = doc(db, "gpx_uploads", resolvedId);
         const snap = await getDoc(ref);
         if (!snap.exists()) return;
@@ -617,7 +619,7 @@ export default function PreviewRoute() {
             }}
           />
           <Link
-            to={`/elevationfinder/${route.slug}`}
+            to={`/elevationfinder/${resolvedDocId ?? route.slug}`}
             className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
           >
             ElevationFinder
