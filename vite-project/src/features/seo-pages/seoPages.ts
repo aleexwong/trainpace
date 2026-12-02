@@ -2766,7 +2766,7 @@ export const planSeoPages: SeoPageConfig[] = [
         { name: 'Generate plan', text: 'Get a complete 12–16 week schedule with daily workouts and paces' },
       ],
     },
-    relatedPageIds: ['plan-marathon-training-plan', 'plan-10k-training-plan'],
+    relatedPageIds: ['plan-12-week-half-marathon-training-plan', 'plan-16-week-half-marathon-training-plan', 'plan-half-marathon-training-plan-beginners', 'plan-marathon-training-plan', 'plan-10k-training-plan'],
   },
   {
     id: generatePageId('plan', '10k-training-plan'),
@@ -2933,39 +2933,116 @@ export const planSeoPages: SeoPageConfig[] = [
     relatedPageIds: ['plan-marathon-training-plan', 'plan-16-week-marathon-training-plan'],
   },
   {
+    id: generatePageId('plan', '12-week-half-marathon-training-plan'),
+    slug: '12-week-half-marathon-training-plan',
+    tool: 'plan',
+    path: '/plan/12-week-half-marathon-training-plan',
+    title: '12-Week Half Marathon Training Plan | TrainPace',
+    description:
+      'See how to train for a half marathon in 12 weeks, with week-by-week priorities, a sample three-day schedule, and a free plan generator.',
+    h1: '12-Week Half Marathon Training Plan',
+    intro:
+      'Twelve weeks can work if you already run regularly and can finish an easy long run of about an hour. Set a schedule you can repeat and start at the mileage you are actually running now. If an hour still feels like a stretch, give yourself extra time to build a base before starting the race block.',
+    bullets: [
+      'Weeks 1–4: Keep most running conversational and settle into your training days. Extend the long run gradually if you are recovering well.',
+      'Weeks 5–8: Keep an easy run between demanding days. If you already tolerate faster work, use one controlled session per week and keep the long run easy.',
+      'Weeks 9–10: Rehearse your race-day breakfast, fueling, and gear on a long run. Practise taking fuel at the timing you expect on race day.',
+      'Weeks 11–12: Reduce volume and leave time to recover. Keep easy days short and skip any attempt to make up missed mileage.',
+    ],
+    cta: { href: '/plan', label: 'Build a Half Marathon Plan' },
+    faq: [
+      {
+        question: 'What would a three-day training week look like?',
+        answer: 'For example, run easy on Tuesday, do a steady or controlled workout on Thursday, and run long at an easy effort on Sunday. Keep Thursday easy in the early weeks if your current mileage is low or you are still getting used to the long run.',
+      },
+      {
+        question: 'How do I generate a 12-week half marathon plan?',
+        answer: 'Choose Half Marathon, enter your race date, and pick the fitness level that reflects your recent training. Beginner is capped at 12 weeks. The generator can show fewer weeks when less time is available before race day.',
+      },
+      {
+        question: 'What should I do if I miss a long run?',
+        answer: 'Resume with a long run close to the duration you last handled comfortably. Leave an easy day or rest day after harder efforts and shorten your next planned run if necessary to keep the workload manageable.',
+      },
+    ],
+    relatedPageIds: ['plan-half-marathon-training-plan', 'plan-16-week-half-marathon-training-plan', 'plan-half-marathon-training-plan-beginners'],
+  },
+  {
+    id: generatePageId('plan', '16-week-half-marathon-training-plan'),
+    slug: '16-week-half-marathon-training-plan',
+    tool: 'plan',
+    path: '/plan/16-week-half-marathon-training-plan',
+    title: '16-Week Half Marathon Training Plan | TrainPace',
+    description:
+      'Plan 16 weeks of half marathon training with a base block, race-specific workouts, and a taper. See how to fit the schedule to your fitness.',
+    h1: '16-Week Half Marathon Training Plan',
+    intro:
+      'A 16-week runway leaves room to establish a sustainable routine before race-specific work. Use the opening weeks to build consistency and see how you recover from longer runs. Later, add some half-marathon effort and practise fueling on the same kind of terrain you expect on race day.',
+    bullets: [
+      'Weeks 1–4: Start with the frequency and weekly mileage you can already sustain. Make the spacing between harder days part of the plan.',
+      'Weeks 5–8: Build the long run as recovery allows. Hold steady for a week if soreness or fatigue is accumulating.',
+      'Weeks 9–13: Try a controlled race-specific workout, such as 3 × 10 minutes at expected half-marathon effort with easy jogging between efforts. Leave the next run easy.',
+      'Weeks 14–16: Finish your longest remaining outings early in this block, then reduce volume as race day nears. Keep any brief race-pace work comfortable.',
+    ],
+    cta: { href: '/plan', label: 'Build a Half Marathon Plan' },
+    faq: [
+      {
+        question: 'Can I use 16 weeks if I am a beginner?',
+        answer: 'Yes. You can spend the first few weeks building a comfortable running routine and use the generator for the remaining race-specific block. Choose the fitness level that matches your current mileage and running experience.',
+      },
+      {
+        question: 'Why is my generated plan shorter than 16 weeks?',
+        answer: 'The TrainPace half marathon generator caps Beginner at 12 weeks, Intermediate at 14, and Advanced at 16. It also limits the plan to the calendar weeks available before race day. Use any time before the generated block for easy base mileage.',
+      },
+      {
+        question: 'Do I need to run 21.1 km before race day?',
+        answer: 'You can prepare without covering the full distance in training. Choose a long run you can complete at easy effort and recover from in time for your next sessions. Use one of those runs to practise pacing and fueling.',
+      },
+    ],
+    relatedPageIds: ['plan-half-marathon-training-plan', 'plan-12-week-half-marathon-training-plan', 'plan-half-marathon-training-plan-beginners'],
+  },
+  {
     id: generatePageId('plan', 'half-marathon-training-plan-beginners'),
     slug: 'half-marathon-training-plan-beginners',
     tool: 'plan',
     path: '/plan/half-marathon-training-plan-beginners',
     title: 'Half Marathon Training Plan for Beginners | Free | TrainPace',
-    description: 'Free beginner half marathon training plan. 16-week schedule with run/walk progression, easy base building, and complete race prep. Export to calendar.',
+    description: 'Build a free beginner half marathon plan of up to 12 weeks. Learn how to build an easy running base, practise run/walk breaks, and prepare for race day.',
     h1: 'Beginner Half Marathon Training Plan',
-    intro: 'Your first half marathon is 13.1 miles (21.1 km) of structured accomplishment. A 16-week beginner plan builds you from comfortable 5K runner to confident half marathon finisher.',
+    intro: 'Prepare for your first 13.1 miles (21.1 km) by building a regular easy-running routine before your race block. TrainPace generates up to 12 weeks at the Beginner level. With extra time before that block, build consistency at a workload you can recover from.',
     bullets: [
-      '16-week beginner-focused progression',
+      'Up to 12 weeks of training in the Beginner schedule',
       'Start-to-finish prep for first-timers',
-      'Run/walk options for early weeks',
+      'Practise planned walk breaks on easy runs if you want to use them on race day',
       'Export to Google or Apple Calendar',
     ],
     cta: { href: '/plan', label: 'Build My Beginner Half Plan' },
     faq: [
-      { question: 'How long should I train for my first half marathon?', answer: '16 weeks is ideal for most beginners. It provides enough time for base building (weeks 1–6), development (weeks 7–11), sharpening (weeks 12–14), and taper (weeks 15–16). If you\'re very new to running, consider starting with a 5K or 10K first.' },
+      { question: 'How long should I train for my first half marathon?', answer: 'Allow time to build a running base before the race-specific block. If you have 16 weeks, use the early weeks for easy mileage and the remaining weeks for a structured plan. If you are new to running, a 5K or 10K can be a useful first step.' },
       { question: 'How far should my longest run be before a half marathon?', answer: 'Your peak long run should be 18–19 km, completed 2–3 weeks before race day. You don\'t need to run the full 21.1 km in training — race-day adrenaline and taper will get you to the finish.' },
       { question: 'Can I walk during a half marathon?', answer: 'Absolutely. Many first-time half marathoners use a run/walk strategy, especially in the first few km. Training with run/walk intervals helps build fitness while managing impact.' },
     ],
     howTo: {
       name: 'How to follow a beginner half marathon training plan',
-      description: 'Build a 16-week first half marathon training schedule',
+      description: 'Build a first half marathon training schedule around your race date',
       steps: [
         { name: 'Select Half Marathon', text: 'Choose Half Marathon as your goal race' },
         { name: 'Set your race date', text: 'Enter when your half marathon is' },
         { name: 'Choose Beginner', text: 'Select Beginner fitness level for appropriate progression' },
-        { name: 'Generate and export', text: 'Get your 16-week plan and export to calendar' },
+        { name: 'Generate and export', text: 'Get your plan of up to 12 weeks and export it to your calendar' },
       ],
     },
-    relatedPageIds: ['plan-half-marathon-training-plan', 'plan-10k-training-plan'],
+    relatedPageIds: ['plan-half-marathon-training-plan', 'plan-12-week-half-marathon-training-plan', 'plan-16-week-half-marathon-training-plan', 'plan-10k-training-plan'],
   },
 ];
+
+const planSeoPageById = new Map(planSeoPages.map((page) => [page.id, page]));
+
+export function getRelatedPlanLinks(page: SeoPageConfig) {
+  return (page.relatedPageIds ?? []).flatMap((id) => {
+    const related = planSeoPageById.get(id);
+    return related ? [{ href: related.path, label: related.h1 }] : [];
+  });
+}
 
 /**
  * Get all SEO page configurations
