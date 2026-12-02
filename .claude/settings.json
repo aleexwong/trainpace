@@ -11,7 +11,20 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git branch:*)",
-      "Bash(git show:*)"
+      "Bash(git show:*)",
+      "Bash(npm run dev:*)",
+      "Bash(npm run verify-seo:*)",
+      "Bash(npm run verify-agent-routing:*)",
+      "Bash(npm run generate-markdown:*)",
+      "Bash(npx playwright test:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git fetch:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(git merge:*)",
+      "Bash(git stash:*)",
+      "Bash(git push -u origin claude/:*)"
     ]
   }
 }
