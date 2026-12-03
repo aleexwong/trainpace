@@ -18,7 +18,7 @@ import { previewRouteTitle } from "@/lib/seo/titles";
 import { SavePreviewRouteButton } from "../components/SavePreviewRouteButton";
 import { db } from "../lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
-import { resolveRaceDocId } from "../config/routes";
+import { resolveRaceOverride } from "../config/routes";
 import marathonData from "@/data/marathon-data.json";
 
 interface PaceSegment {
@@ -114,6 +114,7 @@ export default function PreviewRoute() {
   }>({});
   const [openFAQIndex, setOpenFAQIndex] = useState<number | null>(0);
   const [resolvedDocId, setResolvedDocId] = useState<string | null>(null);
+  const [raceDateOverride, setRaceDateOverride] = useState<string>();
 
   // Get the preview data (may be undefined before guard)
   const route = slug ? marathonRoutesData[slug] : undefined;
@@ -126,8 +127,11 @@ export default function PreviewRoute() {
       try {
         setLoadingPoints(true);
         setLoadError(null);
-        const resolvedId = await resolveRaceDocId(slug, route.slug);
-        if (!cancelled) setResolvedDocId(resolvedId);
+        const { docId: resolvedId, raceDate } = await resolveRaceOverride(slug, route.slug);
+        if (!cancelled) {
+          setResolvedDocId(resolvedId);
+          setRaceDateOverride(raceDate);
+        }
         const ref = doc(db, "gpx_uploads", resolvedId);
         const snap = await getDoc(ref);
         if (!snap.exists()) return;
@@ -227,7 +231,7 @@ export default function PreviewRoute() {
       },
     },
     url: route.website,
-    startDate: route.raceDate,
+    startDate: raceDateOverride ?? route.raceDate,
     sport: "Running",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
   };
@@ -368,7 +372,7 @@ export default function PreviewRoute() {
               <Calendar className="w-4 h-4 text-purple-500" />
               <span className="text-sm text-gray-500">Race Date</span>
             </div>
-            <p className="text-lg font-bold text-gray-900">{route.raceDate}</p>
+            <p className="text-lg font-bold text-gray-900">{raceDateOverride ?? route.raceDate}</p>
           </div>
         </div>
       </div>
@@ -604,7 +608,7 @@ export default function PreviewRoute() {
               distance: routeStats.distanceKm ?? route.distance,
               elevationGain: routeStats.elevationGain ?? route.elevationGain,
               elevationLoss: routeStats.elevationLoss ?? route.elevationLoss,
-              raceDate: route.raceDate,
+              raceDate: raceDateOverride ?? route.raceDate,
               website: route.website,
               thumbnailPoints: firebaseThumbPoints.length
                 ? (firebaseThumbPoints as Array<{

@@ -15,14 +15,20 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == uid;
     }
 
-    // Race key (marathon-data.json) → gpx_uploads doc ID override.
-    // Public read; admin-only writes. Delete = reset to the bundled slug.
+    // Race key (marathon-data.json) → admin overrides: gpx_uploads doc ID
+    // and/or race date. Public read; admin-only writes. A missing field means
+    // "use the bundled value"; delete = reset everything to bundled.
     match /race_routes/{raceKey} {
       allow read: if true;
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(["docId", "updatedAt", "updatedBy"])
-        && request.resource.data.docId is string
-        && request.resource.data.docId.size() > 0
+        && request.resource.data.keys().hasOnly(["docId", "raceDate", "updatedAt", "updatedBy"])
+        && request.resource.data.keys().hasAny(["docId", "raceDate"])
+        && (!("docId" in request.resource.data)
+            || (request.resource.data.docId is string && request.resource.data.docId.size() > 0))
+        && (!("raceDate" in request.resource.data)
+            || (request.resource.data.raceDate is string
+                && request.resource.data.raceDate.size() > 0
+                && request.resource.data.raceDate.size() <= 40))
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if isAdmin();
