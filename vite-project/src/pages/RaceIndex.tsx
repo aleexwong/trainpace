@@ -7,7 +7,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { raceSeoPages } from "@/features/seo-pages/seoPages";
 import marathonData from "@/data/marathon-data.json";
 import { db } from "@/lib/firebase";
-import { getCurrentDocumentId } from "@/config/routes";
+import { resolveRaceDocId } from "@/config/routes";
 
 type MarathonPreviewRoute = {
   name: string;
@@ -121,7 +121,7 @@ export default function RaceIndex() {
             const baseRoute = marathonRoutesData[previewKey];
             if (!baseRoute?.slug) return null;
 
-            const resolvedId = getCurrentDocumentId(baseRoute.slug);
+            const resolvedId = await resolveRaceDocId(previewKey, baseRoute.slug);
             const ref = doc(db, "gpx_uploads", resolvedId);
             const snap = await getDoc(ref);
             if (!snap.exists()) return null;

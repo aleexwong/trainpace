@@ -29,7 +29,7 @@ import type {
  * raw doc-id URLs (no hyphen) fall back to a direct document lookup so old
  * shared links keep working.
  */
-async function resolveRouteDoc(param: string): Promise<{
+export async function resolveRouteDoc(param: string): Promise<{
   id: string;
   data: OptimizedRouteMetadata;
 } | null> {

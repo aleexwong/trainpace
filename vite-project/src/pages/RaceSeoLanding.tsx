@@ -7,7 +7,7 @@ import { getSeoUrl, raceSeoPageMap } from "@/features/seo-pages/seoPages";
 import marathonData from "@/data/marathon-data.json";
 import StaticRouteMap from "@/components/utils/StaticRouteMap";
 import { db } from "@/lib/firebase";
-import { getCurrentDocumentId } from "@/config/routes";
+import { resolveRaceDocId } from "@/config/routes";
 import { raceGuideDescription } from "@/features/seo-pages/raceGuides";
 import { useRaceGuide } from "@/features/seo-pages/hooks/useRaceGuide";
 import { RaceGuideSection } from "@/features/seo-pages/components/RaceGuideSection";
@@ -91,7 +91,7 @@ export default function RaceSeoLanding() {
       }
 
       try {
-        const resolvedId = getCurrentDocumentId(basePreviewRoute.slug);
+        const resolvedId = await resolveRaceDocId(page.previewRouteKey, basePreviewRoute.slug);
         const ref = doc(db, "gpx_uploads", resolvedId);
         const snap = await getDoc(ref);
         if (!snap.exists()) return;
