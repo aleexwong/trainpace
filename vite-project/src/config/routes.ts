@@ -41,20 +41,27 @@ export function needsMigration(docId: string): boolean {
 }
 
 /**
- * gpx_uploads doc ID for a race key in marathon-data.json: the admin override
- * in race_routes/{raceKey} if set (see /admin/routes), else the bundled slug.
- * Any read failure falls back to the bundled slug.
+ * Admin overrides for a race key in marathon-data.json, from
+ * race_routes/{raceKey} (see /admin/routes): the gpx_uploads doc ID (else the
+ * bundled slug) and the race date (else undefined: use the bundled one).
+ * Any read failure falls back to the bundled values.
  */
-export async function resolveRaceDocId(
+export async function resolveRaceOverride(
   raceKey: string,
   bundledSlug: string
-): Promise<string> {
+): Promise<{ docId: string; raceDate?: string }> {
   try {
-    const snap = await getDoc(doc(db, "race_routes", raceKey));
-    const docId = snap.data()?.docId;
-    if (typeof docId === "string" && docId) return docId;
+    const data = (await getDoc(doc(db, "race_routes", raceKey))).data();
+    const docId = data?.docId;
+    const raceDate = data?.raceDate;
+    return {
+      docId:
+        typeof docId === "string" && docId
+          ? docId
+          : getCurrentDocumentId(bundledSlug),
+      raceDate: typeof raceDate === "string" && raceDate ? raceDate : undefined,
+    };
   } catch {
-    // fall through to the bundled slug
+    return { docId: getCurrentDocumentId(bundledSlug) };
   }
-  return getCurrentDocumentId(bundledSlug);
 }

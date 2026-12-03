@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useRouteAdmin } from "../hooks/useRouteAdmin";
 
 export default function RouteAdmin() {
-  const { isAdmin, rows, error, save, reset } = useRouteAdmin();
+  const { isAdmin, rows, error, saveRoute, saveDate, reset } = useRouteAdmin();
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -23,6 +23,9 @@ export default function RouteAdmin() {
       setBusy(null);
     }
   };
+
+  const setInput = (id: string, v: string) =>
+    setInputs((i) => ({ ...i, [id]: v }));
 
   return (
     <div className="max-w-4xl mx-auto p-6 text-left">
@@ -39,7 +42,8 @@ export default function RouteAdmin() {
         <>
           <p className="text-sm text-gray-600 mb-4">
             Paste an ElevationFinder URL or gpx_uploads doc ID to repoint a
-            race.{" "}
+            race, or type its next race date (shown as written, e.g. "April
+            19, 2027"). Changes go live without a deploy.{" "}
             <Link to="/elevation-finder" className="underline">
               Upload a GPX
             </Link>
@@ -62,46 +66,85 @@ export default function RouteAdmin() {
                     {r.effectiveId}
                   </Link>
                   <span className="text-xs">
-                    {r.overridden ? "override" : "bundled"}
+                    {r.routeOverridden ? "override" : "bundled"}
                   </span>
                 </div>
-                <form
-                  className="flex gap-2 mt-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    run(r.key, () => save(r.key, inputs[r.key] ?? ""));
-                  }}
-                >
-                  <Input
-                    aria-label={`New route for ${r.name}`}
-                    placeholder="ElevationFinder URL or doc ID"
-                    value={inputs[r.key] ?? ""}
-                    onChange={(e) =>
-                      setInputs((i) => ({ ...i, [r.key]: e.target.value }))
-                    }
-                  />
-                  <Button
-                    type="submit"
-                    disabled={busy === r.key || !inputs[r.key]?.trim()}
-                  >
-                    Save
-                  </Button>
-                  {r.overridden && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={busy === r.key}
-                      onClick={() => run(r.key, () => reset(r.key))}
-                    >
-                      Reset to bundled
-                    </Button>
-                  )}
-                </form>
+                <OverrideForm
+                  id={`${r.key}:route`}
+                  label={`New route for ${r.name}`}
+                  placeholder="ElevationFinder URL or doc ID"
+                  overridden={r.routeOverridden}
+                  value={inputs[`${r.key}:route`] ?? ""}
+                  busy={busy === `${r.key}:route`}
+                  onChange={setInput}
+                  onSave={(v) => run(`${r.key}:route`, () => saveRoute(r.key, v))}
+                  onReset={() => run(`${r.key}:route`, () => reset(r.key, "docId"))}
+                />
+                <p className="text-sm mt-3">
+                  Race date: <strong>{r.effectiveDate}</strong>{" "}
+                  <span className="text-xs">
+                    {r.dateOverridden ? "override" : "bundled"}
+                  </span>
+                </p>
+                <OverrideForm
+                  id={`${r.key}:date`}
+                  label={`New race date for ${r.name}`}
+                  placeholder="e.g. April 19, 2027"
+                  overridden={r.dateOverridden}
+                  value={inputs[`${r.key}:date`] ?? ""}
+                  busy={busy === `${r.key}:date`}
+                  onChange={setInput}
+                  onSave={(v) => run(`${r.key}:date`, () => saveDate(r.key, v))}
+                  onReset={() => run(`${r.key}:date`, () => reset(r.key, "raceDate"))}
+                />
               </li>
             ))}
           </ul>
         </>
       )}
     </div>
+  );
+}
+
+function OverrideForm(props: {
+  id: string;
+  label: string;
+  placeholder: string;
+  overridden: boolean;
+  value: string;
+  busy: boolean;
+  onChange: (id: string, value: string) => void;
+  onSave: (value: string) => void;
+  onReset: () => void;
+}) {
+  return (
+    <form
+      className="flex gap-2 mt-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        props.onSave(props.value);
+      }}
+    >
+      <Input
+        aria-label={props.label}
+        placeholder={props.placeholder}
+        maxLength={200}
+        value={props.value}
+        onChange={(e) => props.onChange(props.id, e.target.value)}
+      />
+      <Button type="submit" disabled={props.busy || !props.value.trim()}>
+        Save
+      </Button>
+      {props.overridden && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={props.busy}
+          onClick={props.onReset}
+        >
+          Reset to bundled
+        </Button>
+      )}
+    </form>
   );
 }
