@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Navigate, useParams } from "react-router-dom";
 
 import { TrainingPlanGenerator } from "@/features/plan";
-import { planSeoPages, getSeoUrl } from "@/features/seo-pages/seoPages";
+import { getRelatedPlanLinks, getSeoUrl, planSeoPages } from "@/features/seo-pages/seoPages";
 
 const planSeoPageMap = new Map(planSeoPages.map((p) => [p.slug, p]));
 
@@ -69,6 +69,8 @@ export default function PlanSeoLanding() {
 
   if (!page) return <Navigate to="/plan" replace />;
 
+  const relatedPlans = getRelatedPlanLinks(page);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
       <Helmet>
@@ -117,7 +119,7 @@ export default function PlanSeoLanding() {
       {/* Tool */}
       <section className="px-4 sm:px-6 pb-12">
         <div className="max-w-7xl mx-auto">
-          <TrainingPlanGenerator />
+          <TrainingPlanGenerator showIntro={false} />
         </div>
       </section>
 
@@ -136,6 +138,21 @@ export default function PlanSeoLanding() {
             </div>
           </div>
         </section>
+      )}
+
+      {relatedPlans.length > 0 && (
+        <nav className="px-4 sm:px-6 py-12" aria-label="Related training plans">
+          <div className="max-w-4xl mx-auto">
+            <h2 className="text-2xl font-bold text-gray-900">Related training plans</h2>
+            <ul className="mt-4 space-y-2">
+              {relatedPlans.map(({ href, label }) => (
+                <li key={href}>
+                  <a href={href} className="text-emerald-800 underline hover:text-emerald-950">{label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
       )}
 
       {/* Cross-tool links */}

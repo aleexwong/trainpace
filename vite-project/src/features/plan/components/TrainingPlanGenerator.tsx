@@ -89,9 +89,10 @@ interface Props {
   prefillGoalTime?: string;
   prefillSource?: "calculator" | "vdot";
   prefillGoal?: { goalRace: GoalRace; goalTime: string };
+  showIntro?: boolean;
 }
 
-export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSource, prefillGoal }: Props) {
+export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSource, prefillGoal, showIntro = true }: Props) {
   const { user, loading: authLoading } = useAuth();
   const { plan, error, generate, updatePlan, reset } = usePlanGenerator();
   const { save, saving, savedId, error: saveError } = useSavePlan();
@@ -190,7 +191,7 @@ export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSo
       {/* Marketing intro — only shown pre-generation. Once a plan exists, the
           lean PlanOverview hero carries the page's identity instead, so this
           duplicate title/tagline block would just be dead scroll height. */}
-      {!plan && (
+      {!plan && showIntro && (
         <div>
           <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-100 rounded-full px-4 py-1.5 text-sm font-semibold text-emerald-700 mb-4">
             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />

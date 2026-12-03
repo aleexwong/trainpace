@@ -20,6 +20,7 @@ import {
   raceSeoPages,
   planSeoPages,
   getAllSeoPaths,
+  getRelatedPlanLinks,
 } from "../../features/seo-pages/seoPages";
 import {
   courseTypeLabel,
@@ -723,6 +724,11 @@ function seoPageBlocks(url: string): DocBlock[] {
   } else if (page.tool === "plan") {
     blocks.push({ type: "heading", level: 2, text: "Plan length and phase structure" });
     blocks.push(planStructureTable());
+    const relatedPlans = getRelatedPlanLinks(page);
+    if (relatedPlans.length) {
+      blocks.push({ type: "heading", level: 2, text: "Related training plans" });
+      blocks.push({ type: "linkList", items: relatedPlans });
+    }
   }
 
   if (comparisonPaths.has(url)) {
