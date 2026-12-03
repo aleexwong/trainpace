@@ -91,7 +91,28 @@ interface Props {
   prefillGoal?: { goalRace: GoalRace; goalTime: string };
 }
 
-export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSource, prefillGoal }: Props) {
+export function TrainingPlanGenerator(props: Props) {
+  const { user } = useAuth();
+  const [sessionVersion, setSessionVersion] = useState(0);
+
+  // A new draft or account gets new save, progress, editor and auto-save state.
+  // Schedule edits stay inside the session so they do not reset those hooks.
+  return (
+    <TrainingPlanSession
+      key={JSON.stringify([user?.uid ?? null, sessionVersion])}
+      {...props}
+      onStartOver={() => setSessionVersion((version) => version + 1)}
+    />
+  );
+}
+
+function TrainingPlanSession({
+  prefillPaces,
+  prefillGoalTime,
+  prefillSource,
+  prefillGoal,
+  onStartOver,
+}: Props & { onStartOver: () => void }) {
   const { user, loading: authLoading } = useAuth();
   const { plan, error, generate, updatePlan, reset } = usePlanGenerator();
   const { save, saving, savedId, error: saveError } = useSavePlan();
@@ -229,7 +250,11 @@ export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSo
         <div className="space-y-4 sm:space-y-6">
           {/* Back button */}
           <button
-            onClick={reset}
+            onClick={() => {
+              reset();
+              clearGuestProgress();
+              onStartOver();
+            }}
             className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-colors"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
