@@ -14,6 +14,17 @@
 const GEMINI_API_KEY = process.env.VITE_GEMINI_API_KEY;
 const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent";
 
+interface GeminiError {
+  error?: { message?: string };
+}
+
+interface GeminiResponse {
+  candidates?: {
+    content?: { parts?: { text?: string }[] };
+    finishReason?: string;
+  }[];
+}
+
 async function testGeminiConnection() {
   console.log("🧪 Testing Gemini API Connection...\n");
 
@@ -54,11 +65,11 @@ async function testGeminiConnection() {
     });
 
     if (!response.ok) {
-      const errorData = await response.json();
+      const errorData = (await response.json()) as GeminiError;
       throw new Error(errorData.error?.message || `HTTP ${response.status}: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = (await response.json()) as GeminiResponse;
     const aiResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
     console.log("✅ SUCCESS! Gemini API is working\n");

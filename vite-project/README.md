@@ -75,7 +75,6 @@ Track and manage your training data:
 
 ### Progressive Web App
 
-- **Vite PWA Plugin** - Installable app with offline support
 - **Service Worker** - Background sync and caching strategies
 - **Web Manifest** - Native app-like experience on mobile
 
