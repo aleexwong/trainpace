@@ -193,7 +193,7 @@
         {
           "id": "offline-support",
           "question": "Does TrainPace work offline?",
-          "answer": "TrainPace is built as a Progressive Web App (PWA) with service worker caching for core functionality. Once you've visited the site, the Pace Calculator works offline. However, features requiring backend services (GPX upload with cloud storage, route sharing, Dashboard sync) require an internet connection.",
+          "answer": "Not fully. TrainPace needs an internet connection to open pages, and it does not save pages for offline use. You can still add it to your phone's home screen. Once a calculator page has loaded, its calculations run in your browser, so they keep working if your connection drops. GPX upload, route sharing and Dashboard sync always need a connection.",
           "emoji": "📱"
         },
         {
