@@ -1,3 +1,6 @@
+import { gpx } from "@tmcw/togeojson";
+import type { Feature, LineString, MultiLineString, Position } from "geojson";
+
 type GpxPoint = { lat: number; lng: number; ele?: number };
 
 export type GPXMetadata = {
@@ -11,24 +14,58 @@ export type GPXMetadata = {
   hasElevationData: boolean;
 };
 
-function extractGPXMetadata(gpxContent: string, filename?: string): GPXMetadata {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(gpxContent, "text/xml");
+/**
+ * The route's lines, as [lon, lat, ele?] positions, one array per segment.
+ *
+ * Parsing is done by @tmcw/togeojson, which reads tracks (`<trk>`), routes
+ * (`<rte>`, which some route planners export instead of a track) and
+ * multi-segment tracks. Tracks win when a file has both, because a file that
+ * holds both usually describes the same course twice.
+ */
+function parseGPXSegments(doc: Document): { name: string | null; segments: Position[][] } {
+  const lines = gpx(doc).features.filter(
+    (f): f is Feature<LineString | MultiLineString> =>
+      f.geometry?.type === "LineString" || f.geometry?.type === "MultiLineString"
+  );
+  const tracks = lines.filter((f) => f.properties?._gpxType === "trk");
+  const chosen = tracks.length > 0 ? tracks : lines;
 
+  const segments = chosen.flatMap((f) =>
+    f.geometry.type === "LineString" ? [f.geometry.coordinates] : f.geometry.coordinates
+  );
+  const name = chosen.find((f) => f.properties?.name)?.properties?.name ?? null;
+  return { name: typeof name === "string" ? name.trim() || null : null, segments };
+}
+
+/** Great-circle distance in km between two [lon, lat] positions. */
+function haversineKm(a: Position, b: Position): number {
+  const R = 6371;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b[1] - a[1]);
+  const dLng = toRad(b[0] - a[0]);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a[1])) * Math.cos(toRad(b[1])) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+function extractGPXMetadata(
+  doc: Document,
+  parsed: { name: string | null; segments: Position[][] },
+  filename?: string
+): GPXMetadata {
   const fallbackName = filename
     ? filename.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ") // Clean up filename
     : "Unnamed Route";
 
   const routeName =
-    doc.querySelector("trk > name")?.textContent?.trim() ||
+    parsed.name ||
     doc.querySelector("metadata > name")?.textContent?.trim() ||
-    fallbackName; // Actually use the fallback!
+    fallbackName;
 
-  const trackPoints = doc.querySelectorAll("trkpt");
-  const pointCount = trackPoints.length;
-
+  const pointCount = parsed.segments.reduce((n, seg) => n + seg.length, 0);
   if (pointCount === 0) {
-    throw new Error("No track points found");
+    throw new Error("No track or route points found");
   }
 
   let minLat = Infinity,
@@ -40,44 +77,29 @@ function extractGPXMetadata(gpxContent: string, filename?: string): GPXMetadata 
   let maxElevation = -Infinity;
   let minElevation = Infinity;
   let lastElevation: number | null = null;
-  let lastPoint: { lat: number; lng: number } | null = null;
 
-  trackPoints.forEach((point) => {
-    const lat = parseFloat(point.getAttribute("lat") ?? "0");
-    const lng = parseFloat(point.getAttribute("lon") ?? "0");
-    const eleText = point.querySelector("ele")?.textContent;
-    const ele = eleText ? parseFloat(eleText) : null;
-
-    minLat = Math.min(minLat, lat);
-    maxLat = Math.max(maxLat, lat);
-    minLng = Math.min(minLng, lng);
-    maxLng = Math.max(maxLng, lng);
-
-    if (lastPoint) {
-      const R = 6371; // km
-      const dLat = ((lat - lastPoint.lat) * Math.PI) / 180;
-      const dLng = ((lng - lastPoint.lng) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos((lastPoint.lat * Math.PI) / 180) *
-          Math.cos((lat * Math.PI) / 180) *
-          Math.sin(dLng / 2) ** 2;
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      totalDistance += R * c;
+  for (const segment of parsed.segments) {
+    // Distance stops at a segment break: the gap is a pause in the recording.
+    for (let i = 1; i < segment.length; i++) {
+      totalDistance += haversineKm(segment[i - 1], segment[i]);
     }
 
-    // Only process elevation if it exists
-    if (ele !== null && !isNaN(ele)) {
-      if (lastElevation !== null && ele > lastElevation) {
-        elevationGain += ele - lastElevation;
+    for (const [lng, lat, ele] of segment) {
+      minLat = Math.min(minLat, lat);
+      maxLat = Math.max(maxLat, lat);
+      minLng = Math.min(minLng, lng);
+      maxLng = Math.max(maxLng, lng);
+
+      if (ele !== undefined && Number.isFinite(ele)) {
+        if (lastElevation !== null && ele > lastElevation) {
+          elevationGain += ele - lastElevation;
+        }
+        maxElevation = Math.max(maxElevation, ele);
+        minElevation = Math.min(minElevation, ele);
+        lastElevation = ele;
       }
-      maxElevation = Math.max(maxElevation, ele);
-      minElevation = Math.min(minElevation, ele);
-      lastElevation = ele;
     }
-
-    lastPoint = { lat, lng };
-  });
+  }
 
   return {
     routeName,
@@ -91,22 +113,12 @@ function extractGPXMetadata(gpxContent: string, filename?: string): GPXMetadata 
   };
 }
 
-function parseGPXToPoints(gpxContent: string): GpxPoint[] {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(gpxContent, "text/xml");
-  const trackPoints = doc.querySelectorAll("trkpt");
-
-  const points: GpxPoint[] = [];
-  trackPoints.forEach((point) => {
-    const lat = parseFloat(point.getAttribute("lat") ?? "0");
-    const lng = parseFloat(point.getAttribute("lon") ?? "0");
-    const eleText = point.querySelector("ele")?.textContent;
-    const ele = eleText ? parseFloat(eleText) : undefined;
-
-    points.push({ lat, lng, ...(ele !== undefined && { ele }) });
-  });
-
-  return points;
+function toGpxPoints(segments: Position[][]): GpxPoint[] {
+  return segments.flat().map(([lng, lat, ele]) => ({
+    lat,
+    lng,
+    ...(ele !== undefined && Number.isFinite(ele) && { ele }),
+  }));
 }
 
 function douglasPeucker(points: GpxPoint[], tolerance: number): GpxPoint[] {
@@ -210,8 +222,10 @@ export function processGPXUpload(
   thumbnailPoints: GpxPoint[];
   metadata: GPXMetadata;
 } {
-  const allPoints = parseGPXToPoints(gpxContent);
-  const metadata = extractGPXMetadata(gpxContent, filename);
+  const doc = new DOMParser().parseFromString(gpxContent, "text/xml");
+  const parsed = parseGPXSegments(doc);
+  const metadata = extractGPXMetadata(doc, parsed, filename);
+  const allPoints = toGpxPoints(parsed.segments);
 
   return {
     original: gpxContent,

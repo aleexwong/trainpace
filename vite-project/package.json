@@ -26,6 +26,7 @@
     "@radix-ui/react-toast": "^1.2.7",
     "@radix-ui/react-tooltip": "^1.1.4",
     "@tailwindcss/typography": "^0.5.19",
+    "@tmcw/togeojson": "^7.1.4",
     "@vercel/functions": "^3.9.3",
     "chart.js": "^4.4.9",
     "class-variance-authority": "^0.7.0",
@@ -51,6 +52,7 @@
   "devDependencies": {
     "@eslint/js": "^9.13.0",
     "@playwright/test": "^1.58.2",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
