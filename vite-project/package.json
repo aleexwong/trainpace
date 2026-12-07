@@ -30,6 +30,7 @@
     "chart.js": "^4.4.9",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
+    "dayjs": "^1.11.23",
     "firebase": "^11.6.1",
     "lucide-react": "^0.460.0",
     "posthog-js": "^1.288.0",

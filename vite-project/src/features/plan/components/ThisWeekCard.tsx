@@ -12,6 +12,7 @@
 import type { RunDay, TrainingPlan, TrainingWeek } from "../types";
 import { WORKOUT_META, PHASE_META } from "../utils/planDisplay";
 import {
+  calendarDaysBetween,
   raceDateNoon,
   todayNoon,
   weekStartMonday,
@@ -81,7 +82,7 @@ export function ThisWeekCard({
   const phaseMeta = PHASE_META[week.phase];
 
   const daysUntilStart = beforeStart
-    ? Math.max(1, Math.round((week1Monday.getTime() - today.getTime()) / 86400000))
+    ? Math.max(1, calendarDaysBetween(today, week1Monday))
     : null;
 
   const highlighted = nextWorkout;

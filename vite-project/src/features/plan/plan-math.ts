@@ -22,7 +22,14 @@ import type {
   PlanPaces,
 } from "./types";
 
-import { DAY_OFFSET, raceDateNoon, todayNoon, weekStartMonday } from "./utils/planSchedule";
+import {
+  addDays,
+  calendarDaysBetween,
+  DAY_OFFSET,
+  raceDateNoon,
+  todayNoon,
+  weekStartMonday,
+} from "./utils/planSchedule";
 
 // ── Plan length by race & fitness ──────────────────────────────────────────
 
@@ -368,11 +375,10 @@ export function generateTrainingPlan(inputs: PlanGeneratorInputs, now: Date = ne
   }
   // Use whole calendar weeks beginning no earlier than today. Starting at the
   // next Monday avoids assigning already-missed workouts in a partial week.
-  const firstMonday = todayNoon(now);
-  firstMonday.setDate(firstMonday.getDate() + (8 - firstMonday.getDay()) % 7);
+  const today = todayNoon(now);
+  const firstMonday = addDays(today, (8 - today.getDay()) % 7);
   const raceMonday = weekStartMonday(raceDate, 1, 1);
-  const calendarDay = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  const availableWeeks = Math.round((calendarDay(raceMonday) - calendarDay(firstMonday)) / (7 * 86400000)) + 1;
+  const availableWeeks = Math.round(calendarDaysBetween(firstMonday, raceMonday) / 7) + 1;
   const totalWeeks = Math.min(PLAN_WEEKS[goalRace][currentFitness], availableWeeks);
   const sortedDays = [...new Set(availableDays)].sort((a, b) => DAY_OFFSET[a] - DAY_OFFSET[b]);
   const raceDay = (Object.keys(DAY_OFFSET) as RunDay[])[(raceDateNoon(raceDate).getDay() + 6) % 7];
@@ -514,11 +520,8 @@ function defaultPaces(level: FitnessLevel): PlanPaces {
 }
 
 export function weeksUntilRace(raceDate: string, now: Date = new Date()): number {
-  const race = raceDateNoon(raceDate);
-  const today = todayNoon(now);
-  const diff = Date.UTC(race.getFullYear(), race.getMonth(), race.getDate())
-    - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  return Math.max(0, Math.ceil(diff / (7 * 24 * 60 * 60 * 1000)));
+  const days = calendarDaysBetween(todayNoon(now), raceDateNoon(raceDate));
+  return Math.max(0, Math.ceil(days / 7));
 }
 
 export function phaseColor(phase: TrainingPhase): string {
