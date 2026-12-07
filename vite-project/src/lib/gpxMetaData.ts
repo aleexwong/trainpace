@@ -37,6 +37,13 @@ function parseGPXSegments(doc: Document): { name: string | null; segments: Posit
   return { name: typeof name === "string" ? name.trim() || null : null, segments };
 }
 
+/** `<metadata><name>`, read without CSS selectors so it also works outside a browser. */
+function metadataName(doc: Document): string | null {
+  const metadata = doc.getElementsByTagName("metadata")[0];
+  const name = metadata?.getElementsByTagName("name")[0]?.textContent?.trim();
+  return name || null;
+}
+
 /** Great-circle distance in km between two [lon, lat] positions. */
 function haversineKm(a: Position, b: Position): number {
   const R = 6371;
@@ -47,6 +54,43 @@ function haversineKm(a: Position, b: Position): number {
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(a[1])) * Math.cos(toRad(b[1])) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+/**
+ * Climbs smaller than this (metres) are treated as GPS/barometer noise.
+ * Adding up every tiny rise counts jitter as climbing: on a noisy recording
+ * that can double or triple the real gain. 3 m is in the usual 2–5 m range
+ * that watch makers and route sites use.
+ */
+export const ELEVATION_NOISE_THRESHOLD_M = 3;
+
+/**
+ * Total climb in metres, ignoring rises smaller than `threshold`.
+ *
+ * Hysteresis: keeps a reference elevation that only moves when the route has
+ * gone at least `threshold` up or down from it. A rise of `threshold` or more
+ * is counted and moves the reference up; a drop of `threshold` or more moves
+ * it down. Smaller wobbles in either direction move nothing, so a long climb
+ * made of many small steps still counts in full, but ±1–2 m of jitter never
+ * adds anything. (Letting the reference follow every small dip would measure
+ * each climb from the bottom of a wobble and count the noise again.)
+ */
+export function elevationGainWithThreshold(
+  elevations: number[],
+  threshold: number = ELEVATION_NOISE_THRESHOLD_M
+): number {
+  if (elevations.length === 0) return 0;
+  let gain = 0;
+  let reference = elevations[0];
+  for (const ele of elevations) {
+    if (ele - reference >= threshold) {
+      gain += ele - reference;
+      reference = ele;
+    } else if (reference - ele >= threshold) {
+      reference = ele;
+    }
+  }
+  return gain;
 }
 
 function extractGPXMetadata(
@@ -60,7 +104,7 @@ function extractGPXMetadata(
 
   const routeName =
     parsed.name ||
-    doc.querySelector("metadata > name")?.textContent?.trim() ||
+    metadataName(doc) ||
     fallbackName;
 
   const pointCount = parsed.segments.reduce((n, seg) => n + seg.length, 0);
@@ -73,10 +117,9 @@ function extractGPXMetadata(
   let minLng = Infinity,
     maxLng = -Infinity;
   let totalDistance = 0;
-  let elevationGain = 0;
   let maxElevation = -Infinity;
   let minElevation = Infinity;
-  let lastElevation: number | null = null;
+  const elevations: number[] = [];
 
   for (const segment of parsed.segments) {
     // Distance stops at a segment break: the gap is a pause in the recording.
@@ -91,12 +134,9 @@ function extractGPXMetadata(
       maxLng = Math.max(maxLng, lng);
 
       if (ele !== undefined && Number.isFinite(ele)) {
-        if (lastElevation !== null && ele > lastElevation) {
-          elevationGain += ele - lastElevation;
-        }
+        elevations.push(ele);
         maxElevation = Math.max(maxElevation, ele);
         minElevation = Math.min(minElevation, ele);
-        lastElevation = ele;
       }
     }
   }
@@ -104,7 +144,7 @@ function extractGPXMetadata(
   return {
     routeName,
     totalDistance: Math.round(totalDistance * 10) / 10,
-    elevationGain: Math.round(elevationGain),
+    elevationGain: Math.round(elevationGainWithThreshold(elevations)),
     maxElevation: maxElevation > -Infinity ? Math.round(maxElevation) : null,
     minElevation: minElevation < Infinity ? Math.round(minElevation) : null,
     pointCount,

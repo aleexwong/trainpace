@@ -22,7 +22,7 @@ npm run verify-seo        # Check dist/: one title/description/canonical per pag
 npm run verify-agent-routing  # Check Accept negotiation + .md path mapping
 ```
 
-There are no unit tests — verification is `npm run build` (which runs `verify-seo`) + `npm run lint` + Playwright E2E.
+Verification is `npm run build` (which runs `verify-seo`) + `npm run lint` + Playwright E2E. There are also a few Vitest unit tests (plan schedule, GPX parsing, elevation, difficulty): run `npx vitest run src`. Pass the `src` path — without it Vitest also picks up the Playwright files in `e2e/` and fails on them. GPX tests use `@xmldom/xmldom` because Node has no `DOMParser`.
 
 ## Structure
 
