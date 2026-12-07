@@ -244,6 +244,18 @@ export default function GpxUploader({
     docId: string; // Return docId for immediate caching
     displayUrl: string; // Pretty /elevationfinder/{slug}-{shortId} path
   }> => {
+    // Parse before anything is stored. A file that passes the XML checks can
+    // still hold no usable points (e.g. waypoints only); failing here keeps it
+    // out of Storage instead of leaving a file with no route document.
+    let processed: ReturnType<typeof processGPXUpload>;
+    try {
+      processed = processGPXUpload(content, file.name);
+    } catch {
+      throw new Error(
+        "This GPX file has no track or route points. Export the route as a track or route and try again."
+      );
+    }
+
     const safeFilename = generateSafeFilename(file.name);
     const storageRef = ref(storage, `gpx_files/${safeFilename}`);
 
@@ -261,7 +273,6 @@ export default function GpxUploader({
 
       const downloadURL = await getDownloadURL(snapshot.ref);
       const shouldStoreContent = file.size < 1024 * 1024; // Store content for files < 1MB
-      const processed = processGPXUpload(content);
 
       // Create document with random ID
       const docRef = doc(collection(db, "gpx_uploads"));
@@ -298,7 +309,9 @@ export default function GpxUploader({
         staticRouteData: null, // Will be filled by first API call
         staticDataCached: null,
         staticDataSize: 0,
-        content: shouldStoreContent ? content : undefined,
+        // Firestore rejects `undefined` values, so leave the field out for
+        // large files instead (they are read back from Storage via fileUrl).
+        ...(shouldStoreContent ? { content } : {}),
       };
 
       await setDoc(docRef, docData);
@@ -396,7 +409,7 @@ export default function GpxUploader({
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
       const content = await response.text();
-      const processed = processGPXUpload(content);
+      const processed = processGPXUpload(content, filename);
 
       // Build a pretty shareable URL for the fallback document too.
       const slug = slugify(filename);

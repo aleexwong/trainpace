@@ -42,6 +42,24 @@ interface UseGpxAnalysisReturn {
   }>;
 }
 
+/**
+ * A message the user can act on. The API sends `{ error, details }` (and
+ * `retryAfter` on 429); only a rate limit should talk about waiting.
+ */
+async function analysisErrorMessage(response: Response): Promise<string> {
+  const body = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    details?: string;
+    retryAfter?: number;
+  };
+  if (response.status === 429) {
+    const wait = body.retryAfter ? ` in ${body.retryAfter} seconds` : " in a minute";
+    return `Too many analyses right now. Please try again${wait}.`;
+  }
+  const reason = [body.error, body.details].filter(Boolean).join(": ");
+  return reason || `Analysis failed (HTTP ${response.status}). Please try again.`;
+}
+
 export function useGpxAnalysis(): UseGpxAnalysisReturn {
   const auth = useAuth();
   const lastApiCall = useRef<number>(0);
@@ -220,10 +238,7 @@ export function useGpxAnalysis(): UseGpxAnalysisReturn {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          `API error: ${response.statusText} try again in ${errorData.retryAfter} seconds`
-        );
+        throw new Error(await analysisErrorMessage(response));
       }
 
       const analysis: GPXAnalysisResponse = await response.json();
