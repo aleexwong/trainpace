@@ -1,4 +1,5 @@
 import { useState } from "react";
+import dayjs from "dayjs";
 import {
   Trash2,
   Copy,
@@ -40,15 +41,8 @@ export function PacePlanCard({
 
   const formatRaceDate = (dateStr?: string) => {
     if (!dateStr) return null;
-    try {
-      return new Date(dateStr).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-    } catch {
-      return null;
-    }
+    const date = dayjs(dateStr);
+    return date.isValid() ? date.format("MMM D, YYYY") : null;
   };
 
   const raceDate = formatRaceDate(plan.raceDate);

@@ -14,6 +14,7 @@
  * crash as a result.
  */
 
+import dayjs from "dayjs";
 import type { PlanGeneratorInputs, TrainingPlan } from "../types";
 
 const DRAFT_PLAN_KEY = "trainpace_plan_draft";
@@ -23,9 +24,9 @@ const PROGRESS_KEY = "trainpace_plan_progress";
 
 function isRaceDateInPast(raceDate: unknown): boolean {
   if (typeof raceDate !== "string") return false;
-  const ms = new Date(raceDate).getTime();
-  if (Number.isNaN(ms)) return false;
-  return ms < Date.now();
+  const race = dayjs(raceDate);
+  // Past only once race day itself is over, on the user's local calendar.
+  return race.isValid() && race.isBefore(dayjs(), "day");
 }
 
 function isTrainingPlan(value: unknown): value is TrainingPlan {
