@@ -10,16 +10,8 @@ import {
   updateProfile,
 } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
-import {
-  collection,
-  query,
-  where,
-  getDocs,
-  deleteDoc,
-  updateDoc,
-  doc,
-} from "firebase/firestore";
 import { useAuth } from "@/features/auth/AuthContext";
+import { deleteUserData } from "@/features/auth/deleteUserData";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { GoalsSettingsCard } from "@/features/goals";
@@ -92,44 +84,6 @@ const Settings: React.FC = () => {
     }
   };
 
-  // Delete all user data from Firestore before account deletion
-  const deleteUserData = async (userId: string) => {
-    const hardDeleteCollections = [
-      "user_pace_plans",
-      "user_fuel_plans",
-      "user_bookmarks",
-      "user_training_plans",
-    ];
-    // user_training_goals is not in this list on purpose. Its rule is keyed
-    // on the doc id, so a userId query is denied, and one denied query makes
-    // the whole account deletion fail. It is deleted by id below.
-
-    await Promise.all([
-      // Hard-delete collections in parallel
-      ...hardDeleteCollections.map(async (col) => {
-        const q = query(collection(db, col), where("userId", "==", userId));
-        const snapshot = await getDocs(q);
-        await Promise.all(snapshot.docs.map((d) => deleteDoc(d.ref)));
-      }),
-      // Training goals doc id === userId, so delete it directly (no query —
-      // the rule is keyed on the doc id, not a userId-field list query)
-      deleteDoc(doc(db, "user_training_goals", userId)),
-      // Soft-delete GPX uploads in parallel with the above
-      (async () => {
-        const gpxQuery = query(
-          collection(db, "gpx_uploads"),
-          where("userId", "==", userId)
-        );
-        const gpxSnapshot = await getDocs(gpxQuery);
-        await Promise.all(
-          gpxSnapshot.docs.map((d) =>
-            updateDoc(d.ref, { deleted: true, deletedAt: Date.now() })
-          )
-        );
-      })(),
-    ]);
-  };
-
   const handleDeleteAccount = async () => {
     if (!user) return;
 
@@ -153,7 +107,7 @@ const Settings: React.FC = () => {
       }
 
       // Clean up all user data before deleting the auth account
-      await deleteUserData(user.uid);
+      await deleteUserData(db, user.uid);
       await deleteUser(user);
       navigate("/");
     } catch (error) {

@@ -13,6 +13,7 @@
     "verify-css": "vite-node scripts/verifyGlobalCss.ts",
     "preview": "vite preview",
     "test:e2e": "playwright test",
+    "test:rules": "npx -y firebase-tools@13 emulators:exec --config ../firebase.json --only auth,firestore --project demo-trainpace \"vitest run firestore-tests\"",
     "test:e2e:ui": "playwright test --ui",
     "host": "vite --host",
     "test-gemini": "vite-node scripts/testGemini.ts"

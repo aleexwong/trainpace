@@ -21,6 +21,7 @@ npm run generate-markdown # Write dist/: .md mirrors, llms.txt, llms-full.txt, l
 npm run verify-seo        # Check dist/: one title/description/canonical per page, www host, sitemap = indexable pages, llms.txt links resolve (part of `build`)
 npm run verify-agent-routing  # Check Accept negotiation + .md path mapping
 npm run verify-css        # Element-wide CSS rules must sit in @layer base; no prefers-color-scheme (part of `lint` and `build`)
+npm run test:rules        # Every Firestore query in src, run against firestore.rules in the emulator (needs Java; runs in CI)
 ```
 
 Verification is `npm run build` (which runs `verify-seo`) + `npm run lint` + Playwright E2E. There are also a few Vitest unit tests (plan schedule, GPX parsing, elevation, difficulty): run `npx vitest run src`. Pass the `src` path — without it Vitest also picks up the Playwright files in `e2e/` and fails on them. GPX tests use `@xmldom/xmldom` because Node has no `DOMParser`.
@@ -141,6 +142,7 @@ Verify font changes by measuring rendered metrics in a browser, not by reading t
 ## Gotchas
 
 - `console.*` calls are stripped in production builds (esbuild config in `vite.config.ts`).
+- **A Firestore list query the rules deny fails as a whole, at run time.** Nothing in the build catches it, and with `console.*` stripped, production shows only a generic error. When you add or change a query, add it to `QUERIES` in `vite-project/firestore-tests/rules.test.ts` (the "covers every query in src" test fails until you do) and run `npm run test:rules`. When you change `firestore.rules`, run it too. A rule keyed on the doc id (`user_training_goals`) denies any `where("userId", ...)` query: read those docs by id.
 - **Code that loads on every page** (`main.tsx`, `MainLayout`, `AuthContext`, anything they import) gets `auth` from `@/lib/firebaseApp`, never `@/lib/firebase` — the latter pulls Firestore + Storage (~85 KB gzip) into the entry bundle. Route components can use either.
 - Maps fall back to a tile-free SVG course outline (`RouteSketch`) without a valid `VITE_MAPBOX_TOKEN`.
 - **All Mapbox access goes through `src/lib/mapbox/`** — one CDN loader, one rolling request budget, one IndexedDB image cache. Never call `api.mapbox.com` or construct a `mapboxgl.Map` outside it, or that usage is unmetered. Default to `StaticRouteMap` (one cheap, cached API request); use `MapboxRoutePreview` only when the map must pan/zoom or track a marker, since each mount is a billable map load. A call site that replaces its points after mount (bundled thumbnail → Firestore track) must pass `awaitingPoints`, or it buys two images per view. See `vite-project/docs/mapbox.md`.
