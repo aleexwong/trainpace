@@ -20,6 +20,7 @@ npm run test:e2e:ui       # Playwright UI mode
 npm run generate-markdown # Write dist/: .md mirrors, llms.txt, llms-full.txt, llms-index.json, sitemap.xml, app-shell.html (part of `build`)
 npm run verify-seo        # Check dist/: one title/description/canonical per page, www host, sitemap = indexable pages, llms.txt links resolve (part of `build`)
 npm run verify-agent-routing  # Check Accept negotiation + .md path mapping
+npm run verify-css        # Element-wide CSS rules must sit in @layer base; no prefers-color-scheme (part of `lint` and `build`)
 ```
 
 There are no unit tests — verification is `npm run build` (which runs `verify-seo`) + `npm run lint` + Playwright E2E.
@@ -155,6 +156,7 @@ Verify font changes by measuring rendered metrics in a browser, not by reading t
 - **One host: `https://trainpace.com` (no www).** Canonicals, `og:url`, JSON-LD, sitemap and llms files all use it, and `vercel.json` 308s `www.trainpace.com` to it. ESLint fails on any `https://www.trainpace.com` string in source, and `verify-seo` fails the build if a `www.trainpace.com` URL appears in dist. Use `BASE_URL` from `src/lib/seo/types.ts`.
 - **Non-prerendered routes get `app-shell.html`** (noindex, no canonical) via the `vercel.json` rewrite, not the home page. Paths with a file extension are not rewritten, so a missing `.md`/image is a real 404. Anything that should be indexed must be in `getAllDocPaths()`.
 - Prerendered head tags carry `data-rh="true"` so React Helmet replaces them on boot instead of duplicating them. A page that omits its own Helmet canonical/description therefore loses the static one once JS runs — give every routed page a Helmet canonical.
+- **Global CSS on bare elements (`button`, `a`, `h1`, `body`…) must go inside `@layer base`**, and nothing may switch on `prefers-color-scheme` (the app has no dark theme). Leftover Vite starter CSS once made every unstyled `<button>` black for users in OS dark mode. `verify-css` fails `lint` and `build` on either.
 - `src/App.css` still carries the Vite template's `#root { text-align: center }`. It cascades into every page, so left-aligned layouts need an explicit `text-left` on their container.
 - shadcn `Slider` wraps Radix: the *thumb* is what receives focus and carries `role="slider"`. An `aria-label` on the root leaves it announced as unnamed — pass `thumbLabel` instead.
 
