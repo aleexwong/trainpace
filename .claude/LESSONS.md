@@ -273,3 +273,16 @@ returned 200 with the *home page's* HTML and canonical. Nothing failed; it only
 showed up by fetching the live site with curl.
 → **Rule:** verify SEO/agent changes against the built `dist/` and the live
 site, not the code. `npm run verify-seo` now fails the build on the known cases.
+
+## A Firestore query the rules deny broke "Delete Account"
+
+`deleteUserData` cleaned up five collections with `where("userId", "==", uid)`.
+One of them, `user_training_goals`, has a rule keyed on the doc id, so
+Firestore denied that query, `Promise.all` rejected, and `deleteUser` never
+ran. Every user who tried to delete their account got a generic error. The
+build, lint and E2E all passed; it was found only by deleting a test account
+on the live site.
+→ **Rule:** a query's permissions are not checked until it runs. Every query
+in `src/` is now run against the real rules in the emulator
+(`npm run test:rules`, in CI), and a guard fails if a new query is not in
+that test.
