@@ -98,9 +98,11 @@ const Settings: React.FC = () => {
       "user_pace_plans",
       "user_fuel_plans",
       "user_bookmarks",
-      "user_training_goals",
       "user_training_plans",
     ];
+    // user_training_goals is not in this list on purpose. Its rule is keyed
+    // on the doc id, so a userId query is denied, and one denied query makes
+    // the whole account deletion fail. It is deleted by id below.
 
     await Promise.all([
       // Hard-delete collections in parallel
