@@ -1,24 +1,35 @@
+/* The contours are a real map (see HeroTopo.tsx), so they stay still: drifting
+   them would slide the course off the hills it actually crosses. */
 .tp-topo-contours {
-  fill: none;
-  stroke: #94a3b8; /* slate-400 */
-  stroke-width: 1;
-  opacity: 0.45;
-  animation: tp-topo-drift 40s ease-in-out infinite alternate;
+  opacity: 0;
+  animation: tp-topo-fade 0.8s ease-out forwards;
 }
-.tp-topo-contours .tp-topo-index {
-  stroke: #10b981; /* emerald-500 */
-  stroke-width: 1.4;
+
+.tp-topo-label {
+  opacity: 0;
+  animation: tp-topo-fade 0.6s ease-out 2.4s forwards;
 }
-@keyframes tp-topo-drift {
-  to {
-    transform: translate(-18px, 10px);
-  }
+.tp-topo-label line {
+  stroke: #047857; /* emerald-700 */
+  stroke-width: 1.5;
+}
+.tp-topo-label text {
+  fill: #047857;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.tp-topo-caption {
+  fill: #64748b; /* slate-500 */
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
 
 .tp-topo-route,
 .tp-topo-route-glow {
   fill: none;
   stroke-linecap: round;
+  stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: tp-topo-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards;
@@ -81,6 +92,8 @@
   .tp-topo-route,
   .tp-topo-route-glow,
   .tp-topo-marker,
+  .tp-topo-label,
+  .tp-topo-caption,
   .tp-topo-dot {
     display: none;
   }
@@ -88,6 +101,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tp-topo-contours,
+  .tp-topo-label {
+    animation: none;
+    opacity: 1;
+  }
   .tp-topo-route,
   .tp-topo-route-glow {
     animation: none;

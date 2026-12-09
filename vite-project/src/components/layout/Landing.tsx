@@ -88,6 +88,11 @@ const Button = ({
   );
 };
 
+const BOSTON_PROFILE_M = [
+  118, 103, 93, 74, 57, 63, 58, 52, 48, 50, 47, 48, 54, 59, 48, 44, 40, 46, 47,
+  23, 36, 37, 43, 39, 46, 68, 45, 33, 26, 12, 5, 5,
+];
+
 // --- Sections ---
 
 const Hero = () => {
@@ -196,18 +201,17 @@ const Hero = () => {
                     <span className="text-slate-600">
                       Race Course Elevation
                     </span>
-                    <span className="text-orange-500">Rolling Hills</span>
+                    <span className="text-orange-500">Net Downhill</span>
                   </div>
                   <div className="h-24 w-full bg-slate-50 rounded-lg border border-slate-100 relative flex items-end px-2 pb-2 gap-1 overflow-hidden">
-                    {/* Fake elevation bars */}
-                    {[
-                      4, 6, 3, 8, 12, 5, 3, 7, 9, 12, 8, 5, 3, 4, 6, 8, 10, 14,
-                      8, 6, 4, 2, 4, 6,
-                    ].map((h, i) => (
+                    {/* Real Boston course profile: mean elevation (m) of 32
+                        equal slices, Hopkinton to Boylston St. Course from
+                        OpenStreetMap, heights from the AWS Terrain Tiles DEM. */}
+                    {BOSTON_PROFILE_M.map((m, i) => (
                       <div
                         key={i}
                         className="flex-1 bg-emerald-200 rounded-t-sm"
-                        style={{ height: `${h * 6}%` }}
+                        style={{ height: `${Math.max(4, (m / 120) * 100)}%` }}
                       ></div>
                     ))}
                   </div>
