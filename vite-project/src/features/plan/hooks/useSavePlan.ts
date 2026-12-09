@@ -16,7 +16,7 @@
  * save. First-vs-repeat save is decided from the in-memory plan instead.
  */
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { FirebaseError } from "firebase/app";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
@@ -29,7 +29,16 @@ export function useSavePlan() {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+
   const save = useCallback(async (plan: TrainingPlan, userId: string) => {
+    if (!active.current) return;
     setSaving(true);
     setError(null);
 
@@ -69,14 +78,17 @@ export function useSavePlan() {
       const planId = plan.id ?? newPlanId();
       try {
         await write(planId);
+        if (!active.current) return;
         setSavedId(planId);
       } catch (e) {
+        if (!active.current) return;
         // A draft restored from localStorage can carry an id owned by another
         // account (shared device, switched login). Rules reject that write —
         // save it as this user's own copy under a fresh id instead.
         if (e instanceof FirebaseError && e.code === "permission-denied") {
           const freshId = newPlanId();
           await write(freshId);
+          if (!active.current) return;
           setSavedId(freshId);
         } else {
           throw e;
@@ -84,11 +96,11 @@ export function useSavePlan() {
       }
       // Safe to clear even though TrainingPlanGenerator also clears this
       // once savedId lands — belt-and-suspenders for other save callers.
-      clearGuestProgress();
+      if (active.current) clearGuestProgress();
     } catch (_e) {
-      setError("Failed to save plan. Please try again.");
+      if (active.current) setError("Failed to save plan. Please try again.");
     } finally {
-      setSaving(false);
+      if (active.current) setSaving(false);
     }
   }, [savedId]);
 
