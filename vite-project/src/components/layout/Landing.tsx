@@ -165,7 +165,7 @@ const Hero = () => {
           {/* Visual / Dashboard Mockup */}
           <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
             <div
-              className="relative rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden cursor-pointer hover:shadow-emerald-200 hover:border-emerald-300 transition-all duration-200 group"
+              className="relative text-left rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden cursor-pointer hover:shadow-emerald-200 hover:border-emerald-300 transition-all duration-200 group"
               onClick={() => navigate("/race")}
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/race")}
               role="link"
@@ -180,7 +180,9 @@ const Hero = () => {
                   trainpace.com/race
                 </div>
               </div>
-              <div className="p-6 grid gap-6">
+              {/* sm:pb-16 keeps the fueling box clear of the founder badge,
+                  which hangs over the card's bottom-left corner from sm up. */}
+              <div className="p-6 sm:pb-16 grid gap-6">
                 {/* Mock UI Elements - Race page preview */}
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                   <div>
