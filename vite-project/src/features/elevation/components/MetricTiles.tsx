@@ -3,7 +3,9 @@
  * At-a-glance dashboard tiles summarizing a route's key metrics. Surfaces the
  * steepest descent (previously loaded but never rendered) alongside the climb.
  */
+import { useId, useState } from "react";
 import {
+  Info,
   MapPin,
   TrendingUp,
   TrendingDown,
@@ -32,14 +34,19 @@ function Tile({
   label,
   value,
   sub,
+  info,
   accent = "text-gray-900",
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   sub?: string;
+  /** Short note on how the number is measured. Opens on tap, so it works on phones. */
+  info?: string;
   accent?: string;
 }) {
+  const [showInfo, setShowInfo] = useState(false);
+  const infoId = useId();
   return (
     <div className="bg-white p-4 rounded-lg shadow-sm border flex flex-col">
       <div className="flex items-center gap-2 mb-1 text-gray-600">
@@ -47,12 +54,34 @@ function Tile({
         <span className="text-xs font-medium uppercase tracking-wide">
           {label}
         </span>
+        {info && (
+          <button
+            type="button"
+            onClick={() => setShowInfo((v) => !v)}
+            aria-expanded={showInfo}
+            aria-controls={infoId}
+            aria-label={`How ${label.toLowerCase()} is measured`}
+            className="ml-auto -m-1 p-1 rounded text-gray-400 hover:text-gray-600"
+          >
+            <Info className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        )}
       </div>
       <span className={`text-xl sm:text-2xl font-bold ${accent}`}>{value}</span>
       {sub && <span className="text-xs text-gray-500 mt-0.5">{sub}</span>}
+      {info && showInfo && (
+        <p id={infoId} className="mt-2 text-xs text-gray-600 text-left">
+          {info}
+        </p>
+      )}
     </div>
   );
 }
+
+// Every gain/loss on the page uses this one method (see profileGainLoss), so
+// the note can promise the chart and comparison agree with the tile.
+const ELEVATION_INFO =
+  "From your file's elevation. Changes under 3 m are ignored as GPS noise. Other apps use other methods, so their total may differ.";
 
 export function MetricTiles({
   insights,
@@ -107,12 +136,14 @@ export function MetricTiles({
         icon={<TrendingUp className="w-4 h-4 text-green-600" />}
         label="Elevation Gain"
         value={`+${formatElevation(insights.totalElevationGain)}`}
+        info={ELEVATION_INFO}
         accent="text-green-700"
       />
       <Tile
         icon={<TrendingDown className="w-4 h-4 text-sky-600" />}
         label="Elevation Loss"
         value={`−${formatElevation(insights.totalElevationLoss)}`}
+        info={ELEVATION_INFO}
         accent="text-sky-700"
       />
       <Tile
