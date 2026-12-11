@@ -18,7 +18,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { WATCH_BRANDS, type WatchBrandId } from "../watchBrands";
+import { GENERAL_IMPORT_TIPS, WATCH_BRANDS } from "../watchBrands";
+import { useWatchBrand } from "../hooks/useWatchBrand";
 import {
   trackSendToWatchClosed,
   trackSendToWatchOpened,
@@ -43,7 +44,9 @@ export function SendToWatchButton({
   routeKind,
 }: SendToWatchButtonProps) {
   const [open, setOpen] = useState(false);
-  const [brandId, setBrandId] = useState<WatchBrandId>("garmin");
+  // Remembered in localStorage, so a refresh or a later visit opens on the
+  // runner's own brand.
+  const { brand: brandId, setBrand: setBrandId, remembered } = useWatchBrand();
   const [downloaded, setDownloaded] = useState(false);
   const brand = WATCH_BRANDS.find((b) => b.id === brandId) ?? WATCH_BRANDS[0];
 
@@ -58,7 +61,7 @@ export function SendToWatchButton({
       onOpenChange={(next) => {
         setOpen(next);
         if (next) {
-          trackSendToWatchOpened(routeKind);
+          trackSendToWatchOpened({ routeKind, brand: brandId, remembered });
         } else {
           trackSendToWatchClosed({ brand: brandId, downloaded, routeKind });
           setDownloaded(false);
@@ -133,6 +136,12 @@ export function SendToWatchButton({
             </div>
           </div>
 
+          {remembered && (
+            <p className="text-xs text-gray-500 -mt-2">
+              We remember your watch on this device.
+            </p>
+          )}
+
           <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
             <ol className="list-decimal pl-5 space-y-2 text-sm text-gray-700">
               {brand.steps.map((step) => (
@@ -143,6 +152,17 @@ export function SendToWatchButton({
               <p className="mt-3 text-xs text-gray-500">{brand.note}</p>
             )}
           </div>
+
+          <details className="rounded-lg border border-gray-200 p-4 text-sm text-gray-700">
+            <summary className="cursor-pointer font-medium text-gray-800">
+              Tips for any watch
+            </summary>
+            <ul className="mt-3 list-disc pl-5 space-y-2">
+              {GENERAL_IMPORT_TIPS.map((tip) => (
+                <li key={tip}>{tip}</li>
+              ))}
+            </ul>
+          </details>
 
           <p className="text-xs text-gray-500">
             Menu names can change when the watch apps update. If a step does

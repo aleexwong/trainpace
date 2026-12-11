@@ -3,7 +3,13 @@
  * Kept as data so the dialog stays presentational.
  */
 
-export type WatchBrandId = "garmin" | "coros" | "suunto" | "polar" | "apple";
+export type WatchBrandId =
+  | "garmin"
+  | "coros"
+  | "suunto"
+  | "polar"
+  | "apple"
+  | "other";
 
 export interface WatchBrand {
   id: WatchBrandId;
@@ -65,4 +71,33 @@ export const WATCH_BRANDS: WatchBrand[] = [
       "Start a workout in the app on your watch and follow the route.",
     ],
   },
+  {
+    id: "other",
+    label: "Other watch",
+    steps: [
+      "Open the app that came with your watch, on your phone or on its website.",
+      "Look for a menu called Courses, Routes or Navigation.",
+      "Choose Import or Upload, and pick the GPX file.",
+      "Save it, then sync your watch.",
+      "On the watch, open the navigation or course menu before you start the run.",
+    ],
+    note: "If your watch app cannot import GPX files, try Strava or Komoot. Many watches can sync routes from those apps.",
+  },
 ];
+
+/** Advice that is true for every watch brand. */
+export const GENERAL_IMPORT_TIPS: string[] = [
+  "Import the route at home, not at the start line. Syncing can take a few minutes.",
+  "Give the course a clear name, like the race name, so it is easy to find on the watch.",
+  "The file keeps the elevation, so climb features such as Garmin ClimbPro can use it.",
+  "Course navigation uses more battery. Charge your watch fully before a long run.",
+];
+
+export const WATCH_BRAND_IDS = WATCH_BRANDS.map((b) => b.id);
+
+export function isWatchBrandId(value: unknown): value is WatchBrandId {
+  return (
+    typeof value === "string" &&
+    (WATCH_BRAND_IDS as string[]).includes(value)
+  );
+}

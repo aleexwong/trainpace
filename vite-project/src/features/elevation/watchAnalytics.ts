@@ -11,8 +11,18 @@ import posthog from "posthog-js";
 export type RouteKind = "shared" | "upload";
 export type GpxSource = "original" | "rebuilt";
 
-export function trackSendToWatchOpened(routeKind: RouteKind) {
-  posthog.capture("send_to_watch_opened", { route_kind: routeKind });
+export function trackSendToWatchOpened(props: {
+  routeKind: RouteKind;
+  /** Brand the dialog opens on. */
+  brand: string;
+  /** True when that brand was saved on an earlier visit. */
+  remembered: boolean;
+}) {
+  posthog.capture("send_to_watch_opened", {
+    route_kind: props.routeKind,
+    brand: props.brand,
+    remembered_brand: props.remembered,
+  });
 }
 
 export function trackWatchBrandSelected(brand: string, routeKind: RouteKind) {
