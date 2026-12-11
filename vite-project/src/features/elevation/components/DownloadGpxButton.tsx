@@ -1,7 +1,8 @@
 /**
  * Download GPX Button
- * Opens a dialog to save the route as a .gpx file, with short steps for
- * loading it onto a Garmin, COROS, Suunto or Apple Watch.
+ * Opens a dialog to save the route as a .gpx file (or a Garmin .fit course),
+ * with optional gel stops on the course and short steps for loading it onto
+ * a Garmin, COROS, Suunto or Apple Watch.
  */
 
 import { useState } from "react";
@@ -16,7 +17,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { useGpxDownload } from "../hooks/useGpxDownload";
+import { useGpxDownload, type DownloadFormat } from "../hooks/useGpxDownload";
+import { useGelPlan } from "../hooks/useGelPlan";
+import { GelStopsPanel } from "./GelStopsPanel";
 import { WATCH_GUIDES } from "../watchGuides";
 import type { ExportPoint } from "../gpxExport";
 
@@ -27,6 +30,8 @@ interface DownloadGpxButtonProps {
   fileUrl?: string | null;
   displayPoints?: ExportPoint[] | null;
   name: string | null;
+  /** Pace from the analysis settings (min per km), for gel timing. */
+  basePaceMinPerKm?: number | null;
   disabled?: boolean;
 }
 
@@ -37,10 +42,19 @@ export function DownloadGpxButton({
   fileUrl,
   displayPoints,
   name,
+  basePaceMinPerKm,
   disabled = false,
 }: DownloadGpxButtonProps) {
   const [open, setOpen] = useState(false);
   const [brand, setBrand] = useState(WATCH_GUIDES[0].id);
+  const [format, setFormat] = useState<DownloadFormat>("gpx");
+  const gelPlan = useGelPlan({
+    gpxText,
+    content,
+    displayPoints,
+    basePaceMinPerKm,
+    active: open,
+  });
   const { download, downloading, error, simplified } = useGpxDownload({
     gpxText,
     content,
@@ -48,6 +62,10 @@ export function DownloadGpxButton({
     fileUrl,
     displayPoints,
     name,
+    format,
+    gelStops: gelPlan.stops,
+    planTotalKm: gelPlan.course.totalKm,
+    paceMinPerKm: gelPlan.pace ?? basePaceMinPerKm,
   });
 
   const guide = WATCH_GUIDES.find((g) => g.id === brand) ?? WATCH_GUIDES[0];
@@ -68,10 +86,43 @@ export function DownloadGpxButton({
             Put this route on your watch
           </DialogTitle>
           <DialogDescription>
-            Download the route as a .gpx file. Then import it in your watch
-            app as a course.
+            Download the route as a file. Then import it in your watch app as
+            a course.
           </DialogDescription>
         </DialogHeader>
+
+        <GelStopsPanel plan={gelPlan} />
+
+        <fieldset className="space-y-1.5 text-sm text-gray-700">
+          <legend className="text-sm font-semibold text-gray-800 mb-1">File type</legend>
+          <label className="flex items-start gap-2">
+            <input
+              type="radio"
+              name="download-format"
+              value="gpx"
+              className="mt-0.5 h-4 w-4 accent-emerald-600"
+              checked={format === "gpx"}
+              onChange={() => setFormat("gpx")}
+            />
+            <span>
+              .gpx <span className="text-gray-500">· works with every watch app (best choice)</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-2">
+            <input
+              type="radio"
+              name="download-format"
+              value="fit"
+              className="mt-0.5 h-4 w-4 accent-emerald-600"
+              checked={format === "fit"}
+              onChange={() => setFormat("fit")}
+              data-testid="download-format-fit"
+            />
+            <span>
+              .fit course <span className="text-gray-500">· Garmin only. Gel stops keep the gel icon. See the Garmin steps below.</span>
+            </span>
+          </label>
+        </fieldset>
 
         <div className="space-y-2">
           <Button
@@ -81,7 +132,13 @@ export function DownloadGpxButton({
             data-testid="download-gpx-file"
           >
             <Download className="h-4 w-4 mr-2" />
-            {downloading ? "Preparing file…" : "Download .gpx file"}
+            {downloading
+              ? "Preparing file…"
+              : `Download .${format} file${
+                  gelPlan.stops.length > 0
+                    ? ` with ${gelPlan.stops.length} gel stop${gelPlan.stops.length === 1 ? "" : "s"}`
+                    : ""
+                }`}
           </Button>
           {error && (
             <p role="alert" className="text-sm text-red-600">

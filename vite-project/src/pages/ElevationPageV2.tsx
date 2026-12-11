@@ -291,6 +291,10 @@ export default function ElevationPage() {
                 name={
                   routeMetadata?.metadata?.routeName || filename || null
                 }
+                basePaceMinPerKm={
+                  analysisData?.metadata?.analysisParameters?.basePaceMinPerKm ||
+                  analysisSettings.basePaceMinPerKm
+                }
                 disabled={loading && !analysisData}
               />
 
