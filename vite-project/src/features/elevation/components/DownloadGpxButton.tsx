@@ -124,7 +124,60 @@ export function DownloadGpxButton({
           </label>
         </fieldset>
 
-        <div className="space-y-2">
+        <details className="group pt-1" data-testid="watch-steps">
+          <summary className="cursor-pointer text-sm font-semibold text-gray-800 mb-2 marker:text-gray-400">
+            How to load it onto your watch
+          </summary>
+          <div role="tablist" aria-label="Watch brand" className="flex flex-wrap gap-2 mb-3">
+            {WATCH_GUIDES.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                role="tab"
+                aria-selected={g.id === brand}
+                aria-controls="watch-guide-panel"
+                onClick={() => setBrand(g.id)}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-sm transition-colors",
+                  g.id === brand
+                    ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                    : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                )}
+              >
+                {g.brand}
+              </button>
+            ))}
+          </div>
+
+          <div id="watch-guide-panel" role="tabpanel" aria-label={`${guide.brand} steps`}>
+            {guide.phoneTip && (
+              <p className="mb-2 rounded-md bg-emerald-50 px-2 py-1.5 text-sm text-emerald-900">
+                {guide.phoneTip}
+              </p>
+            )}
+            <ol className="list-decimal pl-5 space-y-1.5 text-sm text-gray-700">
+              {guide.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            {guide.note && <p className="mt-2 text-xs text-gray-500">{guide.note}</p>}
+            {guide.helpUrl && (
+              <a
+                href={guide.helpUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-700 hover:underline"
+              >
+                {guide.brand} help page
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </details>
+
+        {/* Stays in view while the panels above scroll, so the main action is
+            never pushed off screen. */}
+        <div className="sticky -bottom-6 -mx-6 -mb-6 space-y-2 border-t border-gray-200 bg-white px-6 pb-6 pt-3">
           <Button
             onClick={download}
             disabled={downloading}
@@ -152,52 +205,6 @@ export function DownloadGpxButton({
               following the course, but it has less detail.
             </p>
           )}
-        </div>
-
-        <div className="pt-2">
-          <h3 className="text-sm font-semibold text-gray-800 mb-2">
-            How to load it onto your watch
-          </h3>
-          <div role="tablist" aria-label="Watch brand" className="flex flex-wrap gap-2 mb-3">
-            {WATCH_GUIDES.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                role="tab"
-                aria-selected={g.id === brand}
-                aria-controls="watch-guide-panel"
-                onClick={() => setBrand(g.id)}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-sm transition-colors",
-                  g.id === brand
-                    ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                    : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
-                )}
-              >
-                {g.brand}
-              </button>
-            ))}
-          </div>
-
-          <div id="watch-guide-panel" role="tabpanel" aria-label={`${guide.brand} steps`}>
-            <ol className="list-decimal pl-5 space-y-1.5 text-sm text-gray-700">
-              {guide.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            {guide.note && <p className="mt-2 text-xs text-gray-500">{guide.note}</p>}
-            {guide.helpUrl && (
-              <a
-                href={guide.helpUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-700 hover:underline"
-              >
-                {guide.brand} help page
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            )}
-          </div>
         </div>
       </DialogContent>
     </Dialog>

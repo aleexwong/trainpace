@@ -225,8 +225,8 @@ export function GelStopsPanel({ plan }: GelStopsPanelProps) {
           )}
           {plan.pace && plan.unit === "min" && (
             <p className="text-xs text-gray-500">
-              Times assume an even {formatPace(plan.pace)}/km pace. Hills will
-              change them a little.
+              Times use an average pace of {formatPace(plan.pace)}/km. It
+              starts from this route's time estimate, hills included.
             </p>
           )}
         </div>

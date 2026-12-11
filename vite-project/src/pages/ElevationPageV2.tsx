@@ -12,6 +12,7 @@ import { getCurrentDocumentId, needsMigration } from "../config/routes";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { PosterButton } from "@/features/poster";
+import { computeTotalTime } from "@/utils/difficulty";
 
 // Feature imports
 import {
@@ -110,6 +111,18 @@ export default function ElevationPage() {
   const originalGpxText = isSharedRoute
     ? sharedOriginalGpxText
     : uploadState.originalGpxText;
+
+  // Average pace for gel timing: the page's own time estimate (hills
+  // included) over the distance, so gel times match the time shown on the page.
+  const gelPaceMinPerKm = useMemo(() => {
+    const base =
+      analysisData?.metadata?.analysisParameters?.basePaceMinPerKm ||
+      analysisSettings.basePaceMinPerKm;
+    const segments = analysisData?.elevationInsights?.segments ?? [];
+    const km = analysisData?.totalDistanceKm ?? 0;
+    const total = segments.length > 0 ? computeTotalTime(segments, base) : 0;
+    return total > 0 && km > 0 ? total / km : base;
+  }, [analysisData, analysisSettings.basePaceMinPerKm]);
 
   // Document ID migration redirect logic
   useEffect(() => {
@@ -291,10 +304,7 @@ export default function ElevationPage() {
                 name={
                   routeMetadata?.metadata?.routeName || filename || null
                 }
-                basePaceMinPerKm={
-                  analysisData?.metadata?.analysisParameters?.basePaceMinPerKm ||
-                  analysisSettings.basePaceMinPerKm
-                }
+                basePaceMinPerKm={gelPaceMinPerKm}
                 disabled={loading && !analysisData}
               />
 

@@ -56,8 +56,15 @@ export interface PlacedGelStop extends CoursePoint {
 export const MAX_GEL_STOPS = 20;
 /** No gel in the first stretch: runners are fuelled at the start. */
 export const NO_GEL_BEFORE_KM = 2;
-/** No gel in the last stretch: it will not kick in before the finish. */
+/** No gel at all in the last stretch: it will not kick in before the finish. */
 export const NO_GEL_LAST_KM = 1;
+/**
+ * No timed gel in the last 5 km (less on short routes): a runner that close
+ * to the finish does not need one. A climb gel or the runner's own can still go there.
+ */
+export function noTimedGelLastKm(totalKm: number): number {
+  return Math.max(NO_GEL_LAST_KM, Math.min(5, totalKm / 4));
+}
 
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 
@@ -214,7 +221,7 @@ export function planGelStops(course: Course, opts: GelPlanOptions): GelStop[] {
     stops.push(c);
     if (every > 0) next = c.km + every;
   }
-  fillUntil(lastKm);
+  fillUntil(total - noTimedGelLastKm(total));
 
   return sortStops(stops).slice(0, MAX_GEL_STOPS);
 }

@@ -12,6 +12,7 @@ import {
   findClimbs,
   formatPace,
   haversineKm,
+  noTimedGelLastKm,
   parsePace,
   placeGelStops,
   planGelStops,
@@ -119,13 +120,19 @@ describe("course and climbs", () => {
 });
 
 describe("planGelStops", () => {
-  it("places interval stops and none in the first 2 km or last 1 km", () => {
-    const c = course();
+  it("places timed stops, none in the first 2 km or near the finish", () => {
+    const c = course(); // ~13.3 km: no timed gel in the last quarter (3.3 km)
     const stops = planGelStops(c, { everyKm: 4, beforeClimbs: false });
-    expect(stops.map((s) => s.km)).toEqual([4, 8, 12]);
+    expect(stops.map((s) => s.km)).toEqual([4, 8]);
     const tight = planGelStops(c, { everyKm: 1, beforeClimbs: false });
     expect(tight[0].km).toBe(2);
-    expect(tight[tight.length - 1].km).toBeLessThanOrEqual(c.totalKm - 1);
+    expect(tight[tight.length - 1].km).toBeLessThanOrEqual(c.totalKm - noTimedGelLastKm(c.totalKm));
+  });
+
+  it("keeps timed gels out of the last 5 km of a marathon", () => {
+    expect(noTimedGelLastKm(42.2)).toBe(5);
+    expect(noTimedGelLastKm(8)).toBe(2);
+    expect(noTimedGelLastKm(3)).toBe(1);
   });
 
   it("adds a stop 1 km before the climb and restarts the count after it", () => {
