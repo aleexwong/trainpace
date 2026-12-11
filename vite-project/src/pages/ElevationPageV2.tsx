@@ -126,6 +126,7 @@ export default function ElevationPage() {
     routeMetadata,
     fallbackPoints: routePoints,
     routeName,
+    routeKind: isSharedRoute ? "shared" : "upload",
   });
 
   // Document ID migration redirect logic
@@ -301,6 +302,7 @@ export default function ElevationPage() {
                 downloading={gpxDownload.downloading}
                 error={gpxDownload.error}
                 disabled={!gpxDownload.canDownload}
+                routeKind={isSharedRoute ? "shared" : "upload"}
               />
 
               <PosterButton

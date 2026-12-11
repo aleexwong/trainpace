@@ -286,3 +286,20 @@ on the live site.
 in `src/` is now run against the real rules in the emulator
 (`npm run test:rules`, in CI), and a guard fails if a new query is not in
 that test.
+
+---
+
+## Session: Elevation Finder "Send to Watch" + PostHog funnel
+
+### Verification
+
+**PostHog sent nothing from Playwright, and it looked like the events were
+broken.** `posthog.capture` was called, but no request left the page: PostHog
+drops events from browsers it thinks are bots. A normal `userAgent` on the
+context is not enough, because Playwright also sets `navigator.webdriver`
+(`posthog._is_bot()` stayed `true`). Three runs were spent before checking.
+→ **Rule:** to test PostHog events in a headless browser, init PostHog in the
+scratch page with `opt_out_useragent_filter: true`, `request_batching: false`
+and `disable_compression: true`, then `ctx.route()` the `api_host` and decode
+the `/e/` bodies. Never add `opt_out_useragent_filter` to `main.tsx`: it would
+count real bots as users.

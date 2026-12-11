@@ -19,12 +19,20 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { WATCH_BRANDS, type WatchBrandId } from "../watchBrands";
+import {
+  trackSendToWatchClosed,
+  trackSendToWatchOpened,
+  trackWatchBrandSelected,
+  type RouteKind,
+} from "../watchAnalytics";
 
 interface SendToWatchButtonProps {
   onDownload: (brand?: string) => Promise<boolean>;
   downloading: boolean;
   error: string | null;
   disabled?: boolean;
+  /** For analytics: a shared link or the runner's own fresh upload. */
+  routeKind: RouteKind;
 }
 
 export function SendToWatchButton({
@@ -32,6 +40,7 @@ export function SendToWatchButton({
   downloading,
   error,
   disabled = false,
+  routeKind,
 }: SendToWatchButtonProps) {
   const [open, setOpen] = useState(false);
   const [brandId, setBrandId] = useState<WatchBrandId>("garmin");
@@ -48,7 +57,12 @@ export function SendToWatchButton({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (!next) setDownloaded(false);
+        if (next) {
+          trackSendToWatchOpened(routeKind);
+        } else {
+          trackSendToWatchClosed({ brand: brandId, downloaded, routeKind });
+          setDownloaded(false);
+        }
       }}
     >
       <DialogTrigger asChild>
@@ -101,7 +115,11 @@ export function SendToWatchButton({
                   key={b.id}
                   type="button"
                   aria-pressed={b.id === brandId}
-                  onClick={() => setBrandId(b.id)}
+                  onClick={() => {
+                    if (b.id === brandId) return;
+                    setBrandId(b.id);
+                    trackWatchBrandSelected(b.id, routeKind);
+                  }}
                   className={cn(
                     "rounded-full border px-3 py-1 text-sm transition-colors",
                     b.id === brandId

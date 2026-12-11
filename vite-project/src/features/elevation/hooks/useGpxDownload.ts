@@ -17,12 +17,19 @@ import {
   looksLikeGpx,
   type ExportPoint,
 } from "../gpxExport";
+import {
+  trackGpxDownloadFailed,
+  trackGpxDownloaded,
+  type GpxSource,
+  type RouteKind,
+} from "../watchAnalytics";
 
 interface UseGpxDownloadOptions {
   originalGpxText: string | null;
   routeMetadata: OptimizedRouteMetadata | null;
   fallbackPoints: ExportPoint[];
   routeName: string;
+  routeKind: RouteKind;
 }
 
 async function fetchText(url: string): Promise<string | null> {
@@ -81,6 +88,7 @@ export function useGpxDownload({
   routeMetadata,
   fallbackPoints,
   routeName,
+  routeKind,
 }: UseGpxDownloadOptions) {
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,35 +99,38 @@ export function useGpxDownload({
     fallbackPoints.length > 1;
 
   const download = useCallback(
-    async (brand?: string) => {
+    async (brand = "none") => {
       setDownloading(true);
       setError(null);
       try {
         let text = await resolveGpxText({ originalGpxText, routeMetadata });
-        let source = "original";
+        let source: GpxSource = "original";
         if (!text && fallbackPoints.length > 1) {
           text = buildGpxFromPoints(routeName, fallbackPoints);
           source = "rebuilt";
         }
         if (!text) {
           setError("We could not find a GPX file for this route.");
+          trackGpxDownloadFailed({ brand, reason: "no_source", routeKind });
           return false;
         }
         saveFile(text, gpxFilename(routeMetadata?.filename || routeName));
         ReactGA.event({
           category: "Elevation Finder",
           action: "Downloaded GPX",
-          label: `${brand ?? "none"} - ${source}`,
+          label: `${brand} - ${source}`,
         });
+        trackGpxDownloaded({ brand, source, routeKind });
         return true;
       } catch {
         setError("The download failed. Please try again.");
+        trackGpxDownloadFailed({ brand, reason: "error", routeKind });
         return false;
       } finally {
         setDownloading(false);
       }
     },
-    [originalGpxText, routeMetadata, fallbackPoints, routeName]
+    [originalGpxText, routeMetadata, fallbackPoints, routeName, routeKind]
   );
 
   return { download, downloading, error, canDownload };
