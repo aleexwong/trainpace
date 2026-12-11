@@ -9,6 +9,7 @@
  * the analysis (grade threshold re-derives segment classification server-side).
  */
 import { useCallback, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Settings } from "lucide-react";
 import { formatPace } from "@/utils/difficulty";
 import AuthGuard from "@/features/auth/AuthGuard";
@@ -30,6 +31,7 @@ export function SettingsPanel({
   onGradeThresholdChange,
   onCommit,
 }: SettingsPanelProps) {
+  const location = useLocation();
   const lastCommit = useRef<number>(0);
 
   const handleRelease = useCallback(() => {
@@ -43,7 +45,13 @@ export function SettingsPanel({
     <AuthGuard
       fallback={
         <div className="bg-white rounded-lg shadow-sm border p-4 text-center text-sm text-gray-500">
-          Log in to customize pace and grade settings.
+          <Link
+            to={`/login?returnTo=${encodeURIComponent(location.pathname)}`}
+            className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+          >
+            Log in
+          </Link>{" "}
+          to change the pace and grade settings.
         </div>
       }
     >

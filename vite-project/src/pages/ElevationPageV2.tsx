@@ -10,6 +10,7 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/features/auth/AuthContext";
 import { getCurrentDocumentId, needsMigration } from "../config/routes";
 import { Button } from "@/components/ui/button";
+import { Upload } from "lucide-react";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { PosterButton } from "@/features/poster";
 
@@ -274,7 +275,8 @@ export default function ElevationPage() {
           <div className="text-center space-y-3">
             <div className="flex justify-center gap-2 sm:gap-3 flex-wrap">
               <Button variant="outline" onClick={handleUploadNew}>
-                📁 Upload New Route
+                <Upload className="h-4 w-4 mr-2" aria-hidden="true" />
+                Upload New Route
               </Button>
 
               <ShareButton path={sharePath ?? undefined} />
