@@ -23,6 +23,8 @@ import {
   useFileUpload,
   GpxUploader,
   RouteDashboard,
+  SendToWatchButton,
+  useGpxDownload,
 } from "@/features/elevation";
 
 export default function ElevationPage() {
@@ -109,6 +111,22 @@ export default function ElevationPage() {
   const originalGpxText = isSharedRoute
     ? sharedOriginalGpxText
     : uploadState.originalGpxText;
+
+  const routePoints =
+    routeMetadata?.displayPoints || uploadState.uploadedRoutePoints;
+  const routeName =
+    routeMetadata?.metadata?.routeName ||
+    analysisData?.raceName ||
+    filename ||
+    "Your Route";
+
+  // GPX download for "Send to Watch"
+  const gpxDownload = useGpxDownload({
+    originalGpxText,
+    routeMetadata,
+    fallbackPoints: routePoints,
+    routeName,
+  });
 
   // Document ID migration redirect logic
   useEffect(() => {
@@ -278,6 +296,13 @@ export default function ElevationPage() {
 
               <ShareButton path={sharePath ?? undefined} />
 
+              <SendToWatchButton
+                onDownload={gpxDownload.download}
+                downloading={gpxDownload.downloading}
+                error={gpxDownload.error}
+                disabled={!gpxDownload.canDownload}
+              />
+
               <PosterButton
                 displayPoints={
                   routeMetadata?.displayPoints ||
@@ -351,15 +376,8 @@ export default function ElevationPage() {
           <RouteDashboard
             analysisData={analysisData}
             points={points}
-            displayPoints={
-              routeMetadata?.displayPoints || uploadState.uploadedRoutePoints
-            }
-            routeName={
-              routeMetadata?.metadata?.routeName ||
-              analysisData?.raceName ||
-              filename ||
-              "Your Route"
-            }
+            displayPoints={routePoints}
+            routeName={routeName}
             filename={filename}
             docId={realDocId}
             isOwner={
