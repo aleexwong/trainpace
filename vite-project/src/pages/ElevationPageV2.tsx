@@ -23,6 +23,7 @@ import {
   useFileUpload,
   GpxUploader,
   RouteDashboard,
+  DownloadGpxButton,
 } from "@/features/elevation";
 
 export default function ElevationPage() {
@@ -277,6 +278,21 @@ export default function ElevationPage() {
               </Button>
 
               <ShareButton path={sharePath ?? undefined} />
+
+              <DownloadGpxButton
+                gpxText={originalGpxText}
+                content={routeMetadata?.content}
+                storageRef={routeMetadata?.storageRef}
+                fileUrl={routeMetadata?.fileUrl}
+                displayPoints={
+                  routeMetadata?.displayPoints ||
+                  uploadState.uploadedRoutePoints
+                }
+                name={
+                  routeMetadata?.metadata?.routeName || filename || null
+                }
+                disabled={loading && !analysisData}
+              />
 
               <PosterButton
                 displayPoints={
