@@ -1,16 +1,23 @@
 /**
  * GPX Download Hook
- * Finds the best copy of a route's GPX and saves it to the runner's device.
+ * Finds the best copy of a route's GPX and saves it to the runner's device,
+ * as GPX or as a Garmin FIT course, with any gel stops added on the course.
  */
 
 import { useCallback, useState } from "react";
 import { getDownloadURL, ref } from "firebase/storage";
 import { storage } from "@/lib/firebase";
+import { parseGpxTrackPoints } from "@/lib/gpxMetaData";
 import {
+  addWaypointsToGpx,
   gpxFilename,
   resolveGpxForDownload,
   type ExportPoint,
 } from "../gpxExport";
+import { buildCourse, placeGelStops, type GelStop } from "../gelPlan";
+import { buildFitCourse, fitFilename } from "../fitCourse";
+
+export type DownloadFormat = "gpx" | "fit";
 
 interface UseGpxDownloadParams {
   gpxText: string | null;
@@ -19,6 +26,13 @@ interface UseGpxDownloadParams {
   fileUrl?: string | null;
   displayPoints?: ExportPoint[] | null;
   name: string | null;
+  format?: DownloadFormat;
+  /** Gel stops to add to the file (empty for none). */
+  gelStops?: GelStop[];
+  /** Length of the course the stops were planned on (km). */
+  planTotalKm?: number;
+  /** Pace for the FIT file's timestamps (min per km). */
+  paceMinPerKm?: number | null;
 }
 
 async function fetchText(url: string): Promise<string> {
@@ -27,8 +41,8 @@ async function fetchText(url: string): Promise<string> {
   return res.text();
 }
 
-function saveBlob(text: string, filename: string) {
-  const blob = new Blob([text], { type: "application/gpx+xml" });
+function saveBlob(data: string | Uint8Array, filename: string, type: string) {
+  const blob = new Blob([data as BlobPart], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -47,6 +61,10 @@ export function useGpxDownload({
   fileUrl,
   displayPoints,
   name,
+  format = "gpx",
+  gelStops,
+  planTotalKm,
+  paceMinPerKm,
 }: UseGpxDownloadParams) {
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,13 +92,56 @@ export function useGpxDownload({
         name,
       });
       setSimplified(resolved.simplified);
-      saveBlob(resolved.text, gpxFilename(name));
+
+      const stops = gelStops ?? [];
+      if (format === "gpx" && stops.length === 0) {
+        saveBlob(resolved.text, gpxFilename(name), "application/gpx+xml");
+        return;
+      }
+
+      // Read the file's own points so stops sit exactly on its line.
+      let course = buildCourse(parseGpxTrackPoints(resolved.text));
+      if (course.points.length < 2) course = buildCourse(displayPoints ?? []);
+      const placed = placeGelStops(course, stops, planTotalKm);
+
+      if (format === "fit") {
+        const bytes = buildFitCourse(course, placed, {
+          name: name || "TrainPace route",
+          paceMinPerKm: paceMinPerKm && paceMinPerKm > 0 ? paceMinPerKm : 6,
+        });
+        saveBlob(bytes, fitFilename(gpxFilename(name)), "application/vnd.ant.fit");
+        return;
+      }
+
+      const withGels = addWaypointsToGpx(
+        resolved.text,
+        placed.map((s) => ({
+          lat: s.lat,
+          lng: s.lng,
+          ele: s.ele,
+          name: s.name,
+          desc: `Take a gel (${s.km.toFixed(1)} km)`,
+          type: "energy_gel",
+        }))
+      );
+      saveBlob(withGels, gpxFilename(name), "application/gpx+xml");
     } catch (err) {
       setError((err as Error)?.message ?? "Download failed");
     } finally {
       setDownloading(false);
     }
-  }, [gpxText, content, storageRef, fileUrl, displayPoints, name]);
+  }, [
+    gpxText,
+    content,
+    storageRef,
+    fileUrl,
+    displayPoints,
+    name,
+    format,
+    gelStops,
+    planTotalKm,
+    paceMinPerKm,
+  ]);
 
   return { download, downloading, error, simplified };
 }

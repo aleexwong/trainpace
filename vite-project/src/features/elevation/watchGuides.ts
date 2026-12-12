@@ -13,6 +13,8 @@ export interface WatchGuide {
   id: string;
   brand: string;
   steps: string[];
+  /** Shown above the steps: most people download on their phone. */
+  phoneTip?: string;
   note?: string;
   helpUrl?: string;
 }
@@ -21,14 +23,17 @@ export const WATCH_GUIDES: WatchGuide[] = [
   {
     id: "garmin",
     brand: "Garmin",
+    phoneTip:
+      "On an Android phone, open the downloaded file and choose Garmin Connect. On an iPhone, follow the steps below on a computer.",
     steps: [
       "On a computer, open Garmin Connect in your browser and sign in.",
       "Go to Training & Planning, then Courses, and choose Import.",
-      "Select the .gpx file, choose Running as the course type, and save the course.",
+      "Select the .gpx or .fit file, choose Running as the course type, and save the course.",
       "Open the course and choose Send to Device. Your watch gets it at the next sync.",
       "On the watch, start a Run, then open Navigation and Courses to follow it.",
+      "Gel stops become course points. The watch alerts you as you get close, and Up Ahead shows the distance to the next one.",
     ],
-    note: "On an Android phone you can also open the .gpx file and choose Garmin Connect to import it.",
+    note: "The .gpx file is the safest choice. The .fit file keeps the gel icon on each stop, but if Garmin Connect will not open it, copy it to the watch over USB, into the GARMIN/NewFiles folder. Most Garmin watches hold about 50 course points, and turns count too.",
     helpUrl:
       "https://www8.garmin.com/manuals/webhelp/GUID-EECCAC99-90D6-4AB1-9A3A-EC433D3365E2/EN-US/GUID-5613803C-5BEB-4EC8-A267-1AF59665F9A3.html",
   },

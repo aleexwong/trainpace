@@ -123,3 +123,53 @@ export async function resolveGpxForDownload(sources: GpxSources): Promise<Resolv
 
   throw new Error("No GPX data is available for this route.");
 }
+
+/** A waypoint to add to a GPX file, such as a gel stop. */
+export interface GpxWaypoint {
+  lat: number;
+  lng: number;
+  ele?: number;
+  name: string;
+  /** Longer text. Garmin Connect shows it as the course point note. */
+  desc?: string;
+  /** GPX <type>. "energy_gel" matches the FIT course point type name. */
+  type?: string;
+  /** GPX <sym> (the icon name some apps read). */
+  sym?: string;
+}
+
+function waypointXml(w: GpxWaypoint): string {
+  const ele = Number.isFinite(w.ele) ? `<ele>${(w.ele as number).toFixed(1)}</ele>` : "";
+  // Child order is fixed by the GPX schema: ele, name, cmt, desc, sym, type.
+  return (
+    `  <wpt lat="${w.lat.toFixed(6)}" lon="${w.lng.toFixed(6)}">` +
+    ele +
+    `<name>${escapeXml(w.name)}</name>` +
+    (w.desc ? `<cmt>${escapeXml(w.desc)}</cmt><desc>${escapeXml(w.desc)}</desc>` : "") +
+    (w.sym ? `<sym>${escapeXml(w.sym)}</sym>` : "") +
+    (w.type ? `<type>${escapeXml(w.type)}</type>` : "") +
+    `</wpt>`
+  );
+}
+
+/**
+ * Add waypoints to a GPX file without touching anything else in it. The GPX
+ * schema wants all <wpt> before any <rte> or <trk>, so they go in front of
+ * the first of those (after <metadata>, which always comes first).
+ */
+export function addWaypointsToGpx(gpxText: string, waypoints: GpxWaypoint[]): string {
+  const valid = waypoints.filter(isValidPoint);
+  if (valid.length === 0) return gpxText;
+  const block = valid.map(waypointXml).join("\n") + "\n";
+
+  const first = gpxText.search(/<(wpt|rte|trk)[\s>]/);
+  if (first >= 0) {
+    // Keep the existing indentation of the line we insert in front of.
+    const lineStart = gpxText.lastIndexOf("\n", first) + 1;
+    const at = /^\s*$/.test(gpxText.slice(lineStart, first)) ? lineStart : first;
+    return gpxText.slice(0, at) + block + gpxText.slice(at);
+  }
+  const close = gpxText.lastIndexOf("</gpx>");
+  if (close < 0) throw new Error("Not a GPX file");
+  return gpxText.slice(0, close) + block + gpxText.slice(close);
+}

@@ -274,3 +274,12 @@ export function processGPXUpload(
     metadata,
   };
 }
+
+/**
+ * Every track (or route) point in a GPX file, in order, at full density.
+ * Segments are joined, because a watch follows the course as one line.
+ */
+export function parseGpxTrackPoints(gpxContent: string): GpxPoint[] {
+  const doc = new DOMParser().parseFromString(gpxContent, "text/xml");
+  return toGpxPoints(parseGPXSegments(doc).segments);
+}
