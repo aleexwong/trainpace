@@ -7,8 +7,10 @@ import {
   calculatorSeoPageMap,
   comparisonLinks,
   paceGuideLinks,
+  getRelatedLinks,
   getSeoUrl,
 } from "@/features/seo-pages/seoPages";
+import { SeoLinkList } from "@/components/seo/SeoLinkList";
 
 function buildBreadcrumbJsonLd(path: string, label: string) {
   return {
@@ -191,6 +193,7 @@ export default function CalculatorSeoLanding() {
               </div>
             </div>
           )}
+          <SeoLinkList title="Related" links={getRelatedLinks(page)} />
           <nav aria-label="Pacing guides">
             <h2 className="text-2xl font-bold text-gray-900">More pacing guides</h2>
             <ul className="mt-4 space-y-2">
