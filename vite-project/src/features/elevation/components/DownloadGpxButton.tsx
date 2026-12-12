@@ -75,12 +75,13 @@ export function DownloadGpxButton({
       <DialogTrigger asChild>
         <Button variant="outline" disabled={disabled} data-testid="download-gpx-open">
           <Download className="h-4 w-4 sm:mr-2" />
-          <span className="hidden sm:inline">Download GPX</span>
-          <span className="sr-only sm:hidden">Download GPX</span>
+          {/* Phones get a short word, not a bare icon next to Share's icon. */}
+          <span className="ml-1.5 sm:hidden" aria-hidden="true">GPX</span>
+          <span className="sr-only sm:not-sr-only">Download GPX</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg text-left max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+        <DialogHeader className="text-left">
           <DialogTitle className="flex items-center gap-2">
             <Watch className="h-5 w-5 text-emerald-600" aria-hidden="true" />
             Put this route on your watch

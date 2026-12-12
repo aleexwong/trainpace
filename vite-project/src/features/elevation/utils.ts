@@ -2,6 +2,11 @@
  * Elevation feature utilities
  */
 
+import {
+  ELEVATION_NOISE_THRESHOLD_M,
+  elevationGainWithThreshold,
+} from "@/lib/gpxMetaData";
+
 type ProfileLike = { distanceKm: number; elevation: number };
 
 /**
@@ -71,23 +76,45 @@ export function downsampleProfile<T extends ProfileLike>(
   return sampled;
 }
 /**
- * Build a cumulative elevation-*gain* profile from an elevation profile.
- * Each output point carries the running sum of only the positive elevation
- * deltas up to that distance, i.e. total climbing so far (descents don't
- * subtract). This is the "how much have I climbed by km X" curve runners use
- * to gauge effort accumulation, distinct from the raw elevation profile.
+ * Build a cumulative elevation-*gain* profile from an elevation profile: the
+ * "how much have I climbed by km X" curve.
+ *
+ * Uses the same noise filter as the route's total gain
+ * (`elevationGainWithThreshold`, 3 m hysteresis), so the curve ends exactly at
+ * the gain shown in the Elevation Gain tile. Summing every tiny rise instead
+ * counted GPS jitter: Boston read ~280 m on this chart beside a smaller tile.
  */
 export function computeCumulativeGain<T extends ProfileLike>(
-  data: T[]
+  data: T[],
+  threshold: number = ELEVATION_NOISE_THRESHOLD_M
 ): { distanceKm: number; gain: number }[] {
   let running = 0;
-  return data.map((p, i) => {
-    if (i > 0) {
-      const delta = p.elevation - data[i - 1].elevation;
-      if (delta > 0) running += delta;
+  let reference = data[0]?.elevation ?? 0;
+  return data.map((p) => {
+    if (p.elevation - reference >= threshold) {
+      running += p.elevation - reference;
+      reference = p.elevation;
+    } else if (reference - p.elevation >= threshold) {
+      reference = p.elevation;
     }
     return { distanceKm: p.distanceKm, gain: running };
   });
+}
+
+/**
+ * Total gain and loss of a profile, with the same 3 m noise filter as
+ * `computeCumulativeGain`. Every gain/loss number on the dashboard (tiles,
+ * chart, race comparison) comes from here, so they cannot disagree.
+ */
+export function profileGainLoss<T extends ProfileLike>(
+  data: T[],
+  threshold: number = ELEVATION_NOISE_THRESHOLD_M
+): { gain: number; loss: number } {
+  const ele = data.map((p) => p.elevation).filter(Number.isFinite);
+  return {
+    gain: elevationGainWithThreshold(ele, threshold),
+    loss: elevationGainWithThreshold(ele.map((e) => -e), threshold),
+  };
 }
 
 /**

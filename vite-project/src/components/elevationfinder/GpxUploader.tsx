@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { SAMPLE_ROUTE } from "@/features/elevation/sampleRoutes";
 import {
   Upload,
   Activity,
@@ -61,6 +63,7 @@ export default function GpxUploader({
   maxUploadsPerHour = 10,
   allowedFileTypes = [".gpx"],
 }: GpxUploaderProps) {
+  const location = useLocation();
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -665,12 +668,26 @@ export default function GpxUploader({
       )}
 
       {/* Auth Warning */}
+      {/* Sits above the full-size file input (z-10) so its links can be clicked. */}
       {!user && (
-        <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 text-yellow-500" />
-          <span className="text-sm text-yellow-700">
-            Please log in to upload GPX files.
+        <div className="relative z-20 mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg flex flex-wrap items-center gap-x-3 gap-y-2 text-left">
+          <AlertCircle className="w-4 h-4 text-yellow-500 shrink-0" />
+          <span className="text-sm text-yellow-800 flex-1 min-w-[12rem]">
+            Log in to upload your own GPX file. Or open a sample:{" "}
+            <Link
+              to={SAMPLE_ROUTE.path}
+              className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+            >
+              {SAMPLE_ROUTE.name}
+            </Link>
           </span>
+          <Link
+            to={`/login?returnTo=${encodeURIComponent(location.pathname)}`}
+            className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+            data-testid="uploader-login"
+          >
+            Log in
+          </Link>
         </div>
       )}
 
@@ -745,18 +762,18 @@ export default function GpxUploader({
           </div>
 
           {/* Features */}
-          <div className="flex items-center space-x-6 text-xs text-gray-500">
+          <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-1 text-xs text-gray-500">
             <div className="flex items-center space-x-1">
               <MapPin className="w-4 h-4 text-emerald-500" />
-              <span>Track Analysis</span>
+              <span>Climbs and grades</span>
             </div>
             <div className="flex items-center space-x-1">
               <Activity className="w-4 h-4 text-emerald-500" />
-              <span>Smart Caching</span>
+              <span>Km-by-km splits</span>
             </div>
             <div className="flex items-center space-x-1">
               <CheckCircle className="w-4 h-4 text-green-500" />
-              <span>Duplicate Detection</span>
+              <span>Download for your watch</span>
             </div>
           </div>
 

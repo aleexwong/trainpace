@@ -210,7 +210,9 @@ export function ElevationChart({
       },
       plugins: {
         legend: {
-          display: true,
+          // The card title already shows the route name; a legend with the
+          // same name printed it twice.
+          display: false,
           position: "top",
           align: "start",
           labels: {

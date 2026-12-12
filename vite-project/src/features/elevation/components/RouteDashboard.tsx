@@ -23,6 +23,7 @@ import { CumulativeGainChart } from "./CumulativeGainChart";
 import { TerrainBreakdown } from "./TerrainBreakdown";
 import { RaceComparison } from "./RaceComparison";
 import { SettingsPanel } from "./SettingsPanel";
+import { profileGainLoss } from "../utils";
 
 interface DisplayPoint {
   lat: number;
@@ -78,7 +79,21 @@ export function RouteDashboard({
 
   const elevationInsights =
     analysisData.elevationInsights as ElevationAnalysis | null;
-  const insights = elevationInsights?.insights ?? null;
+  const apiInsights = elevationInsights?.insights ?? null;
+
+  // One gain/loss for the whole page, measured from the profile with the same
+  // 3 m noise filter as the Cumulative Climbing chart. The analysis API's own
+  // totals use different smoothing (Boston: API 82 m, chart ~280 m), which made
+  // the tile, chart and race comparison contradict each other.
+  const insights = useMemo(() => {
+    if (!apiInsights || points.length < 2) return apiInsights;
+    const { gain, loss } = profileGainLoss(points);
+    return {
+      ...apiInsights,
+      totalElevationGain: Math.round(gain),
+      totalElevationLoss: Math.round(loss),
+    };
+  }, [apiInsights, points]);
   const segments = useMemo(
     () => elevationInsights?.segments ?? [],
     [elevationInsights]
