@@ -3,7 +3,8 @@ import { Helmet } from "react-helmet-async";
 import { Navigate, useParams } from "react-router-dom";
 
 import { TrainingPlanGenerator } from "@/features/plan";
-import { planSeoPages, getSeoUrl } from "@/features/seo-pages/seoPages";
+import { planSeoPages, planGuideLinks, getRelatedLinks, getSeoUrl } from "@/features/seo-pages/seoPages";
+import { SeoLinkList } from "@/components/seo/SeoLinkList";
 
 const planSeoPageMap = new Map(planSeoPages.map((p) => [p.slug, p]));
 
@@ -137,6 +138,17 @@ export default function PlanSeoLanding() {
           </div>
         </section>
       )}
+
+      {/* Related + other plan guides */}
+      <section className="px-4 sm:px-6 pb-12">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <SeoLinkList title="Related" links={getRelatedLinks(page)} />
+          <SeoLinkList
+            title="More training plans"
+            links={planGuideLinks.filter((l) => l.href !== page.path)}
+          />
+        </div>
+      </section>
 
       {/* Cross-tool links */}
       <section className="px-4 sm:px-6 pb-16">
