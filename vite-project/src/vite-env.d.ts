@@ -12,6 +12,7 @@ interface ImportMetaEnv {
   readonly VITE_GPX_API_URL?: string;
   readonly VITE_PUBLIC_POSTHOG_KEY?: string;
   readonly VITE_PUBLIC_POSTHOG_HOST?: string;
+  readonly VITE_CLARITY_PROJECT_ID?: string;
 }
 
 interface ImportMeta {
