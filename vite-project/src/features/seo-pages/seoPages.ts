@@ -469,7 +469,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       {
         question: 'Which race result gives the best tempo pace?',
         answer:
-          'Use a half marathon, or any race that took you about an hour or more. The tempo range here is centered on the race pace you enter, so a 5K time gives a range that is too fast. If you only have a 5K or 10K, use the Threshold pace from the TrainPace VDOT Calculator.',
+          'Any recent race you ran hard works, because the calculator converts it to a VDOT score and adjusts for distance. A race of about an hour, such as a 10K or half marathon, is closest to tempo effort, so it tends to be the most reliable.',
       },
     ],
     howTo: {
@@ -478,7 +478,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
         'Use a recent race time to estimate a realistic tempo run pace for threshold development.',
       steps: [
         { name: 'Enter race result', text: 'Input distance and finish time in the pace calculator.' },
-        { name: 'Locate tempo/threshold zone', text: 'Use the Tempo or Threshold target in the results.' },
+        { name: 'Locate tempo/threshold zone', text: 'Use the Tempo range in the results, which is your threshold pace.' },
         { name: 'Use for workouts', text: 'Apply to tempo runs, cruise intervals, and progression runs.' },
       ],
     },
@@ -514,7 +514,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       {
         question: 'Can I use a 5K time to find my threshold pace?',
         answer:
-          'Yes, but use the TrainPace VDOT Calculator for it. It adjusts for race length and lists a Threshold zone. The Tempo range on this page is centered on the race pace you enter, so it runs too fast from a 5K.',
+          'Yes. The calculator converts your 5K to a VDOT score and works out threshold pace from that, shown as Tempo in the results. Expect it to be slower than your 5K race pace.',
       },
       {
         question: 'What are good threshold workouts?',
@@ -1067,7 +1067,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
         'Training approach to break 90 minutes.',
       steps: [
         { name: 'Build base', text: 'Run 50-70 km/week consistently.' },
-        { name: 'Tempo work', text: 'Regular threshold runs at 4:05-4:10/km.' },
+        { name: 'Tempo work', text: 'Regular threshold runs at 4:11-4:23/km.' },
         { name: 'Long runs', text: 'Build to 18-22 km long runs with pace work.' },
         { name: 'Race execution', text: 'Even splits or slight negative split.' },
       ],
@@ -1110,7 +1110,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       steps: [
         { name: 'Consistent training', text: 'Run 4-5 days per week.' },
         { name: 'Build to 15-18 km long runs', text: 'Practice sustained running.' },
-        { name: 'Add tempo work', text: 'Run 15-20 min tempos at 4:45/km.' },
+        { name: 'Add tempo work', text: 'Run 15-20 min tempos at 4:50-5:04/km.' },
         { name: 'Race smart', text: 'Start at goal pace and stay consistent.' },
       ],
     },
@@ -1416,7 +1416,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
         'Training approach for sub-40 minutes.',
       steps: [
         { name: 'Build mileage', text: 'Run 50-70 km/week consistently.' },
-        { name: 'Tempo work', text: 'Regular tempo runs at 3:50-3:55/km.' },
+        { name: 'Tempo work', text: 'Regular tempo runs at 4:07-4:19/km.' },
         { name: 'Intervals', text: 'Include 1K repeats at 3:45-3:50/km.' },
         { name: 'Race smart', text: 'Even pacing throughout.' },
       ],
@@ -1458,7 +1458,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
         'Training approach for sub-45.',
       steps: [
         { name: 'Run 4-5 days/week', text: 'Build consistent training habits.' },
-        { name: 'One tempo run weekly', text: 'Run 15-20 min at 4:20/km.' },
+        { name: 'One tempo run weekly', text: 'Run 15-20 min at 4:37-4:50/km.' },
         { name: 'Long runs', text: 'Build to 14-16 km long runs.' },
         { name: 'Practice race pace', text: 'Know what 4:30/km feels like.' },
       ],
