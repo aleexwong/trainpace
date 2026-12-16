@@ -4,6 +4,7 @@ import { Navigate, useParams } from "react-router-dom";
 
 import { PaceCalculatorV2 } from "@/features/pace-calculator";
 import {
+  calculatorLinks,
   calculatorSeoPageMap,
   comparisonLinks,
   paceGuideLinks,
@@ -191,6 +192,16 @@ export default function CalculatorSeoLanding() {
               </div>
             </div>
           )}
+          <nav aria-label="Pace calculators">
+            <h2 className="text-2xl font-bold text-gray-900">Pace calculators</h2>
+            <ul className="mt-4 space-y-2">
+              {[...calculatorLinks, { href: "/vdot", label: "VDOT Calculator" }].filter((c) => c.href !== page.path).map((c) => (
+                <li key={c.href}>
+                  <a href={c.href} className="text-emerald-800 underline hover:text-emerald-950">{c.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <nav aria-label="Pacing guides">
             <h2 className="text-2xl font-bold text-gray-900">More pacing guides</h2>
             <ul className="mt-4 space-y-2">
