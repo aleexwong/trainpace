@@ -17,7 +17,7 @@ import type { LucideIcon } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
-import { comparisonLinks } from "@/features/seo-pages/seoPages";
+import { calculatorLinks, comparisonLinks } from "@/features/seo-pages/seoPages";
 import bmoResults from "@/assets/about/bmo-half-marathon-2025.jpg";
 import { HeroTopo } from "./HeroTopo";
 import { useInView } from "@/components/feature-shots/shared";
@@ -359,6 +359,7 @@ interface FeatureSectionProps {
   icon: LucideIcon;
   imageSide?: "left" | "right";
   badge: string;
+  links?: { href: string; label: string }[];
 }
 
 const FeatureSection = ({
@@ -370,6 +371,7 @@ const FeatureSection = ({
   icon: Icon,
   imageSide = "right",
   badge,
+  links,
 }: FeatureSectionProps) => {
   const navigate = useNavigate();
 
@@ -413,6 +415,21 @@ const FeatureSection = ({
             >
               {cta}
             </Button>
+
+            {links && (
+              <ul className="mt-6 space-y-2 text-sm text-left">
+                {links.map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      to={l.href}
+                      className="text-emerald-700 underline hover:text-emerald-900"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="flex-1 w-full min-w-0">
@@ -917,6 +934,7 @@ export default function LandingPage() {
         cta="Calculate My Paces"
         ctaRoute="/calculator"
         imageSide="right"
+        links={calculatorLinks}
       />
 
       <FeatureSection

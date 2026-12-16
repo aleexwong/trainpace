@@ -3,7 +3,7 @@
  */
 
 import { Helmet } from "react-helmet-async";
-import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
+import { STATIC_PAGE_TITLES, VDOT_DESCRIPTION } from "@/lib/seo/titles";
 
 export function VdotSeoHead() {
   return (
@@ -11,7 +11,7 @@ export function VdotSeoHead() {
       <title>{STATIC_PAGE_TITLES["/vdot"]}</title>
       <meta
         name="description"
-        content="Free VDOT running calculator based on Jack Daniels' formula. Enter any race time to get your VDOT score, equivalent race predictions for 800m to marathon, and training paces for Easy, Marathon, Threshold, Interval, and Repetition zones."
+        content={VDOT_DESCRIPTION}
       />
       <link rel="canonical" href="https://trainpace.com/vdot" />
       {/* Open Graph */}

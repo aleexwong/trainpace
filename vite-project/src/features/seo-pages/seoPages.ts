@@ -348,10 +348,10 @@ export const calculatorSeoPages: SeoPageConfig[] = [
     slug: 'marathon-pace-calculator',
     tool: 'pace',
     path: '/calculator/marathon-pace-calculator',
-    title: 'Marathon Pace Calculator - Training Paces + Race Strategy',
+    title: 'Marathon Training Pace Calculator - Easy, Long Run & Tempo',
     description:
-      'Free marathon pace calculator. Convert your marathon time to min/km or min/mile and get VDOT-style training paces for easy, tempo, threshold, and interval runs.',
-    h1: 'Marathon Pace Calculator',
+      'Free marathon training pace calculator. Enter a marathon time to get race pace plus easy, long run, tempo, and interval paces in min/km or min/mile. No signup.',
+    h1: 'Marathon Training Pace Calculator',
     intro:
       'Use your marathon time (or a recent shorter race) to set training paces and build a simple pacing strategy for race day.',
     bullets: [
@@ -362,6 +362,21 @@ export const calculatorSeoPages: SeoPageConfig[] = [
     cta: { href: '/calculator', label: 'Open the Pace Calculator' },
     initialInputs: { distance: '42.195' },
     faq: [
+      {
+        question: 'What pace should I run during marathon training?',
+        answer:
+          'Run most of your weekly distance at easy pace, add one tempo or interval session a week, and save marathon pace for specific blocks inside some long runs. The calculator gives you a pace range for each type of run.',
+      },
+      {
+        question: 'How fast should marathon long runs be?',
+        answer:
+          'Most long runs should be about 20-40% slower per km or mile than marathon pace, which is the Long Run range this calculator shows. Closer to race day, some long runs can include sections at marathon pace.',
+      },
+      {
+        question: 'Should I enter my goal time or a recent race time?',
+        answer:
+          'Use a recent result to set training paces, because workouts should match your current fitness. Use a goal time to see the race pace you are working toward.',
+      },
       {
         question: 'How do I pace a marathon evenly?',
         answer:
@@ -381,46 +396,6 @@ export const calculatorSeoPages: SeoPageConfig[] = [
         { name: 'Choose marathon distance', text: 'Set distance to 42.195 km (26.2 miles).' },
         { name: 'Enter your time', text: 'Use a recent marathon or a realistic goal time.' },
         { name: 'Use zones in training', text: 'Build volume with easy runs and add tempo/threshold workouts.' },
-      ],
-    },
-  },
-  {
-    id: generatePageId('pace', 'vdot-calculator'),
-    slug: 'vdot-calculator',
-    tool: 'pace',
-    path: '/calculator/vdot-calculator',
-    title: 'VDOT Calculator - Convert Race Times to Training Paces',
-    description:
-      'Free VDOT calculator. Convert any race time (5K to marathon) into VDOT-based training paces for easy runs, tempo, threshold, and intervals.',
-    h1: 'VDOT Calculator (Training Paces)',
-    intro:
-      'VDOT is a practical way to translate race results into training paces. Use it to keep easy days easy and hard days appropriately hard.',
-    bullets: [
-      'VDOT-inspired pacing guidance',
-      'Works for 5K, 10K, half, marathon',
-      'Useful for building workout targets',
-    ],
-    cta: { href: '/calculator', label: 'Calculate Your Training Paces' },
-    faq: [
-      {
-        question: 'What does VDOT mean?',
-        answer:
-          'VDOT is a performance-based metric popularized by coach Jack Daniels. It helps runners set training paces from race results.',
-      },
-      {
-        question: 'Do I need a lab test to use VDOT?',
-        answer:
-          'No. A recent race result is enough to estimate a practical training level.',
-      },
-    ],
-    howTo: {
-      name: 'How to use a VDOT calculator',
-      description:
-        'Use a recent race time to generate training pace zones using VDOT-style methodology.',
-      steps: [
-        { name: 'Pick a recent race', text: 'Use your most recent hard effort (ideally within 6-8 weeks).' },
-        { name: 'Enter distance + time', text: 'Input the distance and your finish time.' },
-        { name: 'Train by zones', text: 'Use the suggested zones to guide workouts and long runs.' },
       ],
     },
   },
@@ -469,6 +444,34 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       'Helps avoid starting too fast',
     ],
     cta: { href: '/calculator', label: 'Calculate Tempo Pace' },
+    initialInputs: { distance: '21.0975' },
+    faq: [
+      {
+        question: 'What is tempo pace?',
+        answer:
+          'Tempo pace is a comfortably hard effort you can hold steadily, close to the pace you could race for about an hour. You should be able to say a short phrase, but not hold a conversation.',
+      },
+      {
+        question: 'Is tempo pace the same as threshold pace?',
+        answer:
+          'Often, yes. In Jack Daniels\' system a tempo run is about 20 minutes at threshold pace. Other coaches use "tempo" more loosely, for anything between marathon pace and threshold pace, so check what your plan means.',
+      },
+      {
+        question: 'How long should a tempo run be?',
+        answer:
+          'About 20 minutes at threshold pace is the classic session, plus a warm-up and cool-down. For steady runs of 40 minutes or more, slow down toward marathon pace.',
+      },
+      {
+        question: 'How often should I do a tempo run?',
+        answer:
+          'Once a week is enough for most runners. Keep easy days on either side so you can hold the pace without straining.',
+      },
+      {
+        question: 'Which race result gives the best tempo pace?',
+        answer:
+          'Use a half marathon, or any race that took you about an hour or more. The tempo range here is centered on the race pace you enter, so a 5K time gives a range that is too fast. If you only have a 5K or 10K, use the Threshold pace from the TrainPace VDOT Calculator.',
+      },
+    ],
     howTo: {
       name: 'How to calculate tempo pace',
       description:
@@ -497,6 +500,33 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       'Based on your current race fitness',
     ],
     cta: { href: '/calculator', label: 'Calculate Threshold Pace' },
+    faq: [
+      {
+        question: 'What is threshold pace in running?',
+        answer:
+          'Threshold pace is about the fastest pace at which your body can still clear lactate as quickly as it builds up. For trained runners it is close to the pace they could race for an hour.',
+      },
+      {
+        question: 'How do I find my threshold pace without a lab test?',
+        answer:
+          'Use a recent race result, ideally one that took about an hour. If you have no race, warm up and run 30 minutes alone as hard as you can hold evenly: your average pace is a practical estimate.',
+      },
+      {
+        question: 'Can I use a 5K time to find my threshold pace?',
+        answer:
+          'Yes, but use the TrainPace VDOT Calculator for it. It adjusts for race length and lists a Threshold zone. The Tempo range on this page is centered on the race pace you enter, so it runs too fast from a 5K.',
+      },
+      {
+        question: 'What are good threshold workouts?',
+        answer:
+          'Try 20 minutes continuous at threshold pace, or cruise intervals such as 4 x 1 mile with 1 minute of easy jogging between them. Short rests let you run more time at the right effort.',
+      },
+      {
+        question: 'How much threshold running should I do per week?',
+        answer:
+          'One session a week suits most runners. Daniels suggests keeping threshold running in a single session to about 10% of your weekly distance.',
+      },
+    ],
     howTo: {
       name: 'How to estimate threshold pace',
       description:
@@ -2638,6 +2668,16 @@ export const paceGuideLinks = [
   '400m-interval-pace',
   '800m-interval-pace',
   'negative-split-marathon',
+].map((slug) => {
+  const page = calculatorSeoPageMap.get(slug)!;
+  return { href: page.path, label: page.h1 };
+});
+
+/** Calculators people search for by name, linked from the home, plan, and calculator pages. */
+export const calculatorLinks = [
+  'marathon-pace-calculator',
+  'tempo-pace-calculator',
+  'threshold-pace-calculator',
 ].map((slug) => {
   const page = calculatorSeoPageMap.get(slug)!;
   return { href: page.path, label: page.h1 };
