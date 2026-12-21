@@ -3,6 +3,7 @@
  * Pure functions for pace calculations and conversions
  */
 
+import { isPlausibleRaceResult } from "@/features/vdot-calculator/vdot-math";
 import type { PaceResults, PaceResultsBase, DistanceUnit, PaceUnit, HeartRateZones, PaceAdjustments } from "./types";
 
 /**
@@ -178,7 +179,7 @@ export function validatePaceInputs(
   // Distance validation
   if (!distance) {
     errors.distance = "Distance is required";
-  } else if (isNaN(Number(distance)) || parseFloat(distance) <= 0) {
+  } else if (!Number.isFinite(Number(distance)) || Number(distance) <= 0) {
     errors.distance = "Please enter a valid distance";
   }
 
@@ -195,13 +196,13 @@ export function validatePaceInputs(
     errors.time = "Invalid time format";
   }
 
-  // Faster than 1:40/km is beyond every world record (800 m WR ≈ 2:06/km),
-  // so the input is a typo. Without this, 5K in 2:00 produced 0:28/km easy runs
-  // and handed them to the plan builder.
-  const km = parseFloat(distance) * (units === "miles" ? 1.609344 : 1);
+  // Same VDOT 10–90 band the VDOT page enforces. Without it, 5K in 2:00
+  // produced 0:28/km easy runs and handed them to the plan builder.
+  const meters = parseFloat(distance) * (units === "miles" ? 1609.344 : 1000);
   const total = h * 3600 + m * 60 + s;
-  if (!errors.time && !errors.distance && total / km < 100) {
-    errors.time = "That's faster than world-record pace. Check the time for a typo.";
+  if (!errors.time && !errors.distance && !isPlausibleRaceResult(meters, total)) {
+    errors.time =
+      "That time is outside what the pace model covers (VDOT 10–90). Check the hours, minutes and seconds for a typo.";
   }
 
   return {

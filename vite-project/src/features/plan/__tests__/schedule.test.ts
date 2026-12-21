@@ -118,5 +118,6 @@ describe("importedPaceToKm", () => {
   it("rejects impossible or garbage paces", () => {
     expect(importedPaceToKm("0:28-0:31 min/km")).toBeNull();
     expect(importedPaceToKm("fast")).toBeNull();
+    expect(importedPaceToKm("25:00")).toBeNull();
   });
 });

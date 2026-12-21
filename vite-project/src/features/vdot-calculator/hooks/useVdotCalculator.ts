@@ -13,6 +13,9 @@ import type {
 import { RACE_DISTANCES } from "../types";
 import {
   calculateVdot,
+  isPlausibleRaceResult,
+  VDOT_MIN,
+  VDOT_MAX,
   predictRaceTime,
   calculateTrainingZones,
   formatTime,
@@ -31,8 +34,7 @@ const initialFormState: VdotInputs = {
   seconds: "",
 };
 
-export const VDOT_MIN = 10;
-export const VDOT_MAX = 90;
+export { VDOT_MIN, VDOT_MAX };
 
 function validateInputs(inputs: VdotInputs): {
   isValid: boolean;
@@ -56,10 +58,8 @@ function validateInputs(inputs: VdotInputs): {
   if (m >= 60 || s >= 60) {
     errors.time = "Invalid time format";
   } else if (!errors.time && !errors.distance) {
-    // World records sit near VDOT 85; 10 still admits a 55-minute walk-run 5K (VDOT ~14). Outside this
-    // band a typo (a 2:00 5K → VDOT 927) would become a training prescription.
-    const vdot = calculateVdot(inputs.distanceMeters, totalSeconds);
-    if (!isFinite(vdot) || vdot < VDOT_MIN || vdot > VDOT_MAX) {
+    // Outside the band a typo (a 2:00 5K → VDOT 927) would become a training prescription.
+    if (!isPlausibleRaceResult(inputs.distanceMeters, totalSeconds)) {
       errors.time = "That time is outside what the VDOT model covers (VDOT 10–90). Check for a typo.";
     }
   }
