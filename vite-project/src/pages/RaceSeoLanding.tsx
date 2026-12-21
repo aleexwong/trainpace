@@ -11,6 +11,7 @@ import { resolveRaceOverride } from "@/config/routes";
 import { raceGuideDescription } from "@/features/seo-pages/raceGuides";
 import { useRaceGuide } from "@/features/seo-pages/hooks/useRaceGuide";
 import { RaceGuideSection } from "@/features/seo-pages/components/RaceGuideSection";
+import { courseGainLoss, isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
 
 type MarathonPreviewRoute = {
   name: string;
@@ -121,12 +122,20 @@ export default function RaceSeoLanding() {
         const distance = staticData?.totalDistance ?? meta?.totalDistance;
         if (Number.isFinite(distance)) overrides.distance = distance;
 
+        // Measured courses use the shared figure (same profile, same method
+        // as the preview, picker and Elevation Finder); the rest keep the
+        // stored route totals.
+        const measured = courseGainLoss(
+          page.previewRouteKey,
+          resolvedId,
+          staticData?.elevationProfile as Array<{ distanceKm: number; elevation: number }> | undefined
+        );
         const elevationGain =
-          staticData?.totalElevationGain ?? meta?.elevationGain;
+          measured?.gain ?? staticData?.totalElevationGain ?? meta?.elevationGain;
         if (Number.isFinite(elevationGain)) overrides.elevationGain = elevationGain;
 
         const elevationLoss =
-          staticData?.totalElevationLoss ?? meta?.elevationLoss;
+          measured?.loss ?? staticData?.totalElevationLoss ?? meta?.elevationLoss;
         if (Number.isFinite(elevationLoss)) overrides.elevationLoss = elevationLoss;
 
         const start = startElevation ?? meta?.startElevation;
@@ -336,6 +345,9 @@ export default function RaceSeoLanding() {
                     </div>
                   </div>
                 </div>
+                {page.previewRouteKey && isMeasuredCourse(page.previewRouteKey) && (
+                  <p className="mt-2 text-xs text-gray-500">Gain and loss: {COURSE_ELEVATION_NOTE}</p>
+                )}
               </div>
 
               <div className="border-t border-orange-100 bg-white">

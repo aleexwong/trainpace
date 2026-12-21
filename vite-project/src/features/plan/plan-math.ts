@@ -573,7 +573,8 @@ export function importedPaceToKm(raw: string): string | null {
     const sec = Number(m[1]) * 60 + Number(m[2]);
     return Math.round(perMile ? sec / 1.609344 : sec);
   });
-  if (!secs.length || secs.some((s) => s < 100)) return null;
+  // 1:40–20:00/km: faster is a typo, slower is walking pace off any VDOT 10+ zone.
+  if (!secs.length || secs.some((s) => s < 100 || s > 1200)) return null;
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   return [...new Set(secs)].map(fmt).join("–");
 }

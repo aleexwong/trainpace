@@ -5,8 +5,8 @@
     "city": "Boston",
     "country": "Massachusetts, USA",
     "distance": 42.195,
-    "elevationGain": 156,
-    "elevationLoss": 245,
+    "elevationGain": 217,
+    "elevationLoss": 357,
     "startElevation": 150,
     "endElevation": 10,
     "slug": "rIeYOrMr0HWRUVkefPSp",
@@ -33,7 +33,7 @@
     },
     "fuelingNotes": "Take an extra gel at mile 15-16 before Newton Hills. The climbs increase energy demand significantly. Consider salt tabs if racing in warmer conditions.",
     "faq": [
-      { "question": "How hilly is the Boston Marathon?", "answer": "Boston has 156m (512ft) of elevation gain, with the famous Newton Hills from miles 16-21 including Heartbreak Hill. Despite being net downhill (140m drop), the late hills make it challenging." },
+      { "question": "How hilly is the Boston Marathon?", "answer": "Boston has 217m (712ft) of elevation gain and 357m of descent, measured from our full course profile with rises under 3m ignored. The famous Newton Hills come at miles 16-21, including Heartbreak Hill. Despite being net downhill (about 140m drop), the late hills make it challenging." },
       { "question": "Is Boston Marathon good for a PR?", "answer": "Boston is harder than flat courses like Chicago or Berlin due to the Newton Hills coming when you're already fatigued. Most runners find it 2-5 minutes slower than their flat marathon potential." },
       { "question": "What is Heartbreak Hill?", "answer": "Heartbreak Hill is the fourth and final hill in the Newton Hills section, located between miles 20-21. It rises about 27m (88ft) over 0.4 miles. The name comes from the 1936 race when Johnny Kelley's heart was 'broken' after being passed here." },
       { "question": "What pace should I run at Boston?", "answer": "Start 10-15 seconds per mile slower than goal pace for the first 5 miles. The downhill start tempts fast early splits that you'll pay for on the Newton Hills." }

@@ -5,6 +5,7 @@ import { simulate, slicePointsToDistance, formatTime, formatPace, timeStringToSe
 import { calculateVdot, predictRaceTime } from "@/features/vdot-calculator/vdot-math";
 import type { RaceCourse, SimulationResult } from "../types";
 import marathonData from "@/data/marathon-data.json";
+import { COURSE_ELEVATION_NOTE, isMeasuredCourse } from "@/features/elevation/courseElevation";
 import { STATIC_PAGE_TITLES, SIMULATE_DESCRIPTION } from "@/lib/seo/titles";
 import { BASE_URL } from "@/lib/seo/types";
 
@@ -198,6 +199,18 @@ export default function RaceSimulator() {
     [selectedKey]
   );
 
+  // The full-course figure is the one the picker, race prep and preview show.
+  // The simulation's own sum runs over a ~25-point outline and reads far
+  // lower (Boston: +25 m), so it is only shown, labelled, for the half.
+  const isFullCourse = raceDist.km >= 30;
+  const shownGain = (r: { totalElevationGain: number }) =>
+    isFullCourse ? course.elevationGain : Math.round(r.totalElevationGain);
+  const gainNote = !isFullCourse
+    ? "Estimate from the course outline, first 21.1 km."
+    : isMeasuredCourse(course.key)
+      ? COURSE_ELEVATION_NOTE
+      : "Course figure from our race data.";
+
   // Slice points to the selected race distance
   const activePoints = useMemo(
     () => slicePointsToDistance(course.thumbnailPoints, raceDist.km),
@@ -268,7 +281,7 @@ export default function RaceSimulator() {
 
     if (result.totalElevationGain > gainThreshold) {
       tips.push(
-        `With +${Math.round(result.totalElevationGain)}m of climbing, do 2 dedicated hill sessions per week in the final 8 weeks. Run by effort, not pace — you'll be slower on climbs and that's by design.`
+        `With +${shownGain(result)}m of climbing, do 2 dedicated hill sessions per week in the final 8 weeks. Run by effort, not pace — you'll be slower on climbs and that's by design.`
       );
     }
 
@@ -369,6 +382,11 @@ export default function RaceSimulator() {
             </button>
           ))}
         </div>
+        {isMeasuredCourse(course.key) && (
+          <p className="text-xs text-muted-foreground mt-2">
+            {course.name}: +{course.elevationGain}m / -{course.elevationLoss}m. {COURSE_ELEVATION_NOTE}
+          </p>
+        )}
       </div>
 
       {/* Elevation preview */}
@@ -515,9 +533,8 @@ export default function RaceSimulator() {
             </div>
             <div className="rounded-lg border border-border bg-card p-4">
               <div className="text-xs text-muted-foreground">Elevation gain</div>
-              <div className="text-xl font-bold mt-1">
-                +{Math.round(result.totalElevationGain)}m
-              </div>
+              <div className="text-xl font-bold mt-1">+{shownGain(result)}m</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{gainNote}</div>
             </div>
           </div>
 

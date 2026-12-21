@@ -13,9 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Upload } from "lucide-react";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { PosterButton } from "@/features/poster";
-import { computeTotalTime } from "@/utils/difficulty";
 
 // Feature imports
+import { toTerrainSegments } from "@/features/elevation/utils";
 import {
   DEFAULT_ANALYSIS_SETTINGS,
   type AnalysisSettings,
@@ -96,9 +96,18 @@ export default function ElevationPage() {
 
   // Whether a route is currently loaded (controls uploader vs action buttons).
   const hasRoute = isSharedRoute || !!uploadDocId;
-  const analysisData = isSharedRoute
+  const rawAnalysisData = isSharedRoute
     ? sharedAnalysisData
     : uploadState.analysisData;
+  // Terrain-only split paces everywhere below (see toTerrainSegments).
+  const analysisData = useMemo(() => {
+    const ei = rawAnalysisData?.elevationInsights;
+    if (!rawAnalysisData || !ei?.segments) return rawAnalysisData;
+    return {
+      ...rawAnalysisData,
+      elevationInsights: { ...ei, segments: toTerrainSegments(ei.segments) },
+    };
+  }, [rawAnalysisData]);
   const points: ProfilePoint[] = useMemo(
     () =>
       isSharedRoute ? sharedAnalysisData?.profile || [] : uploadState.points,
@@ -113,15 +122,20 @@ export default function ElevationPage() {
     ? sharedOriginalGpxText
     : uploadState.originalGpxText;
 
-  // Average pace for gel timing: the page's own time estimate (hills
-  // included) over the distance, so gel times match the time shown on the page.
+  // Average pace for gel timing: the race-phase time (hills plus late-race
+  // fade, shown on the Est. Time tile as "with late-race fade"). The
+  // terrain-only estimate runs shorter, and under-timing gels is the worse
+  // mistake.
   const gelPaceMinPerKm = useMemo(() => {
     const base =
       analysisData?.metadata?.analysisParameters?.basePaceMinPerKm ||
       analysisSettings.basePaceMinPerKm;
     const segments = analysisData?.elevationInsights?.segments ?? [];
     const km = analysisData?.totalDistanceKm ?? 0;
-    const total = segments.length > 0 ? computeTotalTime(segments, base) : 0;
+    const total = segments.reduce(
+      (t, seg) => t + seg.length * base * (seg.phaseAdjustedMultiplier ?? seg.estimatedTimeMultiplier),
+      0
+    );
     return total > 0 && km > 0 ? total / km : base;
   }, [analysisData, analysisSettings.basePaceMinPerKm]);
 

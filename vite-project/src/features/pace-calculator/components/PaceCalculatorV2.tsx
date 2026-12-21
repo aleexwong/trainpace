@@ -12,7 +12,7 @@ import { toast } from "@/hooks/use-toast";
 import { usePendingPacePlan } from "@/hooks/usePendingPacePlan";
 import { useRevealOnShow } from "@/hooks/useRevealOnShow";
 import ReactGA from "react-ga4";
-import { calculateVdot } from "@/features/vdot-calculator/vdot-math";
+import { calculateVdot, isPlausibleRaceResult } from "@/features/vdot-calculator/vdot-math";
 
 import type { PaceInputs, PaceResults, FormErrors, PaceUnit } from "../types";
 import { usePaceCalculation } from "../hooks/usePaceCalculation";
@@ -91,7 +91,7 @@ export function PaceCalculatorV2({
     if (totalSecs <= 0) return null;
     const distMeters = inputs.units === "km" ? dist * 1000 : dist * 1609.34;
     const vdot = calculateVdot(distMeters, totalSecs);
-    if (!isFinite(vdot) || vdot < 1 || vdot > 120) return null;
+    if (!isPlausibleRaceResult(distMeters, totalSecs)) return null;
     return Math.round(vdot * 10) / 10;
   }, [inputs.distance, inputs.units, inputs.hours, inputs.minutes, inputs.seconds, errors.time]);
 
