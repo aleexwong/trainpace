@@ -24,7 +24,7 @@ export function usePaceCalculation(
     const { distance, units, hours, minutes, seconds, paceType, age, temperature } = inputs;
 
     // Validate inputs
-    const validation = validatePaceInputs(distance, hours, minutes, seconds);
+    const validation = validatePaceInputs(distance, hours, minutes, seconds, units);
     if (!validation.isValid) {
       return {
         result: null,

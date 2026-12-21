@@ -410,14 +410,21 @@ export default function RaceSimulator() {
             </button>
           ))}
         </div>
-        <div className="flex gap-3 items-center">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 items-center">
           <input
             type="text"
             value={raceTimeInput}
             onChange={(e) => setRaceTimeInput(e.target.value)}
             placeholder="1:45:00"
+            aria-label="Recent race time"
+            aria-invalid={!!raceTimeInput.trim() && !vdotData}
             className="w-36 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
+          {raceTimeInput.trim() && !vdotData && (
+            <span className="text-xs text-red-400">
+              Not used: enter a time like 1:45:00
+            </span>
+          )}
           {vdotData && (
             <span className="text-sm text-muted-foreground">
               VDOT <span className="text-foreground font-medium">{vdotData.vdot}</span>
@@ -758,10 +765,10 @@ export default function RaceSimulator() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/30">
-                <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">#</th>
-                <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Course</th>
-                <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Gain</th>
-                <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Penalty</th>
+                <th className="text-left px-2 sm:px-4 py-2.5 font-medium text-muted-foreground">#</th>
+                <th className="text-left px-2 sm:px-4 py-2.5 font-medium text-muted-foreground">Course</th>
+                <th className="text-right px-2 sm:px-4 py-2.5 font-medium text-muted-foreground">Gain</th>
+                <th className="text-right px-2 sm:px-4 py-2.5 font-medium text-muted-foreground">Penalty</th>
               </tr>
             </thead>
             <tbody>
@@ -774,15 +781,15 @@ export default function RaceSimulator() {
                     onClick={() => { updateCourse(c.key); window.scrollTo({ top: 0, behavior: "smooth" }); }}
                     className={`border-b border-border last:border-0 cursor-pointer transition-colors hover:bg-muted/20 ${isSelected ? "bg-blue-500/5" : ""}`}
                   >
-                    <td className="px-4 py-2.5 text-muted-foreground text-xs">{idx + 1}</td>
-                    <td className="px-4 py-2.5 font-medium">
+                    <td className="px-2 sm:px-4 py-2.5 text-muted-foreground text-xs">{idx + 1}</td>
+                    <td className="px-2 sm:px-4 py-2.5 font-medium">
                       {c.name.replace(" Marathon", "")}
                       {isSelected && <span className="ml-2 text-xs text-blue-400">selected</span>}
                     </td>
-                    <td className="px-4 py-2.5 text-right text-muted-foreground font-mono text-xs">
+                    <td className="px-2 sm:px-4 py-2.5 text-right text-muted-foreground font-mono text-xs">
                       +{c.elevationGain}m
                     </td>
-                    <td className={`px-4 py-2.5 text-right font-mono text-xs font-medium ${
+                    <td className={`px-2 sm:px-4 py-2.5 text-right font-mono text-xs font-medium ${
                       diff > 5 ? "text-red-400" :
                       diff > 2 ? "text-yellow-400" :
                       diff > 0 ? "text-blue-400" : "text-emerald-400"

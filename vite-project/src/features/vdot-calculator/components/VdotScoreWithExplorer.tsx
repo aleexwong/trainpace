@@ -7,7 +7,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import type { VdotResult, VdotInputs } from "../types";
 import { calculateVdot, formatTime } from "../vdot-math";
-import { getVdotLevel, getVdotPercentile } from "../hooks/useVdotCalculator";
+import { getVdotLevel, getVdotPercentile, VDOT_MIN, VDOT_MAX } from "../hooks/useVdotCalculator";
 
 interface Props {
   result: VdotResult;
@@ -86,7 +86,7 @@ function InteractiveGauge({ vdot, targetVdot }: { vdot: number; targetVdot?: num
   ];
 
   return (
-    <svg viewBox="0 0 300 160" className="w-full max-w-[200px]">
+    <svg viewBox="0 0 300 160" className="w-full max-w-[120px] min-[360px]:max-w-[200px]">
       <path d={arcPath(0, 1)} fill="none" stroke="#e5e7eb" strokeWidth="18" strokeLinecap="round" />
       {zones.map((zone, i) => (
         <path key={i} d={arcPath(zone.start, zone.end)} fill="none" stroke={zone.color} strokeWidth="18" strokeLinecap="butt" opacity={0.85} />
@@ -137,7 +137,21 @@ export function VdotScoreWithExplorer({ result, inputs, totalSeconds, compact, o
   const percentile = getVdotPercentile(result.vdot);
 
   // What-If state (lifted to parent, received via props)
-  const maxOffset = useMemo(() => Math.min(Math.floor(totalSeconds * 0.2), 600), [totalSeconds]);
+  const step = totalSeconds > 600 ? 10 : 5;
+  // Keep the slider inside the VDOT 10–90 range the model covers, or a fast
+  // runner can drag to VDOT 97 and send those paces to the plan builder.
+  const [minOffset, maxOffset] = useMemo(() => {
+    const span = Math.floor(Math.min(totalSeconds * 0.2, 600) / step) * step;
+    const ok = (o: number) => {
+      const v = calculateVdot(inputs.distanceMeters, totalSeconds + o);
+      return v >= VDOT_MIN && v <= VDOT_MAX;
+    };
+    let lo = -span;
+    while (lo < 0 && !ok(lo)) lo += step;
+    let hi = span;
+    while (hi > 0 && !ok(hi)) hi -= step;
+    return [lo, hi];
+  }, [totalSeconds, step, inputs.distanceMeters]);
 
   const targetSeconds = totalSeconds + offsetSeconds;
   const targetVdot = useMemo(() => {
@@ -165,7 +179,7 @@ export function VdotScoreWithExplorer({ result, inputs, totalSeconds, compact, o
       <div className={`bg-gradient-to-r from-emerald-600 via-emerald-600 to-purple-600 ${compact ? "p-4" : "p-6 sm:p-8"}`}>
         <div className="flex items-center gap-4">
           {/* Gauge — top left */}
-          <div className="shrink-0">
+          <div className="shrink-0 w-[120px] min-[360px]:w-auto">
             <InteractiveGauge vdot={result.vdot} targetVdot={isAdjusted ? targetVdot : undefined} />
           </div>
 
@@ -223,9 +237,10 @@ export function VdotScoreWithExplorer({ result, inputs, totalSeconds, compact, o
         </div>
         <input
           type="range"
-          min={-maxOffset}
+          min={minOffset}
           max={maxOffset}
-          step={totalSeconds > 600 ? 10 : 5}
+          step={step}
+          aria-label="What-if finish time adjustment"
           value={offsetSeconds}
           onChange={(e) => onOffsetChange(parseInt(e.target.value))}
           className="w-full h-2 bg-gray-200 rounded-full appearance-none cursor-pointer accent-emerald-600 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-emerald-600 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:shadow-md"

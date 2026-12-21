@@ -87,7 +87,22 @@ export default function MainLayout() {
   useEffect(() => {
     if (mobileMenuOpen) {
       closeButtonRef.current?.focus();
-      const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileMenuOpen(false);
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === "Escape") return setMobileMenuOpen(false);
+        if (e.key !== "Tab") return;
+        // Keep Tab inside the open drawer instead of leaking to the page behind.
+        const items = document.getElementById("mobile-nav")?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+        if (!items?.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      };
       document.addEventListener("keydown", onKey);
       wasMenuOpen.current = true;
       return () => document.removeEventListener("keydown", onKey);
@@ -261,6 +276,7 @@ export default function MainLayout() {
       <div
         id="mobile-nav"
         role="dialog"
+        aria-modal={mobileMenuOpen}
         aria-label="Site menu"
         className={`fixed top-0 right-0 h-full bg-white shadow-xl z-50 duration-300 ease-in-out w-80 max-w-full lg:hidden flex flex-col ${
           mobileMenuOpen
