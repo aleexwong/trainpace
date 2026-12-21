@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebaseApp";
 import { useAuth } from "@/features/auth/AuthContext";
@@ -77,6 +77,23 @@ export default function MainLayout() {
     return () => {
       document.body.style.overflow = "";
     };
+  }, [mobileMenuOpen]);
+
+  // Keyboard: focus moves into the drawer on open, Escape closes it, and
+  // focus returns to the menu button on close.
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const wasMenuOpen = useRef(false);
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      closeButtonRef.current?.focus();
+      const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileMenuOpen(false);
+      document.addEventListener("keydown", onKey);
+      wasMenuOpen.current = true;
+      return () => document.removeEventListener("keydown", onKey);
+    }
+    if (wasMenuOpen.current) menuButtonRef.current?.focus();
+    wasMenuOpen.current = false;
   }, [mobileMenuOpen]);
 
   const getNavigationLinks = (): NavLink[] => {
@@ -204,6 +221,7 @@ export default function MainLayout() {
         <Button
           variant="outline"
           size="sm"
+          ref={menuButtonRef}
           onClick={() => setMobileMenuOpen(true)}
           className="lg:hidden p-2"
           aria-label="Open menu"
@@ -237,15 +255,17 @@ export default function MainLayout() {
 
       {/* Mobile Navigation Drawer */}
       {/* `invisible` when closed takes the off-screen links out of the tab
-          order and the accessibility tree; transitioning visibility lets it
-          flip only after the slide-out finishes. */}
+          order and the accessibility tree. Visibility transitions only on
+          close (so it flips after the slide-out); on open it is immediate so
+          focus can move into the drawer. */}
       <div
         id="mobile-nav"
         role="dialog"
-        aria-modal="true"
         aria-label="Site menu"
-        className={`fixed top-0 right-0 h-full bg-white shadow-xl z-50 transition-[transform,visibility] duration-300 ease-in-out w-80 max-w-full lg:hidden flex flex-col ${
-          mobileMenuOpen ? "translate-x-0 visible" : "translate-x-full invisible"
+        className={`fixed top-0 right-0 h-full bg-white shadow-xl z-50 duration-300 ease-in-out w-80 max-w-full lg:hidden flex flex-col ${
+          mobileMenuOpen
+            ? "translate-x-0 visible transition-transform"
+            : "translate-x-full invisible transition-[transform,visibility]"
         }`}
       >
         <div className="p-6 flex-shrink-0">
@@ -253,6 +273,7 @@ export default function MainLayout() {
             <Button
               variant="outline"
               size="sm"
+              ref={closeButtonRef}
               onClick={() => setMobileMenuOpen(false)}
               className="p-2"
               aria-label="Close menu"

@@ -687,14 +687,14 @@ export default function GpxUploader({
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-left">
           <p className="font-semibold text-gray-900">See a full analysis before you sign up</p>
           <p className="mt-1 text-sm text-gray-700">
-            Open the {SAMPLE_ROUTE.name} for free, or log in to analyze your own GPX file.
+            Open the free {SAMPLE_ROUTE.name} sample, or log in to analyze your own GPX file.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               to={SAMPLE_ROUTE.path}
               className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
             >
-              Try the {SAMPLE_ROUTE.name}
+              Try the {SAMPLE_ROUTE.name} sample
             </Link>
             <Link
               to={`/login?returnTo=${encodeURIComponent(location.pathname)}`}

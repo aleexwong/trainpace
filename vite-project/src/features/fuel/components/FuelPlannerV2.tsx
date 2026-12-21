@@ -121,11 +121,14 @@ export function FuelPlannerV2({
   // Once a plan is shown, keep it in step with the inputs: editing hours from
   // 4 to 3 used to leave the 4:00 plan (300 g) on screen with Copy and
   // Download live. Invalid input clears it rather than showing the old one.
+  // `generated` survives a momentarily invalid field (backspacing the hours),
+  // so the plan comes back as soon as the input is valid again.
+  const [generated, setGenerated] = useState(false);
   useEffect(() => {
-    setResult((shown) => (shown ? calculationResult : shown));
+    if (generated) setResult(calculationResult);
     resetRecommendations();
     resetSaveState();
-  }, [calculationResult, resetRecommendations, resetSaveState]);
+  }, [generated, calculationResult, resetRecommendations, resetSaveState]);
 
   // Handlers
   const handleCalculate = () => {
@@ -140,6 +143,7 @@ export function FuelPlannerV2({
 
     if (calculationResult) {
       setResult(calculationResult);
+      setGenerated(true);
 
       ReactGA.event({
         category: "Fuel Planner",
@@ -151,6 +155,7 @@ export function FuelPlannerV2({
   };
 
   const handleEdit = () => {
+    setGenerated(false);
     setResult(null);
     resetRecommendations();
     setTimeHours("");

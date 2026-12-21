@@ -388,6 +388,9 @@ export function generateTrainingPlan(inputs: PlanGeneratorInputs, now: Date = ne
   const peakKm = PEAK_VOLUME_KM[goalRace][currentFitness];
 
   const weeks: TrainingWeek[] = [];
+  // Volume targets per week. The taper scales from the peak *target*, not
+  // the scheduled totals, which are a fraction of it.
+  const weekTargets: number[] = [];
   let globalWeek = 0;
   let _phaseWeek = 0;
 
@@ -400,7 +403,7 @@ export function generateTrainingPlan(inputs: PlanGeneratorInputs, now: Date = ne
       let weeklyKm: number;
       if (phase === "Taper") {
         const taperFraction = pw === 0 ? 0.65 : 0.45;
-        weeklyKm = Math.round(Math.max(baseKm, ...weeks.map((week) => week.totalKm)) * taperFraction);
+        weeklyKm = Math.round(Math.max(baseKm, ...weekTargets) * taperFraction);
       } else if (phase === "Race Week") {
         weeklyKm = Math.round(peakKm * 0.3);
       } else {
@@ -421,6 +424,7 @@ export function generateTrainingPlan(inputs: PlanGeneratorInputs, now: Date = ne
         ? [...sortedDays.filter((day) => DAY_OFFSET[day] < DAY_OFFSET[raceDay]), raceDay]
         : sortedDays;
       const days = getWorkoutsForPhase(phase, weeklyKm, scheduledDays);
+      weekTargets.push(weeklyKm);
 
       weeks.push({
         weekNumber: globalWeek,

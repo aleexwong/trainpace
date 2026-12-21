@@ -31,7 +31,7 @@ const initialFormState: VdotInputs = {
   seconds: "",
 };
 
-const VDOT_MIN = 15;
+const VDOT_MIN = 10;
 const VDOT_MAX = 90;
 
 function validateInputs(inputs: VdotInputs): {
@@ -56,11 +56,11 @@ function validateInputs(inputs: VdotInputs): {
   if (m >= 60 || s >= 60) {
     errors.time = "Invalid time format";
   } else if (!errors.time && !errors.distance) {
-    // Daniels' tables run ~30–85; the world records sit near 85. Outside this
+    // World records sit near VDOT 85; 10 still admits a 55-minute walk-run 5K (VDOT ~14). Outside this
     // band a typo (a 2:00 5K → VDOT 927) would become a training prescription.
     const vdot = calculateVdot(inputs.distanceMeters, totalSeconds);
     if (!isFinite(vdot) || vdot < VDOT_MIN || vdot > VDOT_MAX) {
-      errors.time = "That time is outside what the VDOT model covers. Check for a typo.";
+      errors.time = "That time is outside what the VDOT model covers (VDOT 10–90). Check for a typo.";
     }
   }
 

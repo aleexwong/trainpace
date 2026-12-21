@@ -94,3 +94,14 @@ describe("weekly totals", () => {
     }
   });
 });
+
+const TAPER_BEFORE = [[8.4, 7.6, 6.3, 10.1], [5.8, 5.2, 4.3, 7]];
+
+describe("taper volume", () => {
+  it("scales from the peak target, so workouts match the pre-fix generator", () => {
+    // Pinned from the generator before weekly totals became scheduled sums.
+    const plan = generateTrainingPlan({ ...inputs, goalRace: "Marathon", raceDate: "2027-06-06" }, now);
+    const taper = plan.weeks.filter((w) => w.phase === "Taper");
+    expect(taper.map((w) => w.days.map((d) => d.workout.distanceKm))).toEqual(TAPER_BEFORE);
+  });
+});
