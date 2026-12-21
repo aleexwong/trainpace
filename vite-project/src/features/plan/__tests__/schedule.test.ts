@@ -109,8 +109,11 @@ describe("taper volume", () => {
 describe("importedPaceToKm", () => {
   it("normalizes calculator and VDOT paces to per-km m:ss", () => {
     expect(importedPaceToKm("5:30")).toBe("5:30");
-    expect(importedPaceToKm("6:00-6:30 min/km")).toBe("6:00");
-    expect(importedPaceToKm("8:03-8:43 min/mi")).toBe("5:00");
+    expect(importedPaceToKm("6:03 – 7:14")).toBe("6:03–7:14");
+    expect(importedPaceToKm("6:00-6:30 min/km")).toBe("6:00–6:30");
+    expect(importedPaceToKm("8:03-8:03 min/mi")).toBe("5:00");
+    // Elite 800 m interval pace is still accepted
+    expect(importedPaceToKm("2:10-2:20 min/km")).toBe("2:10–2:20");
   });
   it("rejects impossible or garbage paces", () => {
     expect(importedPaceToKm("0:28-0:31 min/km")).toBeNull();

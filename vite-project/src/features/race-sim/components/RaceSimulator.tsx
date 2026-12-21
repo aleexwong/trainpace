@@ -421,7 +421,7 @@ export default function RaceSimulator() {
             className="w-36 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
           {raceTimeInput.trim() && !vdotData && (
-            <span role="alert" className="text-xs text-red-400">
+            <span className="text-xs text-red-400">
               Not used: enter a time like 1:45:00
             </span>
           )}

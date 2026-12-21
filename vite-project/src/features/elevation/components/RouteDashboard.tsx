@@ -126,6 +126,13 @@ export function RouteDashboard({
 
   const handleCommit = useCallback(() => {
     localStorage.setItem(BASE_PACE_KEY, String(basePace));
+    // Once the viewer picks their own pace, the link's ?pace= must stop
+    // winning, or the resync effect below snaps the slider back to it.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("pace")) {
+      url.searchParams.delete("pace");
+      window.history.replaceState(window.history.state, "", url);
+    }
     onSettingsChange?.({ basePaceMinPerKm: basePace, gradeThreshold });
   }, [onSettingsChange, basePace, gradeThreshold]);
 

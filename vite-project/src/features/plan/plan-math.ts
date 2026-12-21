@@ -491,9 +491,10 @@ function capitalize(s: string) {
 
 /** Add N seconds per km to a pace string like "5:30" → "6:00" */
 function slowenPace(paceStr: string, extraSeconds: number): string {
-  const [min, sec] = paceStr.split(":").map(Number);
-  if (isNaN(min)) return paceStr;
-  const total = min * 60 + (sec || 0) + extraSeconds;
+  // First m:ss in the string, so ranges ("6:03–7:14") work too.
+  const match = /(\d+):(\d{2})/.exec(paceStr);
+  if (!match) return paceStr;
+  const total = Number(match[1]) * 60 + Number(match[2]) + extraSeconds;
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${m}:${s.toString().padStart(2, "0")}`;
@@ -560,17 +561,19 @@ export function workoutTextColor(type: WorkoutType): string {
 }
 
 /**
- * Turn a pace handed in from another tool into the plain per-km "m:ss" the
- * plan uses. Pace Calculator sends ranges with a unit ("6:00-6:30 min/mi"),
- * VDOT sends bare per-km values ("5:30"). Returns null for anything faster
- * than 2:30/km (beyond world-record pace) or unparseable.
+ * Turn a pace handed in from another tool into the per-km form the plan uses.
+ * Pace Calculator sends ranges with a unit ("6:00-6:30 min/mi"), VDOT sends
+ * per-km ranges ("6:03 – 7:14"). Ranges are kept; min/mi is converted.
+ * Returns null for anything faster than 1:40/km (well past world-record pace
+ * even for 800 m) or unparseable.
  */
 export function importedPaceToKm(raw: string): string | null {
-  const match = /(\d+):(\d{2})/.exec(raw);
-  if (!match) return null;
-  let sec = Number(match[1]) * 60 + Number(match[2]);
-  if (/\/\s*mi/i.test(raw)) sec /= 1.609344;
-  sec = Math.round(sec);
-  if (sec < 150) return null;
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  const perMile = /\/\s*mi/i.test(raw);
+  const secs = [...raw.matchAll(/(\d+):(\d{2})/g)].map((m) => {
+    const sec = Number(m[1]) * 60 + Number(m[2]);
+    return Math.round(perMile ? sec / 1.609344 : sec);
+  });
+  if (!secs.length || secs.some((s) => s < 100)) return null;
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  return [...new Set(secs)].map(fmt).join("–");
 }
