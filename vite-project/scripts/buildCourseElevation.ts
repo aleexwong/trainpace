@@ -7,8 +7,10 @@
  * Only courses in PUBLISHED are written. The rest are printed for review:
  * several stored profiles are noisy (flat Amsterdam and Tokyo measure
  * 156 m and 444 m), so publishing them would trade one wrong number for
- * another. Add a course once its numbers pass a sanity check (gain − loss
- * matches the start/finish heights, flat courses read flat).
+ * another. Add a course once its numbers look sane (gain − loss matches
+ * the start/finish heights, flat courses read flat). This is a
+ * consistency check, not verification: gain also depends on the profile's
+ * point spacing (Boston reads 217 m raw, ~172 m resampled to 100 m).
  *
  * Pages read the manifest through features/elevation/courseElevation.ts;
  * marathon-data.json's elevationGain/elevationLoss (and FAQ prose) for a
