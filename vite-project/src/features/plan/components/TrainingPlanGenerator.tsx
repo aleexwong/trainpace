@@ -250,7 +250,7 @@ export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSo
                 You brought new paces from the {prefillSource === "vdot" ? "VDOT calculator" : "pace calculator"}.
               </p>
               <p className="mt-1">
-                Easy {prefillPaces.easy} · Tempo {prefillPaces.tempo} · Interval {prefillPaces.interval}.
+                Easy {prefillPaces.easy} · Tempo {prefillPaces.tempo} · Interval {prefillPaces.interval} (min/km).
                 The plan below still uses your earlier paces.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">

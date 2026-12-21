@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generateTrainingPlan, PLAN_WEEKS, weeksUntilRace } from "../plan-math";
+import { generateTrainingPlan, importedPaceToKm, PLAN_WEEKS, weeksUntilRace } from "../plan-math";
 import type { PlanGeneratorInputs } from "../types";
 import { exportPlanAsIcal } from "../utils/exportIcal";
 import { todayNoon, workoutDate } from "../utils/planSchedule";
@@ -103,5 +103,17 @@ describe("taper volume", () => {
     const plan = generateTrainingPlan({ ...inputs, goalRace: "Marathon", raceDate: "2027-06-06" }, now);
     const taper = plan.weeks.filter((w) => w.phase === "Taper");
     expect(taper.map((w) => w.days.map((d) => d.workout.distanceKm))).toEqual(TAPER_BEFORE);
+  });
+});
+
+describe("importedPaceToKm", () => {
+  it("normalizes calculator and VDOT paces to per-km m:ss", () => {
+    expect(importedPaceToKm("5:30")).toBe("5:30");
+    expect(importedPaceToKm("6:00-6:30 min/km")).toBe("6:00");
+    expect(importedPaceToKm("8:03-8:43 min/mi")).toBe("5:00");
+  });
+  it("rejects impossible or garbage paces", () => {
+    expect(importedPaceToKm("0:28-0:31 min/km")).toBeNull();
+    expect(importedPaceToKm("fast")).toBeNull();
   });
 });

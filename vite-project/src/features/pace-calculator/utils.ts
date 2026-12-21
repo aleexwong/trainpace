@@ -170,7 +170,8 @@ export function validatePaceInputs(
   distance: string,
   hours: string,
   minutes: string,
-  seconds: string
+  seconds: string,
+  units: DistanceUnit = "km"
 ): { isValid: boolean; errors: Record<string, string> } {
   const errors: Record<string, string> = {};
 
@@ -192,6 +193,15 @@ export function validatePaceInputs(
 
   if (m >= 60 || s >= 60) {
     errors.time = "Invalid time format";
+  }
+
+  // Faster than ~2:30/km is beyond every world record (5K WR ≈ 2:31/km), so
+  // the input is a typo. Without this, 5K in 2:00 produced 0:28/km easy runs
+  // and handed them to the plan builder.
+  const km = parseFloat(distance) * (units === "miles" ? 1.609344 : 1);
+  const total = h * 3600 + m * 60 + s;
+  if (!errors.time && !errors.distance && total / km < 150) {
+    errors.time = "That's faster than world-record pace. Check the time for a typo.";
   }
 
   return {

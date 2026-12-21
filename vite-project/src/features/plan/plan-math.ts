@@ -558,3 +558,19 @@ export function workoutColor(type: WorkoutType): string {
 export function workoutTextColor(type: WorkoutType): string {
   return type === "interval" || type === "race" ? "#ffffff" : "#0f172a";
 }
+
+/**
+ * Turn a pace handed in from another tool into the plain per-km "m:ss" the
+ * plan uses. Pace Calculator sends ranges with a unit ("6:00-6:30 min/mi"),
+ * VDOT sends bare per-km values ("5:30"). Returns null for anything faster
+ * than 2:30/km (beyond world-record pace) or unparseable.
+ */
+export function importedPaceToKm(raw: string): string | null {
+  const match = /(\d+):(\d{2})/.exec(raw);
+  if (!match) return null;
+  let sec = Number(match[1]) * 60 + Number(match[2]);
+  if (/\/\s*mi/i.test(raw)) sec /= 1.609344;
+  sec = Math.round(sec);
+  if (sec < 150) return null;
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+}

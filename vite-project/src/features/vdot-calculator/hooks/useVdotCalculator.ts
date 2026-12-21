@@ -31,8 +31,8 @@ const initialFormState: VdotInputs = {
   seconds: "",
 };
 
-const VDOT_MIN = 10;
-const VDOT_MAX = 90;
+export const VDOT_MIN = 10;
+export const VDOT_MAX = 90;
 
 function validateInputs(inputs: VdotInputs): {
   isValid: boolean;

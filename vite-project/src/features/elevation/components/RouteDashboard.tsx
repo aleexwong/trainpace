@@ -28,6 +28,9 @@ import { profileGainLoss } from "../utils";
 const BASE_PACE_KEY = "trainpace:elevationBasePace";
 
 function savedBasePace(): number | null {
+  // A shared link's ?pace= (the sender's setting) wins over this browser's own.
+  const fromLink = Number(new URLSearchParams(window.location.search).get("pace"));
+  if (fromLink >= 3 && fromLink <= 10) return fromLink;
   const v = Number(localStorage.getItem(BASE_PACE_KEY));
   return v >= 3 && v <= 10 ? v : null;
 }
@@ -165,6 +168,15 @@ export function RouteDashboard({
         />
       )}
 
+      {/* Right under the time estimate it drives (was ~2,700 px down on phones). */}
+      <SettingsPanel
+        basePace={basePace}
+        gradeThreshold={gradeThreshold}
+        onBasePaceChange={setBasePace}
+        onGradeThresholdChange={setGradeThreshold}
+        onCommit={handleCommit}
+      />
+
       {/* Profile + map, hover-linked */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
         {points.length > 0 && (
@@ -208,14 +220,6 @@ export function RouteDashboard({
       )}
 
       {insights && <RaceComparison insights={insights} />}
-
-      <SettingsPanel
-        basePace={basePace}
-        gradeThreshold={gradeThreshold}
-        onBasePaceChange={setBasePace}
-        onGradeThresholdChange={setGradeThreshold}
-        onCommit={handleCommit}
-      />
 
       {loading && (
         <div className="text-center text-sm text-gray-500">Updating analysis…</div>

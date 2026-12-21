@@ -132,14 +132,17 @@ export function PlanCalendar({ plan, onSave, saving, savedId, progress, editor, 
         </div>
       )}
 
-      <div className={phoneGrid ? undefined : "hidden sm:block"}>
-        <PlanCalendarGrid
-          plan={plan}
-          currentWeekNum={currentWeekNum}
-          progress={progress}
-          editor={editor}
-          currentWeekRef={currentWeekRef}
-        />
+      {/* Seven columns don't fit a phone: scroll sideways instead of clipping. */}
+      <div className={phoneGrid ? "overflow-x-auto sm:overflow-visible -mx-1 px-1" : "hidden sm:block"}>
+        <div className={phoneGrid ? "min-w-[640px] sm:min-w-0" : undefined}>
+          <PlanCalendarGrid
+            plan={plan}
+            currentWeekNum={currentWeekNum}
+            progress={progress}
+            editor={editor}
+            currentWeekRef={currentWeekRef}
+          />
+        </div>
       </div>
     </div>
   );

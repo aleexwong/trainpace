@@ -88,7 +88,7 @@ export default function Login() {
   }
 
   return (
-    <div data-testid="login-page" className="flex flex-col items-center justify-center h-[70vh] text-center w-full px-4">
+    <div data-testid="login-page" className="flex flex-col items-center justify-center min-h-[70vh] py-10 text-center w-full px-4">
       <h1 className="text-2xl font-bold mb-4">Welcome back</h1>
       <p className="text-gray-600 mb-6">
         Sign in with Google or email to get started.

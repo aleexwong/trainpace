@@ -52,7 +52,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-[70vh] px-4 text-center">
+    <div className="flex flex-col items-center justify-center min-h-[70vh] py-10 px-4 text-center">
       <h1 className="text-2xl font-bold mb-4">Reset Password</h1>
 
       {sent ? (

@@ -92,6 +92,12 @@ export function FuelPlanResults({
               {result.gelsNeeded === 0
                 ? "Gels (optional)"
                 : `Gels (~${result.gelsNeeded * 25}g of ${result.totalCarbs}g)`}
+              {result.gelsNeeded > 0 &&
+                result.totalCarbs > result.gelsNeeded * 25 && (
+                  <span className="block">
+                    + {result.totalCarbs - result.gelsNeeded * 25}g from sports drink or chews
+                  </span>
+                )}
             </div>
           </div>
         </div>
