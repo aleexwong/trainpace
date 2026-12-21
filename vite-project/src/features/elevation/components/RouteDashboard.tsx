@@ -25,6 +25,13 @@ import { RaceComparison } from "./RaceComparison";
 import { SettingsPanel } from "./SettingsPanel";
 import { profileGainLoss } from "../utils";
 
+const BASE_PACE_KEY = "trainpace:elevationBasePace";
+
+function savedBasePace(): number | null {
+  const v = Number(localStorage.getItem(BASE_PACE_KEY));
+  return v >= 3 && v <= 10 ? v : null;
+}
+
 interface DisplayPoint {
   lat: number;
   lng: number;
@@ -68,13 +75,19 @@ export function RouteDashboard({
   // multiplier, so we drive all pace/time displays from this local value for
   // instant feedback — no server round-trip needed. Grade threshold is sent to
   // the server (onCommit) because it re-derives segment classification.
-  const [basePace, setBasePace] = useState(basePaceMinPerKm);
+  //
+  // The runner's last chosen pace is remembered and applied here, on the
+  // display side only: feeding it into the analysis settings would change
+  // the cache key and re-run the analysis for every route they open.
+  const [basePace, setBasePace] = useState(
+    () => savedBasePace() ?? basePaceMinPerKm
+  );
   const [gradeThreshold, setGradeThreshold] = useState(2);
 
   // Resync when the route's analysed base pace changes (initial load, route
   // switch, or after a successful recompute — which echoes the same value).
   useEffect(() => {
-    setBasePace(basePaceMinPerKm);
+    setBasePace(savedBasePace() ?? basePaceMinPerKm);
   }, [basePaceMinPerKm]);
 
   const elevationInsights =
@@ -109,6 +122,7 @@ export function RouteDashboard({
   );
 
   const handleCommit = useCallback(() => {
+    localStorage.setItem(BASE_PACE_KEY, String(basePace));
     onSettingsChange?.({ basePaceMinPerKm: basePace, gradeThreshold });
   }, [onSettingsChange, basePace, gradeThreshold]);
 

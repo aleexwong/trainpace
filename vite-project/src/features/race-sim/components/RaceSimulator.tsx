@@ -154,9 +154,12 @@ export default function RaceSimulator() {
     setResult(null);
     setSearchParams((p) => { p.set("course", key); return p; }, { replace: true });
   }
+  // The URL gets the goal only once it validates (runSim), so typos like
+  // "banana" never land in a shareable link. Editing clears the old result so
+  // it can't be read as the plan for the new time.
   function updateGoal(val: string) {
     setGoalInput(val);
-    setSearchParams((p) => { p.set("goal", val); return p; }, { replace: true });
+    setResult(null);
   }
   function updateDist(d: typeof RACE_DISTANCES[0]) {
     setRaceDist(d);
@@ -215,6 +218,7 @@ export default function RaceSimulator() {
     const seconds = timeStringToSeconds(goalInput);
     if (seconds < raceDist.minSec || seconds > raceDist.maxSec) {
       setGoalError(`Enter a valid time (e.g. ${raceDist.defaultGoal})`);
+      setResult(null);
       return;
     }
     if (activePoints.length < 2) return;
@@ -303,7 +307,7 @@ export default function RaceSimulator() {
       <link rel="canonical" href={`${BASE_URL}/simulate`} />
     </Helmet>
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-8 text-left">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Race Simulator</h1>
           <p className="text-muted-foreground text-sm mt-1">
@@ -460,7 +464,7 @@ export default function RaceSimulator() {
             value={goalInput}
             onChange={(e) => { updateGoal(e.target.value); setGoalError(null); }}
             placeholder="3:59:59"
-            className={`flex-1 bg-background border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-500 ${goalError ? "border-red-500" : "border-border"}`}
+            className={`flex-1 min-w-0 bg-background border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-500 ${goalError ? "border-red-500" : "border-border"}`}
           />
           <button
             onClick={runSim}
@@ -539,14 +543,14 @@ export default function RaceSimulator() {
           {/* Checkpoint table */}
           <div>
             <h2 className="text-sm font-medium mb-3">Split Projections</h2>
-            <div className="rounded-lg border border-border overflow-hidden">
+            <div className="rounded-lg border border-border overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/30">
                     <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Split</th>
                     <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Dist</th>
                     <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Time</th>
-                    <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Pace</th>
+                    <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Split pace</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -568,7 +572,7 @@ export default function RaceSimulator() {
               </table>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
-              Pace is adjusted for gradient. Green = faster than flat pace, yellow/red = slower due to climbs.
+              Split pace is the average since the previous split, adjusted for gradient. Green = faster than flat pace, yellow/red = slower due to climbs.
             </p>
           </div>
 
@@ -718,7 +722,7 @@ export default function RaceSimulator() {
             const fuelType = raceDist.km < 30 ? "Half" : "Full";
             const fuelUrl = `/fuel?raceType=${fuelType}&hours=${h}&minutes=${m}`;
             return (
-              <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <Link
                   to="/calculator"
                   className="rounded-lg border border-border bg-card p-4 text-sm hover:border-blue-500/50 transition-colors"
@@ -750,7 +754,7 @@ export default function RaceSimulator() {
           How much harder each course is vs. a flat marathon, based on elevation profile. Click any row to simulate it.
           {raceDist.km < 30 && " Penalties reflect full marathon difficulty — half course rankings may differ."}
         </p>
-        <div className="rounded-lg border border-border overflow-hidden">
+        <div className="rounded-lg border border-border overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/30">

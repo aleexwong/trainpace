@@ -3,7 +3,7 @@ import { useAuth } from "@/features/auth/AuthContext";
 import { LoginButton } from "@/features/auth/LoginButton";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { isValidRedirect } from "@/lib/utils";
 
@@ -40,6 +40,7 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
 
   // Redirect authenticated users away from login page
   useEffect(() => {
@@ -104,9 +105,13 @@ export default function Login() {
         </div>
 
         <form onSubmit={handleEmailLogin} className="w-full space-y-3">
+          <label htmlFor="login-email" className="block text-left text-sm font-medium text-gray-700 -mb-2">
+            Email
+          </label>
           <input
+            id="login-email"
             type="email"
-            placeholder="Email"
+            autoComplete="email"
             data-testid="login-email"
             className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-400"
             value={email}
@@ -114,9 +119,13 @@ export default function Login() {
             required
             disabled={isLoading}
           />
+          <label htmlFor="login-password" className="block text-left text-sm font-medium text-gray-700 -mb-2">
+            Password
+          </label>
           <input
+            id="login-password"
             type="password"
-            placeholder="Password"
+            autoComplete="current-password"
             data-testid="login-password"
             className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-400"
             value={password}
@@ -128,7 +137,7 @@ export default function Login() {
           <button
             type="submit"
             data-testid="login-submit"
-            className="w-full bg-emerald-500 text-white py-2 rounded hover:bg-emerald-600 disabled:opacity-50 transition-colors"
+            className="w-full bg-emerald-700 text-white py-2 rounded hover:bg-emerald-800 disabled:opacity-50 transition-colors"
             disabled={isLoading}
           >
             {isLoading ? "Signing in..." : "Sign in with Email"}
@@ -136,13 +145,13 @@ export default function Login() {
         </form>
 
         <Link
-          to="/reset-password"
-          className="text-sm text-emerald-500 hover:underline"
+          to={`/reset-password${location.search}`}
+          className="text-sm text-emerald-700 hover:underline"
         >
           Forgot password?
         </Link>
 
-        <Link to="/register" className="text-emerald-500 hover:underline">
+        <Link to={`/register${location.search}`} className="text-emerald-700 hover:underline">
           Register here
         </Link>
       </div>

@@ -210,7 +210,7 @@ export function VdotCalculator({ initialInputs, autoCalculate }: VdotCalculatorP
             </div>
           ) : (
             /* ─── RESULTS DASHBOARD ─── */
-            <div ref={resultsRef}>
+            <div ref={resultsRef} className="scroll-mt-20">
               {/*
                 Dashboard grid:
                 ┌──────────────┬───────────────────┐

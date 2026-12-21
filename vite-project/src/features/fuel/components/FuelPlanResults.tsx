@@ -89,7 +89,9 @@ export function FuelPlanResults({
               {result.gelsNeeded}
             </div>
             <div className="text-xs text-gray-600 mt-1">
-              {result.gelsNeeded === 0 ? "Gels (optional)" : "Gels"}
+              {result.gelsNeeded === 0
+                ? "Gels (optional)"
+                : `Gels (~${result.gelsNeeded * 25}g of ${result.totalCarbs}g)`}
             </div>
           </div>
         </div>
@@ -101,7 +103,7 @@ export function FuelPlanResults({
               <Clock className="h-4 w-4 text-emerald-600" />
               Fueling Timeline
             </h3>
-            <div className="space-y-2 max-h-[280px] overflow-y-auto pr-1">
+            <div className="space-y-2">
               {result.fuelStops.map((stop, i) => (
                 <div
                   key={i}

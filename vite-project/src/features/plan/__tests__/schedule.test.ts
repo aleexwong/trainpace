@@ -84,3 +84,24 @@ describe("race-anchored training schedules", () => {
     }
   });
 });
+
+describe("weekly totals", () => {
+  it("equal the workouts scheduled that week", () => {
+    const plan = generateTrainingPlan({ ...inputs, goalRace: "Marathon", raceDate: "2027-06-06" }, now);
+    for (const week of plan.weeks) {
+      const sum = week.days.reduce((s, d) => s + (d.workout.distanceKm ?? 0), 0);
+      expect(week.totalKm).toBeCloseTo(sum, 1);
+    }
+  });
+});
+
+const TAPER_BEFORE = [[8.4, 7.6, 6.3, 10.1], [5.8, 5.2, 4.3, 7]];
+
+describe("taper volume", () => {
+  it("scales from the peak target, so workouts match the pre-fix generator", () => {
+    // Pinned from the generator before weekly totals became scheduled sums.
+    const plan = generateTrainingPlan({ ...inputs, goalRace: "Marathon", raceDate: "2027-06-06" }, now);
+    const taper = plan.weeks.filter((w) => w.phase === "Taper");
+    expect(taper.map((w) => w.days.map((d) => d.workout.distanceKm))).toEqual(TAPER_BEFORE);
+  });
+});
