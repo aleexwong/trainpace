@@ -84,12 +84,14 @@ export default function MainLayout() {
       { href: "#", label: "Preview Routes", isDropdown: true },
       { href: "/calculator", label: "Calculator" },
       { href: "/vdot", label: "VDOT" },
+      { href: "/plan", label: "Training Plans" },
+      { href: "/simulate", label: "Race Simulator" },
       { href: "/fuel", label: "Fuel Planner" },
+      { href: "/elevation-finder", label: "Elevation Finder" },
     ];
 
     const authLinks: NavLink[] = user
       ? [
-          { href: "/elevationfinder", label: "ElevationFinder" },
           { href: "/dashboard", label: "Dashboard" },
           { href: "/settings", label: "Settings" },
         ]
@@ -159,7 +161,7 @@ export default function MainLayout() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav data-testid="desktop-nav" className="hidden md:flex items-center space-x-4">
+        <nav data-testid="desktop-nav" className="hidden lg:flex items-center gap-x-3 xl:gap-x-4 text-sm xl:text-base whitespace-nowrap ml-6">
           {location.pathname === "/" && (
             <a href="#features" className="text-gray-700 hover:text-emerald-600">
               Features
@@ -203,7 +205,10 @@ export default function MainLayout() {
           variant="outline"
           size="sm"
           onClick={() => setMobileMenuOpen(true)}
-          className="md:hidden p-2"
+          className="lg:hidden p-2"
+          aria-label="Open menu"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-nav"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -225,15 +230,22 @@ export default function MainLayout() {
       {/* Mobile Navigation Overlay */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
       {/* Mobile Navigation Drawer */}
+      {/* `invisible` when closed takes the off-screen links out of the tab
+          order and the accessibility tree; transitioning visibility lets it
+          flip only after the slide-out finishes. */}
       <div
-        className={`fixed top-0 right-0 h-full bg-white shadow-xl z-50 transition-transform duration-300 ease-in-out w-80 md:hidden flex flex-col ${
-          mobileMenuOpen ? "translate-x-0" : "translate-x-full"
+        id="mobile-nav"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site menu"
+        className={`fixed top-0 right-0 h-full bg-white shadow-xl z-50 transition-[transform,visibility] duration-300 ease-in-out w-80 max-w-full lg:hidden flex flex-col ${
+          mobileMenuOpen ? "translate-x-0 visible" : "translate-x-full invisible"
         }`}
       >
         <div className="p-6 flex-shrink-0">
@@ -243,6 +255,7 @@ export default function MainLayout() {
               size="sm"
               onClick={() => setMobileMenuOpen(false)}
               className="p-2"
+              aria-label="Close menu"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"

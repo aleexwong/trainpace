@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { TrainingPlan } from "../types";
 import { PlanCalendarGrid } from "./PlanCalendarGrid";
+import { WeekCard } from "./WeekCard";
 import type { PlanProgress } from "../hooks/usePlanProgress";
 import type { PlanEditor } from "../hooks/usePlanEditor";
 import { exportPlanAsIcal } from "../utils/exportIcal";
@@ -26,6 +27,9 @@ interface Props {
 export function PlanCalendar({ plan, onSave, saving, savedId, progress, editor, isActive }: Props) {
   const currentWeekNum = currentWeekNumber(plan);
   const [exported, setExported] = useState(false);
+  // Phones get a week-by-week list by default: the seven-column grid truncates
+  // workout names and distances at 390 px. The grid stays one tap away.
+  const [phoneGrid, setPhoneGrid] = useState(false);
   const currentWeekRef = useRef<HTMLDivElement>(null);
   const hasScrolledRef = useRef(false);
 
@@ -90,20 +94,53 @@ export function PlanCalendar({ plan, onSave, saving, savedId, progress, editor, 
       )}
 
       {editor && (
-        <p className="text-xs text-slate-400 px-1">
+        <p className={`text-xs text-slate-400 px-1 ${phoneGrid ? "" : "hidden sm:block"}`}>
           Life happens — drag a workout onto another day to reschedule it. Drop
           on an occupied day to swap the two. On touch, press and hold to pick
           one up.
         </p>
       )}
 
-      <PlanCalendarGrid
-        plan={plan}
-        currentWeekNum={currentWeekNum}
-        progress={progress}
-        editor={editor}
-        currentWeekRef={currentWeekRef}
-      />
+      <div className="sm:hidden flex justify-end">
+        <button
+          type="button"
+          onClick={() => setPhoneGrid((v) => !v)}
+          className="text-sm font-semibold text-emerald-700 hover:underline"
+        >
+          {phoneGrid ? "Show as list" : "Show as calendar"}
+        </button>
+      </div>
+
+      {!phoneGrid && (
+        <div className="sm:hidden space-y-3">
+          {plan.weeks.map((week) => (
+            <WeekCard
+              key={week.weekNumber}
+              week={week}
+              isCurrent={week.weekNumber === currentWeekNum}
+              defaultOpen={week.weekNumber === (currentWeekNum ?? 1)}
+              idSuffix="-agenda"
+              progress={
+                progress && {
+                  isComplete: (day) => progress.isComplete(week.weekNumber, day),
+                  onToggle: (day) => progress.toggle(week.weekNumber, day),
+                  pending: (day) => progress.isPending(week.weekNumber, day),
+                }
+              }
+            />
+          ))}
+        </div>
+      )}
+
+      <div className={phoneGrid ? undefined : "hidden sm:block"}>
+        <PlanCalendarGrid
+          plan={plan}
+          currentWeekNum={currentWeekNum}
+          progress={progress}
+          editor={editor}
+          currentWeekRef={currentWeekRef}
+        />
+      </div>
     </div>
   );
 }

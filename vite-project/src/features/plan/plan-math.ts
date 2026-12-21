@@ -425,7 +425,10 @@ export function generateTrainingPlan(inputs: PlanGeneratorInputs, now: Date = ne
       weeks.push({
         weekNumber: globalWeek,
         phase,
-        totalKm: weeklyKm,
+        // The header is the sum of what's scheduled. Templates cover only part
+        // of `weeklyKm` (0.83 with 4 run days), so the target overstated the
+        // week by ~20% (40 km header, 32.8 km of runs).
+        totalKm: +days.reduce((sum, d) => sum + (d.workout.distanceKm ?? 0), 0).toFixed(1),
         days,
         weeklyFocus: weeklyFocus(phase, pw),
       });

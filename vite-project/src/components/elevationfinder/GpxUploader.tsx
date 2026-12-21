@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SAMPLE_ROUTE } from "@/features/elevation/sampleRoutes";
 import {
@@ -9,7 +9,7 @@ import {
   CheckCircle,
   FileX,
 } from "lucide-react";
-import { toast } from "../../hooks/use-toast";
+import { toast as showToast } from "../../hooks/use-toast";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import {
   setDoc,
@@ -66,6 +66,17 @@ export default function GpxUploader({
   const location = useLocation();
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  // Errors also stay inline under the dropzone: a toast in the corner is easy
+  // to miss and gone before the runner reads the recovery step.
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const currentFileName = useRef<string | null>(null);
+  const toast = (t: Parameters<typeof showToast>[0]) => {
+    if (t.variant === "destructive") {
+      const msg = [t.title, t.description].filter(Boolean).join(": ");
+      setUploadError(currentFileName.current ? `${currentFileName.current} — ${msg}` : msg);
+    }
+    return showToast(t);
+  };
   const [uploadProgress, setUploadProgress] = useState(0);
   const [duplicateFound, setDuplicateFound] = useState<DuplicateFile | null>(
     null
@@ -502,6 +513,8 @@ export default function GpxUploader({
 
   // Main file handler
   const handleFile = async (file: File) => {
+    setUploadError(null);
+    currentFileName.current = file.name;
     if (!user) {
       toast({
         title: "Authentication Required",
@@ -667,30 +680,34 @@ export default function GpxUploader({
         </div>
       )}
 
-      {/* Auth Warning */}
-      {/* Sits above the full-size file input (z-10) so its links can be clicked. */}
+      {/* Guests can't upload, so lead with what they can do: the free sample.
+          Signed-out visitors get no dropzone at all rather than a disabled one
+          dominating the screen. */}
       {!user && (
-        <div className="relative z-20 mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg flex flex-wrap items-center gap-x-3 gap-y-2 text-left">
-          <AlertCircle className="w-4 h-4 text-yellow-500 shrink-0" />
-          <span className="text-sm text-yellow-800 flex-1 min-w-[12rem]">
-            Log in to upload your own GPX file. Or open a sample:{" "}
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-left">
+          <p className="font-semibold text-gray-900">See a full analysis before you sign up</p>
+          <p className="mt-1 text-sm text-gray-700">
+            Open the {SAMPLE_ROUTE.name} for free, or log in to analyze your own GPX file.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
             <Link
               to={SAMPLE_ROUTE.path}
-              className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+              className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
             >
-              {SAMPLE_ROUTE.name}
+              Try the {SAMPLE_ROUTE.name}
             </Link>
-          </span>
-          <Link
-            to={`/login?returnTo=${encodeURIComponent(location.pathname)}`}
-            className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
-            data-testid="uploader-login"
-          >
-            Log in
-          </Link>
+            <Link
+              to={`/login?returnTo=${encodeURIComponent(location.pathname)}`}
+              className="rounded-lg border border-emerald-700 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+              data-testid="uploader-login"
+            >
+              Log in to upload your GPX
+            </Link>
+          </div>
         </div>
       )}
 
+      {user && (<>
       <input
         type="file"
         accept={allowedFileTypes.join(",")}
@@ -782,6 +799,10 @@ export default function GpxUploader({
             <div className="bg-gray-50 px-3 py-1 rounded-full">
               Max {maxFileSize}MB • {allowedFileTypes.join(", ")} files
             </div>
+            <div className="text-xs text-gray-600 max-w-sm">
+              Each upload gets its own link. Anyone with that link can view the
+              analysis and download the GPX, which can show where a run starts.
+            </div>
             {user && (
               <div className="text-xs text-gray-500">
                 Today: {uploadsToday}/{maxUploadsPerDay} • This hour:{" "}
@@ -791,6 +812,12 @@ export default function GpxUploader({
           </div>
         </div>
       </div>
+      {uploadError && (
+        <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-left text-sm text-red-700">
+          {uploadError}
+        </p>
+      )}
+      </>)}
     </div>
   );
 }

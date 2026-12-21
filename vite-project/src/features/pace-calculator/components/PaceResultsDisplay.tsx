@@ -4,6 +4,7 @@
  */
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Copy, Download, Save } from "lucide-react";
 import {
@@ -72,9 +73,20 @@ export function PaceResultsDisplay({
     <Card className="bg-white shadow-lg">
       <CardContent className="p-4 sm:p-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-6 gap-3">
-          <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">
-            Your Training Paces 🎯
-          </h2>
+          <div>
+            <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">
+              Your Training Paces 🎯
+            </h2>
+            {/* The VDOT calculator gives different zones for the same race:
+                name the model so the two don't look like contradictions. */}
+            <p className="mt-1 text-xs text-gray-600">
+              Quick estimate: fixed percentages of your race pace.{" "}
+              <Link to="/vdot" className="font-medium text-emerald-700 underline underline-offset-2">
+                VDOT calculator
+              </Link>{" "}
+              uses Jack Daniels&apos; model instead, so its zones differ.
+            </p>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {/* Pace Toggle */}
             <div

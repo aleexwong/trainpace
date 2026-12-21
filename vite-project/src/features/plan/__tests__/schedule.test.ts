@@ -84,3 +84,13 @@ describe("race-anchored training schedules", () => {
     }
   });
 });
+
+describe("weekly totals", () => {
+  it("equal the workouts scheduled that week", () => {
+    const plan = generateTrainingPlan({ ...inputs, goalRace: "Marathon", raceDate: "2027-06-06" }, now);
+    for (const week of plan.weeks) {
+      const sum = week.days.reduce((s, d) => s + (d.workout.distanceKm ?? 0), 0);
+      expect(week.totalKm).toBeCloseTo(sum, 1);
+    }
+  });
+});

@@ -28,7 +28,16 @@ export default function ResetPassword() {
     setError("");
     
     try {
-      await sendPasswordResetEmail(auth, email);
+      // Carry the runner's place (returnTo) through the emailed link's
+      // "Continue" button. A host Firebase hasn't authorised (a preview
+      // deploy) rejects the continue URL, so fall back to a plain reset.
+      const continueUrl = `${window.location.origin}/login${window.location.search}`;
+      try {
+        await sendPasswordResetEmail(auth, email, { url: continueUrl });
+      } catch (err) {
+        if ((err as { code?: string })?.code !== "auth/unauthorized-continue-uri") throw err;
+        await sendPasswordResetEmail(auth, email);
+      }
       setSent(true);
     } catch (err) {
       console.error("Password reset error:", err);

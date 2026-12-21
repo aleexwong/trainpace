@@ -3,7 +3,8 @@
  * 2-panel layout: side-by-side on desktop, stacked/conditional on mobile
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRevealOnShow } from "@/hooks/useRevealOnShow";
 import { Helmet } from "react-helmet-async";
 import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
 import { Card, CardContent } from "@/components/ui/card";
@@ -63,6 +64,7 @@ export function FuelPlannerV2({
   );
   const [customCarbsPerHour, setCustomCarbsPerHour] = useState<number | undefined>(undefined);
   const [result, setResult] = useState<FuelPlanResult | null>(null);
+  const mobileResultsRef = useRevealOnShow<HTMLDivElement>(!!result);
 
   // UI state
   const [showInfo, setShowInfo] = useState(false);
@@ -115,6 +117,15 @@ export function FuelPlannerV2({
 
   const { isSaving, isSaved, saveToDashboard, resetSaveState } =
     useFuelPlanPersistence();
+
+  // Once a plan is shown, keep it in step with the inputs: editing hours from
+  // 4 to 3 used to leave the 4:00 plan (300 g) on screen with Copy and
+  // Download live. Invalid input clears it rather than showing the old one.
+  useEffect(() => {
+    setResult((shown) => (shown ? calculationResult : shown));
+    resetRecommendations();
+    resetSaveState();
+  }, [calculationResult, resetRecommendations, resetSaveState]);
 
   // Handlers
   const handleCalculate = () => {
@@ -346,7 +357,7 @@ export function FuelPlannerV2({
             </div>
 
             {/* Mobile: Conditional rendering (form OR results) */}
-            <div className="md:hidden">
+            <div ref={mobileResultsRef} className="md:hidden scroll-mt-20 outline-none" tabIndex={-1}>
               {!result ? (
                 <RaceDetailsForm
                   raceType={raceType}

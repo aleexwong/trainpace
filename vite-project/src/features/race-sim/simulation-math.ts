@@ -139,12 +139,22 @@ export function simulate(
         label: checkpointLabels[idx],
         distKm: dist,
         cumulativeTimeSeconds: cumT,
-        paceSecPerKm: flatEquivPace * (segments.find(
-          (s) => dist >= s.startKm - 0.001 && dist <= s.endKm + 0.001
-        )?.gapFactor ?? segments[segments.length - 1]?.gapFactor ?? 1),
+        paceSecPerKm: 0, // split average, filled below
         elevationM: elevAtDist,
       };
     });
+
+  // Split pace is the average since the previous checkpoint (Δtime / Δdist),
+  // so it agrees with the cumulative times beside it. The terrain pace of the
+  // single segment touching the checkpoint did not (Boston 20K: 6:03 vs 5:52).
+  checkpoints.forEach((cp, i) => {
+    const prev = checkpoints[i - 1];
+    const dDist = cp.distKm - (prev?.distKm ?? 0);
+    cp.paceSecPerKm =
+      dDist > 0
+        ? (cp.cumulativeTimeSeconds - (prev?.cumulativeTimeSeconds ?? 0)) / dDist
+        : prev?.paceSecPerKm ?? flatEquivPace;
+  });
 
   // Flat-equivalent time: what flat-race fitness this course requires.
   const flatEquivMarathonTimeSeconds = flatEquivPace * distanceKm;
@@ -223,10 +233,12 @@ export function realisticCourseTime(
   return (flatTimeSecs / distanceKm) * totalFlatEquivKm;
 }
 
+// Accepts H:MM:SS or MM:SS. Returns 0 for anything else, including minutes or
+// seconds over 59 ("1:99:99" used to run as 2:40:39) and non-numbers.
 export function timeStringToSeconds(value: string): number {
-  // Accepts HH:MM:SS or H:MM:SS or MM:SS
-  const parts = value.split(":").map(Number);
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-  if (parts.length === 2) return parts[0] * 60 + parts[1];
-  return 0;
+  const m = value.trim().match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/);
+  if (!m) return 0;
+  const [h, min, sec] = [Number(m[1] ?? 0), Number(m[2]), Number(m[3])];
+  if (sec > 59 || (m[1] !== undefined && min > 59)) return 0;
+  return h * 3600 + min * 60 + sec;
 }

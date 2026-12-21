@@ -286,3 +286,17 @@ on the live site.
 in `src/` is now run against the real rules in the emulator
 (`npm run test:rules`, in CI), and a guard fails if a new query is not in
 that test.
+
+---
+
+## Session: UX/UI audit fixes (Dec 2026)
+
+**Mapbox's own CSS silently overrode Tailwind on the map mount.**
+`MapboxRoutePreview` put `absolute inset-0` on the GL container. `mapbox-gl.css`
+is injected at runtime (after Tailwind) and sets `.mapboxgl-map { position:
+relative }` at the same specificity, so the mount collapsed to 0 px and the
+Boston sample showed a blank map for months. The poster map worked only
+because it used inline styles.
+→ **Rule:** position a Mapbox GL container with inline `style`, never utility
+classes, and give it a `ResizeObserver` → `map.resize()`: GL only tracks
+window resizes, not its card settling after mount.

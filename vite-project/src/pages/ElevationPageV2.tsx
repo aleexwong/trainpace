@@ -28,6 +28,8 @@ import {
   DownloadGpxButton,
 } from "@/features/elevation";
 
+const BASE_PACE_KEY = "trainpace:elevationBasePace";
+
 export default function ElevationPage() {
   const { docId: urlDocId } = useParams();
   const navigate = useNavigate();
@@ -35,8 +37,15 @@ export default function ElevationPage() {
   const auth = useAuth();
 
   // Settings state
+  // Base pace is the runner's own preference, so it persists across routes
+  // and reopened analyses (it used to snap back to 5:00/km).
   const [analysisSettings, setAnalysisSettings] = useState<AnalysisSettings>(
-    DEFAULT_ANALYSIS_SETTINGS
+    () => {
+      const saved = Number(localStorage.getItem(BASE_PACE_KEY));
+      return saved > 0
+        ? { ...DEFAULT_ANALYSIS_SETTINGS, basePaceMinPerKm: saved }
+        : DEFAULT_ANALYSIS_SETTINGS;
+    }
   );
 
   // Fresh-upload identity. uploadDocId is the real Firestore id (used for
@@ -116,9 +125,7 @@ export default function ElevationPage() {
   // Average pace for gel timing: the page's own time estimate (hills
   // included) over the distance, so gel times match the time shown on the page.
   const gelPaceMinPerKm = useMemo(() => {
-    const base =
-      analysisData?.metadata?.analysisParameters?.basePaceMinPerKm ||
-      analysisSettings.basePaceMinPerKm;
+    const base = analysisSettings.basePaceMinPerKm;
     const segments = analysisData?.elevationInsights?.segments ?? [];
     const km = analysisData?.totalDistanceKm ?? 0;
     const total = segments.length > 0 ? computeTotalTime(segments, base) : 0;
@@ -145,6 +152,7 @@ export default function ElevationPage() {
   const onSettingsChange = async (newSettings: AnalysisSettings) => {
     console.log(`🔧 Settings change requested`);
     setAnalysisSettings(newSettings);
+    localStorage.setItem(BASE_PACE_KEY, String(newSettings.basePaceMinPerKm));
 
     const { analysisData: newAnalysisData, error: settingsError } =
       await handleSettingsChange(
@@ -400,7 +408,6 @@ export default function ElevationPage() {
                 : false
             }
             basePaceMinPerKm={
-              analysisData?.metadata?.analysisParameters?.basePaceMinPerKm ||
               analysisSettings.basePaceMinPerKm
             }
             loading={loading}

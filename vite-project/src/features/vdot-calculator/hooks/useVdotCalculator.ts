@@ -31,6 +31,9 @@ const initialFormState: VdotInputs = {
   seconds: "",
 };
 
+const VDOT_MIN = 15;
+const VDOT_MAX = 90;
+
 function validateInputs(inputs: VdotInputs): {
   isValid: boolean;
   errors: VdotFormErrors;
@@ -52,6 +55,13 @@ function validateInputs(inputs: VdotInputs): {
 
   if (m >= 60 || s >= 60) {
     errors.time = "Invalid time format";
+  } else if (!errors.time && !errors.distance) {
+    // Daniels' tables run ~30–85; the world records sit near 85. Outside this
+    // band a typo (a 2:00 5K → VDOT 927) would become a training prescription.
+    const vdot = calculateVdot(inputs.distanceMeters, totalSeconds);
+    if (!isFinite(vdot) || vdot < VDOT_MIN || vdot > VDOT_MAX) {
+      errors.time = "That time is outside what the VDOT model covers. Check for a typo.";
+    }
   }
 
   return { isValid: Object.keys(errors).length === 0, errors };
@@ -205,7 +215,7 @@ export function useVdotCalculator(initialInputs?: Partial<VdotInputs>) {
     if (m >= 60 || s >= 60) return null;
 
     const vdot = calculateVdot(inputs.distanceMeters, totalSeconds);
-    if (!isFinite(vdot) || vdot < 1 || vdot > 120) return null;
+    if (!isFinite(vdot) || vdot < VDOT_MIN || vdot > VDOT_MAX) return null;
     return Math.round(vdot * 10) / 10;
   }, [inputs.distanceMeters, totalSeconds, inputs.minutes, inputs.seconds]);
 
