@@ -1,0 +1,12 @@
+{
+  "method": "Full elevation profile of the course's Elevation Finder route; rises and drops under 3 m ignored as GPS noise (profileGainLoss); rounded to the metre.",
+  "courses": {
+    "boston": {
+      "docId": "rIeYOrMr0HWRUVkefPSp",
+      "profileVersion": "1359db3fc761",
+      "points": 318,
+      "gainM": 217,
+      "lossM": 357
+    }
+  }
+}

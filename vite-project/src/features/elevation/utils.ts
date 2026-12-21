@@ -5,7 +5,7 @@
 import {
   ELEVATION_NOISE_THRESHOLD_M,
   elevationGainWithThreshold,
-} from "@/lib/gpxMetaData";
+} from "@/lib/elevationGain";
 
 type ProfileLike = { distanceKm: number; elevation: number };
 
