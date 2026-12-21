@@ -123,6 +123,17 @@ export function RouteDashboard({
     () => computeTotalTime(segments, basePace),
     [segments, basePace]
   );
+  // The API's race-phase plan (late-race fade on top of terrain), kept apart
+  // from the terrain estimate and labelled as such.
+  const phaseAdjustedTime = useMemo(
+    () =>
+      segments.reduce(
+        (t, seg) =>
+          t + seg.length * basePace * (seg.phaseAdjustedMultiplier ?? seg.estimatedTimeMultiplier),
+        0
+      ),
+    [segments, basePace]
+  );
 
   const handleCommit = useCallback(() => {
     localStorage.setItem(BASE_PACE_KEY, String(basePace));
@@ -172,6 +183,7 @@ export function RouteDashboard({
           insights={insights}
           basePaceMinPerKm={basePace}
           estimatedTotalTime={estimatedTotalTime}
+          phaseAdjustedTime={phaseAdjustedTime}
         />
       )}
 

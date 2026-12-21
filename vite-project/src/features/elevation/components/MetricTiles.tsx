@@ -27,6 +27,8 @@ interface MetricTilesProps {
   // Total time derived from the current segments + live base pace (passed in so
   // it tracks the base-pace slider rather than the stale server estimate).
   estimatedTotalTime: number;
+  /** Same route with the API's race-phase fade applied, shown as a labelled extra. */
+  phaseAdjustedTime?: number;
 }
 
 function Tile({
@@ -87,6 +89,7 @@ export function MetricTiles({
   insights,
   basePaceMinPerKm,
   estimatedTotalTime,
+  phaseAdjustedTime,
 }: MetricTilesProps) {
   const { steepestUphill, steepestDownhill } = insights;
 
@@ -97,7 +100,8 @@ export function MetricTiles({
       : 1;
 
   // Grade-adjusted "terrain tax": how much slower the hilly course plays than
-  // the same effort on flat ground. Rounded; only shown when it's non-trivial.
+  // the same effort on flat ground. Terrain only: race-phase fade is excluded
+  // (estimatedTotalTime comes from toTerrainSegments). Rounded; only shown when it's non-trivial.
   const terrainTaxPct = Math.round((avgPaceMultiplier - 1) * 100);
   const terrainTaxSub =
     terrainTaxPct >= 1
@@ -117,7 +121,11 @@ export function MetricTiles({
         icon={<Clock className="w-4 h-4 text-purple-500" />}
         label="Est. Time"
         value={formatTime(estimatedTotalTime)}
-        sub={`at ${formatPace(1, basePaceMinPerKm)} base`}
+        sub={
+          phaseAdjustedTime && phaseAdjustedTime - estimatedTotalTime >= 0.5
+            ? `at ${formatPace(1, basePaceMinPerKm)} base · ${formatTime(phaseAdjustedTime)} with late-race fade`
+            : `at ${formatPace(1, basePaceMinPerKm)} base`
+        }
         accent="text-purple-600"
       />
       <Tile

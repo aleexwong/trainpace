@@ -144,3 +144,45 @@ export function terrainDistances(segments: TerrainSegment[]) {
   }
   return totals;
 }
+
+/**
+ * Minetti et al. (2002) energy cost of running at a grade, relative to flat.
+ * Same curve the analysis API uses for GAP (its `useMinettiCost` default),
+ * so 0% is exactly 1.0.
+ */
+export function minettiCostMultiplier(gradePct: number): number {
+  const g = Math.max(-0.45, Math.min(0.45, gradePct / 100));
+  const cost =
+    155.4 * g ** 5 - 30.4 * g ** 4 - 43.3 * g ** 3 + 46.3 * g ** 2 + 19.5 * g + 3.6;
+  return cost / 3.6;
+}
+
+type PacedSegment = {
+  type: "uphill" | "downhill" | "flat";
+  grade: number;
+  estimatedTimeMultiplier: number;
+  energyRating: "low" | "medium" | "high";
+  challengeRating: "easy" | "moderate" | "hard" | "brutal";
+};
+
+/**
+ * The API's `estimatedTimeMultiplier` folds in a race-position fatigue curve
+ * (×1.36 on the last flat 240 m of a 1.24 km route), and it rates late flat
+ * splits "high" energy and "moderate" difficulty from position alone. Cached
+ * analyses keep that shape, so normalise here: every split's pace becomes
+ * terrain-only (grade cost, 1.0 on flat), and the API's phase-adjusted
+ * multiplier is kept as `phaseAdjustedMultiplier` for a separately labelled
+ * figure.
+ */
+export function toTerrainSegments<T extends PacedSegment>(
+  segments: T[]
+): Array<T & { phaseAdjustedMultiplier: number }> {
+  return segments.map((seg) => ({
+    ...seg,
+    phaseAdjustedMultiplier: seg.estimatedTimeMultiplier,
+    estimatedTimeMultiplier: minettiCostMultiplier(seg.grade),
+    ...(seg.type === "flat"
+      ? { energyRating: "low" as const, challengeRating: "easy" as const }
+      : {}),
+  }));
+}

@@ -16,6 +16,7 @@ import { PosterButton } from "@/features/poster";
 import { computeTotalTime } from "@/utils/difficulty";
 
 // Feature imports
+import { toTerrainSegments } from "@/features/elevation/utils";
 import {
   DEFAULT_ANALYSIS_SETTINGS,
   type AnalysisSettings,
@@ -96,9 +97,18 @@ export default function ElevationPage() {
 
   // Whether a route is currently loaded (controls uploader vs action buttons).
   const hasRoute = isSharedRoute || !!uploadDocId;
-  const analysisData = isSharedRoute
+  const rawAnalysisData = isSharedRoute
     ? sharedAnalysisData
     : uploadState.analysisData;
+  // Terrain-only split paces everywhere below (see toTerrainSegments).
+  const analysisData = useMemo(() => {
+    const ei = rawAnalysisData?.elevationInsights;
+    if (!rawAnalysisData || !ei?.segments) return rawAnalysisData;
+    return {
+      ...rawAnalysisData,
+      elevationInsights: { ...ei, segments: toTerrainSegments(ei.segments) },
+    };
+  }, [rawAnalysisData]);
   const points: ProfilePoint[] = useMemo(
     () =>
       isSharedRoute ? sharedAnalysisData?.profile || [] : uploadState.points,
