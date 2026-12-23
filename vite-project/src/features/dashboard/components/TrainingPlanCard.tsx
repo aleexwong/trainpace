@@ -45,26 +45,19 @@ export function TrainingPlanCard({ plan, onDelete, userId }: Props) {
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-slate-900 truncate">{plan.name}</div>
-          <div className="flex items-center gap-3 mt-0.5 text-sm text-slate-500">
+          <div className="flex items-center gap-4 mt-0.5 text-sm text-slate-500">
             <span className="flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5" />
               {raceDate}
             </span>
-            <span>·</span>
             <span>{plan.totalWeeks} weeks</span>
             {weeksRemaining !== null && (
-              <>
-                <span>·</span>
-                <span className="text-emerald-600 font-medium">{weeksRemaining}w to go</span>
-              </>
+              <span className="text-emerald-600 font-medium">{weeksRemaining}w to go</span>
             )}
             {progress.planProgress.totalCount > 0 && (
-              <>
-                <span>·</span>
-                <span className="font-medium tabular-nums">
-                  {progress.planProgress.completedCount}/{progress.planProgress.totalCount} runs
-                </span>
-              </>
+              <span className="font-medium tabular-nums">
+                {progress.planProgress.completedCount}/{progress.planProgress.totalCount} runs
+              </span>
             )}
           </div>
           {progress.planProgress.totalCount > 0 && (
@@ -125,7 +118,7 @@ export function TrainingPlanCard({ plan, onDelete, userId }: Props) {
         <div className="border-t border-slate-100 p-5 space-y-4">
           {/* Phase bar */}
           <div>
-            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+            <div className="text-xs font-semibold text-slate-500 mb-2">
               Plan Structure
             </div>
             <div className="flex rounded-lg overflow-hidden h-6">
@@ -147,7 +140,7 @@ export function TrainingPlanCard({ plan, onDelete, userId }: Props) {
 
           {/* Paces */}
           <div>
-            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+            <div className="text-xs font-semibold text-slate-500 mb-2">
               Training Paces (min/km)
             </div>
             <div className="flex flex-wrap gap-2">
@@ -162,7 +155,7 @@ export function TrainingPlanCard({ plan, onDelete, userId }: Props) {
 
           {/* Full weekly schedule */}
           <div>
-            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
+            <div className="text-xs font-semibold text-slate-500 mb-3">
               Weekly Schedule
             </div>
             <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">

@@ -174,7 +174,8 @@ export function ElevationChart({
           },
           backgroundColor: "rgba(25, 170, 56, 0.15)",
           fill: true,
-          tension: 0.4,
+          // Mitered corners spike past the real elevation at sharp turns.
+          borderJoinStyle: "round" as const,
           pointRadius: 0,
           pointHoverRadius: 6,
           pointHoverBackgroundColor: "rgba(59, 130, 246, 1)",

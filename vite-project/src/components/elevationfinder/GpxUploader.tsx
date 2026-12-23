@@ -797,16 +797,20 @@ export default function GpxUploader({
           {/* Limits info */}
           <div className="flex flex-col items-center space-y-1 text-xs text-gray-400">
             <div className="bg-gray-50 px-3 py-1 rounded-full">
-              Max {maxFileSize}MB • {allowedFileTypes.join(", ")} files
+              {allowedFileTypes.join(", ")} files up to {maxFileSize}MB
             </div>
             <div className="text-xs text-gray-600 max-w-sm">
               Each upload gets its own link. Anyone with that link can view the
               analysis and download the GPX, which can show where a run starts.
             </div>
             {user && (
-              <div className="text-xs text-gray-500">
-                Today: {uploadsToday}/{maxUploadsPerDay} • This hour:{" "}
-                {uploadsThisHour}/{maxUploadsPerHour}
+              <div className="flex flex-wrap justify-center gap-x-4 text-xs text-gray-500">
+                <span>
+                  Today: {uploadsToday}/{maxUploadsPerDay}
+                </span>
+                <span>
+                  This hour: {uploadsThisHour}/{maxUploadsPerHour}
+                </span>
               </div>
             )}
           </div>

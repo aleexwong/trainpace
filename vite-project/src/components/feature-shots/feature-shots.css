@@ -103,8 +103,6 @@
 .tpfs .kicker {
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--accent-deep);
 }
 .tpfs .mono {
@@ -320,8 +318,6 @@
 .tpfs .vd-center .lbl {
   font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--ink-4);
   margin-top: 6px;
 }
@@ -564,8 +560,6 @@
 .tpfs .el-stat .k {
   font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--ink-4);
 }
 .tpfs .el-stat .v {
@@ -1177,7 +1171,6 @@
   min-width: 0;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--line);
   border-radius: 12px;
   padding: 11px 12px;
   transition: border-color 0.2s var(--ease), transform 0.2s var(--ease),
@@ -1202,8 +1195,6 @@
 .tpfs .tp-day-top .dow {
   font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ink-4);
 }
 .tpfs .tp-day-top .dot {

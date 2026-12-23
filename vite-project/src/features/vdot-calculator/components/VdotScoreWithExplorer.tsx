@@ -250,7 +250,7 @@ export function VdotScoreWithExplorer({ result, inputs, totalSeconds, compact, o
         {isAdjusted && (
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="rounded-lg bg-gray-50 border border-gray-200 text-center p-2">
-              <p className="text-[9px] font-medium text-gray-400 uppercase tracking-wider">Current</p>
+              <p className="text-[9px] font-medium text-gray-400">Current</p>
               <p className="text-lg font-bold text-gray-900">{result.vdot}</p>
               <p className="text-[10px] text-gray-500 font-mono">{formatTime(totalSeconds)}</p>
               <p className="text-[9px] text-gray-400">{level.label}</p>
@@ -264,7 +264,7 @@ export function VdotScoreWithExplorer({ result, inputs, totalSeconds, compact, o
                   : "bg-emerald-50 border-emerald-200"
               }`}
             >
-              <p className="text-[9px] font-medium text-gray-400 uppercase tracking-wider">Target</p>
+              <p className="text-[9px] font-medium text-gray-400">Target</p>
               <p
                 className={`text-lg font-bold ${
                   vdotDelta > 0 ? "text-emerald-700" : vdotDelta < 0 ? "text-red-700" : "text-blue-700"

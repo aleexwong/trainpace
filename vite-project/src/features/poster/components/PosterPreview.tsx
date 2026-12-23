@@ -121,7 +121,7 @@ export function PosterPreview({
 
       <div className="text-xs text-gray-500 space-y-1 text-center">
         <p className="font-medium">
-          🖱️ Drag to pan • 🔍 Scroll to zoom • Frame your route
+          Drag the map to move it. Scroll to zoom.
         </p>
         <p className="text-emerald-600 font-medium">
           This exact poster will be downloaded at 300 DPI

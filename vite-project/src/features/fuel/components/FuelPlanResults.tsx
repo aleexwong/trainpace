@@ -121,7 +121,8 @@ export function FuelPlanResults({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 text-sm font-medium text-gray-900">
                       <Clock className="h-3.5 w-3.5 text-gray-500" />
-                      {stop.time} • {stop.distance}
+                      <span>{stop.time}</span>
+                      <span className="font-normal text-gray-500">{stop.distance}</span>
                     </div>
                     <div className="text-sm text-gray-600 mt-1 flex items-center gap-1">
                       <Utensils className="h-3.5 w-3.5" />

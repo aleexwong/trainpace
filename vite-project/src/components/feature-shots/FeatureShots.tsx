@@ -166,7 +166,7 @@ export function VdotDialShot() {
                   ))}
                 </div>
                 <div className="vd-foot reveal" style={sv({ "--i": 7 })}>
-                  Jack Daniels' Running Formula · 9 distances
+                  Based on Jack Daniels' Running Formula
                 </div>
               </div>
             </div>
@@ -450,9 +450,9 @@ const FUEL_STATIONS = [
   { left: "95%", delay: "1.5s" },
 ];
 const FUEL_ROWS = [
-  { when: "At the start", what: "Caffeine gel · 25g carbs" },
-  { when: "Minute 45", what: "Standard gel · 25g carbs" },
-  { when: "Minute 90", what: "Caffeine gel · 25g carbs" },
+  { when: "At the start", what: "Caffeine gel, 25g carbs" },
+  { when: "Minute 45", what: "Standard gel, 25g carbs" },
+  { when: "Minute 90", what: "Caffeine gel, 25g carbs" },
 ];
 
 export function FuelStationsShot() {
@@ -716,25 +716,25 @@ const TP_DAYS: {
   detail: string;
   intensity: TpIntensity;
 }[] = [
-  { day: "Mon", type: "Easy", detail: "5 mi · 8:42/mi", intensity: "easy" },
+  { day: "Mon", type: "Easy", detail: "5 mi at 8:42/mi", intensity: "easy" },
   {
     day: "Tue",
     type: "Intervals",
-    detail: "6×800 · 6:21/mi",
+    detail: "6×800 at 6:21/mi",
     intensity: "quality",
   },
   { day: "Wed", type: "Rest", detail: "Recovery day", intensity: "rest" },
   {
     day: "Thu",
     type: "Tempo",
-    detail: "4 mi · 7:08/mi",
+    detail: "4 mi at 7:08/mi",
     intensity: "quality",
   },
   { day: "Fri", type: "Rest", detail: "Recovery day", intensity: "rest" },
   {
     day: "Sat",
     type: "Long run",
-    detail: "10 mi · 8:55/mi",
+    detail: "10 mi at 8:55/mi",
     intensity: "long",
   },
   { day: "Sun", type: "Recovery", detail: "3 mi easy", intensity: "easy" },
@@ -751,7 +751,7 @@ export function TrainingPlanShot() {
               <div className="tp-title">
                 16-week <span className="race">Half Marathon</span> plan
               </div>
-              <span className="tp-pill">Week 6 · Development</span>
+              <span className="tp-pill">Week 6, Development</span>
             </div>
 
             <div className="tp-phasebar reveal" style={sv({ "--i": 1 })}>
@@ -794,7 +794,6 @@ export function TrainingPlanShot() {
                   style={sv({
                     "--i": i + 2,
                     "--base": "150ms",
-                    borderLeftColor: TP_INTENSITY_COLOR[d.intensity],
                   })}
                 >
                   <div className="tp-day-top">
@@ -811,8 +810,8 @@ export function TrainingPlanShot() {
             </div>
 
             <div className="tp-foot reveal" style={sv({ "--i": 10 })}>
-              Every session paced to your fitness · Export to Google or Apple
-              Calendar
+              Every session paced to your fitness. Export to Google or Apple
+              Calendar.
             </div>
           </div>
         </div>

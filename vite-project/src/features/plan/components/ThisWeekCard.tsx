@@ -106,7 +106,7 @@ export function ThisWeekCard({
             {phaseMeta.short}
           </span>
           <h3 className="font-display text-base sm:text-lg font-bold text-slate-900">
-            {beforeStart ? `Week 1 Preview` : `Week ${week.weekNumber} · This Week`}
+            {beforeStart ? "Week 1 Preview" : `This Week (Week ${week.weekNumber})`}
           </h3>
         </div>
         {beforeStart ? (
@@ -116,7 +116,7 @@ export function ThisWeekCard({
         ) : (
           wp.totalCount > 0 && (
             <span className="text-xs font-semibold text-slate-500 tabular-nums">
-              {wp.completedCount}/{wp.totalCount} runs · {wp.pct}%
+              {wp.completedCount}/{wp.totalCount} runs
             </span>
           )
         )}
@@ -156,7 +156,7 @@ export function ThisWeekCard({
                   )}
                 </div>
                 <div className="text-xs text-slate-500 mt-0.5">
-                  Next up · {formatRealDate(highlighted.date)}
+                  Next up: {formatRealDate(highlighted.date)}
                 </div>
               </div>
             </div>
@@ -217,7 +217,7 @@ export function ThisWeekCard({
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 </button>
-                <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400 w-8 flex-shrink-0">
+                <span className="text-[10px] font-bold text-slate-400 w-8 flex-shrink-0">
                   {day}
                 </span>
                 <span

@@ -193,8 +193,8 @@ export function RaceDetailsForm({
                 }`}
               />
               <div className="absolute inset-0 flex items-center">
-                <div className={`w-1/2 text-center text-sm font-medium transition-colors ${isKm ? "text-white" : "text-emerald-700"}`}>KM</div>
-                <div className={`w-1/2 text-center text-sm font-medium transition-colors ${!isKm ? "text-white" : "text-emerald-700"}`}>MI</div>
+                <div className={`w-1/2 text-center text-sm font-medium transition-colors ${isKm ? "text-white" : "text-emerald-700"}`}>km</div>
+                <div className={`w-1/2 text-center text-sm font-medium transition-colors ${!isKm ? "text-white" : "text-emerald-700"}`}>mi</div>
               </div>
             </button>
           </div>
@@ -326,7 +326,8 @@ export function RaceDetailsForm({
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold cursor-pointer transition-all hover:shadow-md hover:scale-[1.02] ${vdotLevel.bg} ${vdotLevel.color}`}
           >
             <Zap className="w-4 h-4" />
-            VDOT {liveVdot} · {vdotLevel.label}
+            <span>VDOT {liveVdot}</span>
+            <span className="font-normal">{vdotLevel.label}</span>
             <ArrowRight className="w-3.5 h-3.5 ml-0.5 opacity-60" />
           </Link>
         )}

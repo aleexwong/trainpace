@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Flame, Layers, Hash, Sparkles } from "lucide-react";
+import { Flame, Layers, Hash } from "lucide-react";
 import { BlogCategory, categoryLabels, categoryColors } from "../types";
 import { getCategoryCounts, getPopularPosts, getAllTags } from "../utils";
 import BlogCard from "./BlogCard";
@@ -26,7 +26,7 @@ export default function BlogSidebar({
     <aside className="space-y-8">
       {/* Categories */}
       <div className="bg-white rounded-xl border border-gray-200 p-5">
-        <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-gray-900 mb-4">
+        <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 mb-4">
           <Layers className="w-4 h-4 text-emerald-600" />
           Categories
         </h3>
@@ -67,7 +67,7 @@ export default function BlogSidebar({
 
       {/* Popular posts */}
       <div className="bg-white rounded-xl border border-gray-200 p-5">
-        <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-gray-900 mb-4">
+        <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 mb-4">
           <Flame className="w-4 h-4 text-orange-500" />
           Popular Reads
         </h3>
@@ -80,7 +80,7 @@ export default function BlogSidebar({
 
       {/* Tags */}
       <div className="bg-white rounded-xl border border-gray-200 p-5">
-        <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-gray-900 mb-4">
+        <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 mb-4">
           <Hash className="w-4 h-4 text-emerald-600" />
           Browse by Topic
         </h3>
@@ -99,7 +99,6 @@ export default function BlogSidebar({
 
       {/* CTA card */}
       <div className="rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-700 p-6 text-white">
-        <Sparkles className="w-6 h-6 mb-3 text-emerald-100" />
         <h3 className="text-lg font-bold mb-2">Train Smarter</h3>
         <p className="text-sm text-emerald-100 mb-4">
           Turn these tips into a plan with our free pace, VDOT, and fueling
