@@ -6,3 +6,6 @@ trainpace-*/
 # must never be committed. Note this ignores only the worktrees directory:
 # the rest of .claude/ (skills, agent definitions, LESSONS.md) is tracked.
 .claude/worktrees/
+
+# Local Firebase CLI logs
+firebase-debug.log

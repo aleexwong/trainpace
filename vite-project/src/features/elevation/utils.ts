@@ -2,6 +2,11 @@
  * Elevation feature utilities
  */
 
+import {
+  ELEVATION_NOISE_THRESHOLD_M,
+  elevationGainWithThreshold,
+} from "@/lib/elevationGain";
+
 type ProfileLike = { distanceKm: number; elevation: number };
 
 /**
@@ -71,23 +76,45 @@ export function downsampleProfile<T extends ProfileLike>(
   return sampled;
 }
 /**
- * Build a cumulative elevation-*gain* profile from an elevation profile.
- * Each output point carries the running sum of only the positive elevation
- * deltas up to that distance, i.e. total climbing so far (descents don't
- * subtract). This is the "how much have I climbed by km X" curve runners use
- * to gauge effort accumulation, distinct from the raw elevation profile.
+ * Build a cumulative elevation-*gain* profile from an elevation profile: the
+ * "how much have I climbed by km X" curve.
+ *
+ * Uses the same noise filter as the route's total gain
+ * (`elevationGainWithThreshold`, 3 m hysteresis), so the curve ends exactly at
+ * the gain shown in the Elevation Gain tile. Summing every tiny rise instead
+ * counted GPS jitter: Boston read ~280 m on this chart beside a smaller tile.
  */
 export function computeCumulativeGain<T extends ProfileLike>(
-  data: T[]
+  data: T[],
+  threshold: number = ELEVATION_NOISE_THRESHOLD_M
 ): { distanceKm: number; gain: number }[] {
   let running = 0;
-  return data.map((p, i) => {
-    if (i > 0) {
-      const delta = p.elevation - data[i - 1].elevation;
-      if (delta > 0) running += delta;
+  let reference = data[0]?.elevation ?? 0;
+  return data.map((p) => {
+    if (p.elevation - reference >= threshold) {
+      running += p.elevation - reference;
+      reference = p.elevation;
+    } else if (reference - p.elevation >= threshold) {
+      reference = p.elevation;
     }
     return { distanceKm: p.distanceKm, gain: running };
   });
+}
+
+/**
+ * Total gain and loss of a profile, with the same 3 m noise filter as
+ * `computeCumulativeGain`. Every gain/loss number on the dashboard (tiles,
+ * chart, race comparison) comes from here, so they cannot disagree.
+ */
+export function profileGainLoss<T extends ProfileLike>(
+  data: T[],
+  threshold: number = ELEVATION_NOISE_THRESHOLD_M
+): { gain: number; loss: number } {
+  const ele = data.map((p) => p.elevation).filter(Number.isFinite);
+  return {
+    gain: elevationGainWithThreshold(ele, threshold),
+    loss: elevationGainWithThreshold(ele.map((e) => -e), threshold),
+  };
 }
 
 /**
@@ -116,4 +143,46 @@ export function terrainDistances(segments: TerrainSegment[]) {
     totals[s.type] += Math.max(0, s.endDistance - s.startDistance);
   }
   return totals;
+}
+
+/**
+ * Minetti et al. (2002) energy cost of running at a grade, relative to flat.
+ * Same curve the analysis API uses for GAP (its `useMinettiCost` default),
+ * so 0% is exactly 1.0.
+ */
+export function minettiCostMultiplier(gradePct: number): number {
+  const g = Math.max(-0.45, Math.min(0.45, gradePct / 100));
+  const cost =
+    155.4 * g ** 5 - 30.4 * g ** 4 - 43.3 * g ** 3 + 46.3 * g ** 2 + 19.5 * g + 3.6;
+  return cost / 3.6;
+}
+
+type PacedSegment = {
+  type: "uphill" | "downhill" | "flat";
+  grade: number;
+  estimatedTimeMultiplier: number;
+  energyRating: "low" | "medium" | "high";
+  challengeRating: "easy" | "moderate" | "hard" | "brutal";
+};
+
+/**
+ * The API's `estimatedTimeMultiplier` folds in a race-position fatigue curve
+ * (×1.36 on the last flat 240 m of a 1.24 km route), and it rates late flat
+ * splits "high" energy and "moderate" difficulty from position alone. Cached
+ * analyses keep that shape, so normalise here: every split's pace becomes
+ * terrain-only (grade cost, 1.0 on flat), and the API's phase-adjusted
+ * multiplier is kept as `phaseAdjustedMultiplier` for a separately labelled
+ * figure.
+ */
+export function toTerrainSegments<T extends PacedSegment>(
+  segments: T[]
+): Array<T & { phaseAdjustedMultiplier: number }> {
+  return segments.map((seg) => ({
+    ...seg,
+    phaseAdjustedMultiplier: seg.estimatedTimeMultiplier,
+    estimatedTimeMultiplier: minettiCostMultiplier(seg.grade),
+    ...(seg.type === "flat"
+      ? { energyRating: "low" as const, challengeRating: "easy" as const }
+      : {}),
+  }));
 }

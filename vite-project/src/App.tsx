@@ -5,6 +5,7 @@ import { Routes, Route } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import ScrollToTop from "./lib/ScrollToTop";
 import GoogleAnalytics from "./lib/GoogleAnalytics";
+import Clarity from "./lib/Clarity";
 // NOTE: RacePredictorOverlay (Riegel-formula race-time predictor) is parked for now.
 // The component still lives at ./pages/RacePredictorOverlay but is intentionally not
 // rendered — revisit during the TrainPace rewrite (e.g. fold into the VDOT calculator).
@@ -46,6 +47,10 @@ const BlogList = lazy(() =>
 );
 const BlogPost = lazy(() =>
   import("./features/blog").then((m) => ({ default: m.BlogPost }))
+);
+
+const RouteAdmin = lazy(() =>
+  import("./features/admin").then((m) => ({ default: m.RouteAdmin }))
 );
 
 function App() {
@@ -94,6 +99,7 @@ function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/reset-confirmed" element={<ResetConfirmed />} />
             <Route path="/settings" element={<AuthGuard><Settings /></AuthGuard>} />
+            <Route path="/admin/routes" element={<AuthGuard><RouteAdmin /></AuthGuard>} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
@@ -108,6 +114,7 @@ function App() {
           </Route>
         </Routes>
         <GoogleAnalytics />
+        <Clarity />
       </HelmetProvider>
       <Toaster />
     </>

@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { SAMPLE_ROUTE } from "@/features/elevation/sampleRoutes";
 import {
   Upload,
   Activity,
@@ -7,7 +9,7 @@ import {
   CheckCircle,
   FileX,
 } from "lucide-react";
-import { toast } from "../../hooks/use-toast";
+import { toast as showToast } from "../../hooks/use-toast";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import {
   setDoc,
@@ -61,8 +63,20 @@ export default function GpxUploader({
   maxUploadsPerHour = 10,
   allowedFileTypes = [".gpx"],
 }: GpxUploaderProps) {
+  const location = useLocation();
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  // Errors also stay inline under the dropzone: a toast in the corner is easy
+  // to miss and gone before the runner reads the recovery step.
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const currentFileName = useRef<string | null>(null);
+  const toast = (t: Parameters<typeof showToast>[0]) => {
+    if (t.variant === "destructive") {
+      const msg = [t.title, t.description].filter(Boolean).join(": ");
+      setUploadError(currentFileName.current ? `${currentFileName.current} — ${msg}` : msg);
+    }
+    return showToast(t);
+  };
   const [uploadProgress, setUploadProgress] = useState(0);
   const [duplicateFound, setDuplicateFound] = useState<DuplicateFile | null>(
     null
@@ -244,6 +258,18 @@ export default function GpxUploader({
     docId: string; // Return docId for immediate caching
     displayUrl: string; // Pretty /elevationfinder/{slug}-{shortId} path
   }> => {
+    // Parse before anything is stored. A file that passes the XML checks can
+    // still hold no usable points (e.g. waypoints only); failing here keeps it
+    // out of Storage instead of leaving a file with no route document.
+    let processed: ReturnType<typeof processGPXUpload>;
+    try {
+      processed = processGPXUpload(content, file.name);
+    } catch {
+      throw new Error(
+        "This GPX file has no track or route points. Export the route as a track or route and try again."
+      );
+    }
+
     const safeFilename = generateSafeFilename(file.name);
     const storageRef = ref(storage, `gpx_files/${safeFilename}`);
 
@@ -261,7 +287,6 @@ export default function GpxUploader({
 
       const downloadURL = await getDownloadURL(snapshot.ref);
       const shouldStoreContent = file.size < 1024 * 1024; // Store content for files < 1MB
-      const processed = processGPXUpload(content);
 
       // Create document with random ID
       const docRef = doc(collection(db, "gpx_uploads"));
@@ -298,7 +323,9 @@ export default function GpxUploader({
         staticRouteData: null, // Will be filled by first API call
         staticDataCached: null,
         staticDataSize: 0,
-        content: shouldStoreContent ? content : undefined,
+        // Firestore rejects `undefined` values, so leave the field out for
+        // large files instead (they are read back from Storage via fileUrl).
+        ...(shouldStoreContent ? { content } : {}),
       };
 
       await setDoc(docRef, docData);
@@ -396,7 +423,7 @@ export default function GpxUploader({
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
       const content = await response.text();
-      const processed = processGPXUpload(content);
+      const processed = processGPXUpload(content, filename);
 
       // Build a pretty shareable URL for the fallback document too.
       const slug = slugify(filename);
@@ -486,6 +513,8 @@ export default function GpxUploader({
 
   // Main file handler
   const handleFile = async (file: File) => {
+    setUploadError(null);
+    currentFileName.current = file.name;
     if (!user) {
       toast({
         title: "Authentication Required",
@@ -651,16 +680,34 @@ export default function GpxUploader({
         </div>
       )}
 
-      {/* Auth Warning */}
+      {/* Guests can't upload, so lead with what they can do: the free sample.
+          Signed-out visitors get no dropzone at all rather than a disabled one
+          dominating the screen. */}
       {!user && (
-        <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 text-yellow-500" />
-          <span className="text-sm text-yellow-700">
-            Please log in to upload GPX files.
-          </span>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-left">
+          <p className="font-semibold text-gray-900">See a full analysis before you sign up</p>
+          <p className="mt-1 text-sm text-gray-700">
+            Open the free {SAMPLE_ROUTE.name} sample, or log in to analyze your own GPX file.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link
+              to={SAMPLE_ROUTE.path}
+              className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+            >
+              Try the {SAMPLE_ROUTE.name} sample
+            </Link>
+            <Link
+              to={`/login?returnTo=${encodeURIComponent(location.pathname)}`}
+              className="rounded-lg border border-emerald-700 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+              data-testid="uploader-login"
+            >
+              Log in to upload your GPX
+            </Link>
+          </div>
         </div>
       )}
 
+      {user && (<>
       <input
         type="file"
         accept={allowedFileTypes.join(",")}
@@ -732,18 +779,18 @@ export default function GpxUploader({
           </div>
 
           {/* Features */}
-          <div className="flex items-center space-x-6 text-xs text-gray-500">
+          <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-1 text-xs text-gray-500">
             <div className="flex items-center space-x-1">
               <MapPin className="w-4 h-4 text-emerald-500" />
-              <span>Track Analysis</span>
+              <span>Climbs and grades</span>
             </div>
             <div className="flex items-center space-x-1">
               <Activity className="w-4 h-4 text-emerald-500" />
-              <span>Smart Caching</span>
+              <span>Km-by-km splits</span>
             </div>
             <div className="flex items-center space-x-1">
               <CheckCircle className="w-4 h-4 text-green-500" />
-              <span>Duplicate Detection</span>
+              <span>Download for your watch</span>
             </div>
           </div>
 
@@ -751,6 +798,10 @@ export default function GpxUploader({
           <div className="flex flex-col items-center space-y-1 text-xs text-gray-400">
             <div className="bg-gray-50 px-3 py-1 rounded-full">
               Max {maxFileSize}MB • {allowedFileTypes.join(", ")} files
+            </div>
+            <div className="text-xs text-gray-600 max-w-sm">
+              Each upload gets its own link. Anyone with that link can view the
+              analysis and download the GPX, which can show where a run starts.
             </div>
             {user && (
               <div className="text-xs text-gray-500">
@@ -761,6 +812,12 @@ export default function GpxUploader({
           </div>
         </div>
       </div>
+      {uploadError && (
+        <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-left text-sm text-red-700">
+          {uploadError}
+        </p>
+      )}
+      </>)}
     </div>
   );
 }

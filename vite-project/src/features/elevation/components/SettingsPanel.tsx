@@ -9,6 +9,7 @@
  * the analysis (grade threshold re-derives segment classification server-side).
  */
 import { useCallback, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Settings } from "lucide-react";
 import { formatPace } from "@/utils/difficulty";
 import AuthGuard from "@/features/auth/AuthGuard";
@@ -30,6 +31,7 @@ export function SettingsPanel({
   onGradeThresholdChange,
   onCommit,
 }: SettingsPanelProps) {
+  const location = useLocation();
   const lastCommit = useRef<number>(0);
 
   const handleRelease = useCallback(() => {
@@ -43,7 +45,13 @@ export function SettingsPanel({
     <AuthGuard
       fallback={
         <div className="bg-white rounded-lg shadow-sm border p-4 text-center text-sm text-gray-500">
-          Log in to customize pace and grade settings.
+          <Link
+            to={`/login?returnTo=${encodeURIComponent(location.pathname)}`}
+            className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+          >
+            Log in
+          </Link>{" "}
+          to change the pace and grade settings.
         </div>
       }
     >
@@ -54,26 +62,30 @@ export function SettingsPanel({
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="ef-base-pace" className="block text-sm font-medium text-gray-700 mb-2">
             Base Pace: {formatPace(1, basePace)}
           </label>
           <input
+            id="ef-base-pace"
             type="range"
             min="3"
-            max="8"
+            max="10"
             step="0.1"
             value={basePace}
+            aria-valuetext={`${formatPace(1, basePace)} per kilometre`}
             onChange={(e) => onBasePaceChange(Number(e.target.value))}
             onMouseUp={handleRelease}
             onTouchEnd={handleRelease}
+            onKeyUp={handleRelease}
             className="w-full"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="ef-grade-threshold" className="block text-sm font-medium text-gray-700 mb-2">
             Grade Threshold: {gradeThreshold}%
           </label>
           <input
+            id="ef-grade-threshold"
             type="range"
             min="0"
             max="5"
@@ -82,6 +94,7 @@ export function SettingsPanel({
             onChange={(e) => onGradeThresholdChange(Number(e.target.value))}
             onMouseUp={handleRelease}
             onTouchEnd={handleRelease}
+            onKeyUp={handleRelease}
             className="w-full"
           />
           <p className="text-xs text-gray-500 mt-1">

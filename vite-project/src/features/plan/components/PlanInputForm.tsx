@@ -1,4 +1,5 @@
 import { useState } from "react";
+import dayjs from "dayjs";
 import type { GoalRace, FitnessLevel, RunDay, PlanGeneratorInputs } from "../types";
 
 const GOAL_RACES: GoalRace[] = ["5K", "10K", "Half Marathon", "Marathon"];
@@ -52,10 +53,8 @@ export function PlanInputForm({
     );
   }
 
-  // Minimum race date = 4 weeks from today
-  const minDate = new Date();
-  minDate.setDate(minDate.getDate() + 28);
-  const minDateStr = minDate.toISOString().split("T")[0];
+  // Minimum race date = 4 weeks from today, on the user's local calendar
+  const minDateStr = dayjs().add(28, "day").format("YYYY-MM-DD");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -82,7 +81,7 @@ export function PlanInputForm({
                 : "Paces imported from Pace Calculator."}
             </span>
             <span className="text-emerald-700 ml-1">
-              Easy {prefillPaces.easy} · Tempo {prefillPaces.tempo} · Interval {prefillPaces.interval}
+              Easy {prefillPaces.easy} · Tempo {prefillPaces.tempo} · Interval {prefillPaces.interval} (min/km)
             </span>
           </div>
         </div>

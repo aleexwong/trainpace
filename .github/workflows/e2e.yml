@@ -20,12 +20,23 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: vite-project/package-lock.json
 
       - name: Install dependencies
         run: npm ci
+
+      # Vitest unit tests (plan schedule, GPX parsing and export, elevation,
+      # difficulty). The GPX export tests validate against the GPX 1.1 schema.
+      - name: Unit tests
+        run: npm run test:unit
+
+      # Runs every Firestore query the app makes against firestore.rules in
+      # the emulator. A query the rules deny fails at run time with no build
+      # error; this is what broke "Delete Account" for every user (#134).
+      - name: Firestore rules tests
+        run: npm run test:rules
 
       # Restores prior Vite prebundles before tests; new prebundles are saved
       # automatically at job end after Playwright starts the dev server.
@@ -54,9 +65,6 @@ jobs:
 
       - name: Install Playwright system dependencies
         run: npx playwright install-deps chromium
-
-      - name: Check training plan session ownership
-        run: npx vitest run src/features/plan/__tests__/session.test.tsx
 
       - name: Run E2E tests
         # SEO E2E checks inspect prerendered HTML and generated discovery files.

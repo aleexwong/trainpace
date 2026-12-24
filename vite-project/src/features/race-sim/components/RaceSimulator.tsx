@@ -5,6 +5,7 @@ import { simulate, slicePointsToDistance, formatTime, formatPace, timeStringToSe
 import { calculateVdot, predictRaceTime } from "@/features/vdot-calculator/vdot-math";
 import type { RaceCourse, SimulationResult } from "../types";
 import marathonData from "@/data/marathon-data.json";
+import { COURSE_ELEVATION_NOTE, isMeasuredCourse } from "@/features/elevation/courseElevation";
 import { STATIC_PAGE_TITLES, SIMULATE_DESCRIPTION } from "@/lib/seo/titles";
 import { BASE_URL } from "@/lib/seo/types";
 
@@ -154,9 +155,12 @@ export default function RaceSimulator() {
     setResult(null);
     setSearchParams((p) => { p.set("course", key); return p; }, { replace: true });
   }
+  // The URL gets the goal only once it validates (runSim), so typos like
+  // "banana" never land in a shareable link. Editing clears the old result so
+  // it can't be read as the plan for the new time.
   function updateGoal(val: string) {
     setGoalInput(val);
-    setSearchParams((p) => { p.set("goal", val); return p; }, { replace: true });
+    setResult(null);
   }
   function updateDist(d: typeof RACE_DISTANCES[0]) {
     setRaceDist(d);
@@ -195,6 +199,18 @@ export default function RaceSimulator() {
     [selectedKey]
   );
 
+  // The full-course figure is the one the picker, race prep and preview show.
+  // The simulation's own sum runs over a ~25-point outline and reads far
+  // lower (Boston: +25 m), so it is only shown, labelled, for the half.
+  const isFullCourse = raceDist.km >= 30;
+  const shownGain = (r: { totalElevationGain: number }) =>
+    isFullCourse ? course.elevationGain : Math.round(r.totalElevationGain);
+  const gainNote = !isFullCourse
+    ? "Estimate from the course outline, first 21.1 km."
+    : isMeasuredCourse(course.key)
+      ? COURSE_ELEVATION_NOTE
+      : "Course figure from our race data.";
+
   // Slice points to the selected race distance
   const activePoints = useMemo(
     () => slicePointsToDistance(course.thumbnailPoints, raceDist.km),
@@ -215,6 +231,7 @@ export default function RaceSimulator() {
     const seconds = timeStringToSeconds(goalInput);
     if (seconds < raceDist.minSec || seconds > raceDist.maxSec) {
       setGoalError(`Enter a valid time (e.g. ${raceDist.defaultGoal})`);
+      setResult(null);
       return;
     }
     if (activePoints.length < 2) return;
@@ -264,7 +281,7 @@ export default function RaceSimulator() {
 
     if (result.totalElevationGain > gainThreshold) {
       tips.push(
-        `With +${Math.round(result.totalElevationGain)}m of climbing, do 2 dedicated hill sessions per week in the final 8 weeks. Run by effort, not pace — you'll be slower on climbs and that's by design.`
+        `With +${shownGain(result)}m of climbing, do 2 dedicated hill sessions per week in the final 8 weeks. Run by effort, not pace — you'll be slower on climbs and that's by design.`
       );
     }
 
@@ -303,7 +320,7 @@ export default function RaceSimulator() {
       <link rel="canonical" href={`${BASE_URL}/simulate`} />
     </Helmet>
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-8 text-left">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Race Simulator</h1>
           <p className="text-muted-foreground text-sm mt-1">
@@ -365,6 +382,11 @@ export default function RaceSimulator() {
             </button>
           ))}
         </div>
+        {isMeasuredCourse(course.key) && (
+          <p className="text-xs text-muted-foreground mt-2">
+            {course.name}: +{course.elevationGain}m / -{course.elevationLoss}m. {COURSE_ELEVATION_NOTE}
+          </p>
+        )}
       </div>
 
       {/* Elevation preview */}
@@ -406,14 +428,21 @@ export default function RaceSimulator() {
             </button>
           ))}
         </div>
-        <div className="flex gap-3 items-center">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 items-center">
           <input
             type="text"
             value={raceTimeInput}
             onChange={(e) => setRaceTimeInput(e.target.value)}
             placeholder="1:45:00"
+            aria-label="Recent race time"
+            aria-invalid={!!raceTimeInput.trim() && !vdotData}
             className="w-36 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
+          {raceTimeInput.trim() && !vdotData && (
+            <span className="text-xs text-red-400">
+              Not used: enter a time like 1:45:00
+            </span>
+          )}
           {vdotData && (
             <span className="text-sm text-muted-foreground">
               VDOT <span className="text-foreground font-medium">{vdotData.vdot}</span>
@@ -460,7 +489,7 @@ export default function RaceSimulator() {
             value={goalInput}
             onChange={(e) => { updateGoal(e.target.value); setGoalError(null); }}
             placeholder="3:59:59"
-            className={`flex-1 bg-background border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-500 ${goalError ? "border-red-500" : "border-border"}`}
+            className={`flex-1 min-w-0 bg-background border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-500 ${goalError ? "border-red-500" : "border-border"}`}
           />
           <button
             onClick={runSim}
@@ -504,9 +533,8 @@ export default function RaceSimulator() {
             </div>
             <div className="rounded-lg border border-border bg-card p-4">
               <div className="text-xs text-muted-foreground">Elevation gain</div>
-              <div className="text-xl font-bold mt-1">
-                +{Math.round(result.totalElevationGain)}m
-              </div>
+              <div className="text-xl font-bold mt-1">+{shownGain(result)}m</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{gainNote}</div>
             </div>
           </div>
 
@@ -539,14 +567,14 @@ export default function RaceSimulator() {
           {/* Checkpoint table */}
           <div>
             <h2 className="text-sm font-medium mb-3">Split Projections</h2>
-            <div className="rounded-lg border border-border overflow-hidden">
+            <div className="rounded-lg border border-border overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/30">
                     <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Split</th>
                     <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Dist</th>
                     <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Time</th>
-                    <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Pace</th>
+                    <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Split pace</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -568,7 +596,7 @@ export default function RaceSimulator() {
               </table>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
-              Pace is adjusted for gradient. Green = faster than flat pace, yellow/red = slower due to climbs.
+              Split pace is the average since the previous split, adjusted for gradient. Green = faster than flat pace, yellow/red = slower due to climbs.
             </p>
           </div>
 
@@ -718,7 +746,7 @@ export default function RaceSimulator() {
             const fuelType = raceDist.km < 30 ? "Half" : "Full";
             const fuelUrl = `/fuel?raceType=${fuelType}&hours=${h}&minutes=${m}`;
             return (
-              <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <Link
                   to="/calculator"
                   className="rounded-lg border border-border bg-card p-4 text-sm hover:border-blue-500/50 transition-colors"
@@ -750,14 +778,14 @@ export default function RaceSimulator() {
           How much harder each course is vs. a flat marathon, based on elevation profile. Click any row to simulate it.
           {raceDist.km < 30 && " Penalties reflect full marathon difficulty — half course rankings may differ."}
         </p>
-        <div className="rounded-lg border border-border overflow-hidden">
+        <div className="rounded-lg border border-border overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/30">
-                <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">#</th>
-                <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Course</th>
-                <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Gain</th>
-                <th className="text-right px-4 py-2.5 font-medium text-muted-foreground">Penalty</th>
+                <th className="text-left px-2 sm:px-4 py-2.5 font-medium text-muted-foreground">#</th>
+                <th className="text-left px-2 sm:px-4 py-2.5 font-medium text-muted-foreground">Course</th>
+                <th className="text-right px-2 sm:px-4 py-2.5 font-medium text-muted-foreground">Gain</th>
+                <th className="text-right px-2 sm:px-4 py-2.5 font-medium text-muted-foreground">Penalty</th>
               </tr>
             </thead>
             <tbody>
@@ -770,15 +798,15 @@ export default function RaceSimulator() {
                     onClick={() => { updateCourse(c.key); window.scrollTo({ top: 0, behavior: "smooth" }); }}
                     className={`border-b border-border last:border-0 cursor-pointer transition-colors hover:bg-muted/20 ${isSelected ? "bg-blue-500/5" : ""}`}
                   >
-                    <td className="px-4 py-2.5 text-muted-foreground text-xs">{idx + 1}</td>
-                    <td className="px-4 py-2.5 font-medium">
+                    <td className="px-2 sm:px-4 py-2.5 text-muted-foreground text-xs">{idx + 1}</td>
+                    <td className="px-2 sm:px-4 py-2.5 font-medium">
                       {c.name.replace(" Marathon", "")}
                       {isSelected && <span className="ml-2 text-xs text-blue-400">selected</span>}
                     </td>
-                    <td className="px-4 py-2.5 text-right text-muted-foreground font-mono text-xs">
+                    <td className="px-2 sm:px-4 py-2.5 text-right text-muted-foreground font-mono text-xs">
                       +{c.elevationGain}m
                     </td>
-                    <td className={`px-4 py-2.5 text-right font-mono text-xs font-medium ${
+                    <td className={`px-2 sm:px-4 py-2.5 text-right font-mono text-xs font-medium ${
                       diff > 5 ? "text-red-400" :
                       diff > 2 ? "text-yellow-400" :
                       diff > 0 ? "text-blue-400" : "text-emerald-400"

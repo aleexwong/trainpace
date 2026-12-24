@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { StrictMode, act } from "react";
+import { StrictMode, act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FirebaseError } from "firebase/app";
@@ -45,6 +45,9 @@ vi.mock("../components/PlanCalendar", () => ({
       <button onClick={() => editor.moveWorkout({ weekNumber: 1, fromDay: "Tue", toDay: "Wed" })}>
         Move test workout
       </button>
+      <button onClick={() => editor.moveWorkout({ weekNumber: 1, fromDay: "Wed", toDay: "Tue" })}>
+        Move test workout back
+      </button>
     </>
   ),
 }));
@@ -69,9 +72,9 @@ function deferred() {
 let container: HTMLDivElement;
 let root: Root;
 
-async function render() {
+async function render(props: ComponentProps<typeof TrainingPlanGenerator> = {}) {
   await act(async () => {
-    root.render(<StrictMode><TrainingPlanGenerator /></StrictMode>);
+    root.render(<StrictMode><TrainingPlanGenerator {...props} /></StrictMode>);
   });
 }
 
@@ -92,6 +95,8 @@ function draftId(): string {
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  // jsdom has no layout, so it does not implement scrollIntoView.
+  Element.prototype.scrollIntoView = vi.fn();
   localStorage.clear();
   mocks.user = { uid: "runner-a" };
   mocks.setDoc.mockReset().mockResolvedValue(undefined);
@@ -127,14 +132,32 @@ describe("training plan session ownership", () => {
     expect(mocks.updateProgress).not.toHaveBeenCalled();
     expect(mocks.updateSchedule).not.toHaveBeenCalled();
 
+    // Back to Tue, still ticked, so the saved plan has a Tue workout to untick.
+    await click("Move test workout back");
+
     await click("Save to Dashboard");
     expect(mocks.setDoc.mock.calls[1][0]).toEqual({ id: secondId });
     expect(mocks.setDoc.mock.calls[1][1].createdAt).toEqual({ serverTimestamp: true });
     expect(mocks.setDoc.mock.calls[1][1].updatedAt).toBeUndefined();
     await click("Toggle test workout");
-    expect(mocks.updateProgress).toHaveBeenCalledWith(secondId, "1:Tue", expect.any(String));
+    expect(mocks.updateProgress).toHaveBeenCalledWith(secondId, "1:Tue", null);
     await click("Move test workout");
     expect(mocks.updateSchedule.mock.calls[0][0]).toBe(secondId);
+  });
+
+  it("starts a separate unsaved plan from incoming paces without asking again", async () => {
+    await render();
+    await click("Generate test plan");
+    const firstId = draftId();
+    await click("Save to Dashboard");
+    await render({ prefillPaces: { easy: "6:30", tempo: "5:15", interval: "4:45", race: "5:00" } });
+    await click("Start a new plan with these paces");
+    await click("Generate test plan");
+    expect(draftId()).not.toBe(firstId);
+    expect(button("Save to Dashboard")).toBeTruthy();
+    expect(container.textContent).not.toContain("You brought new paces");
+    await click("Toggle test workout");
+    expect(mocks.updateProgress).not.toHaveBeenCalled();
   });
 
   it("discards guest completion ticks when starting a different draft", async () => {

@@ -11,6 +11,7 @@ import { PlanCalendar } from "./PlanCalendar";
 import { ThisWeekCard } from "./ThisWeekCard";
 import { WeekCard } from "./WeekCard";
 import { cn } from "@/lib/utils";
+import { useRevealOnShow } from "@/hooks/useRevealOnShow";
 import {
   loadDraftInputs,
   clearDraftPlan,
@@ -94,6 +95,9 @@ interface Props {
 export function TrainingPlanGenerator(props: Props) {
   const { user } = useAuth();
   const [sessionVersion, setSessionVersion] = useState(0);
+  // Lives above the session: starting a new plan with the incoming paces
+  // remounts it, and the prompt must not come back on the new plan.
+  const [incomingDismissed, setIncomingDismissed] = useState(false);
 
   // A new draft or account gets new save, progress, editor and auto-save state.
   // Schedule edits stay inside the session so they do not reset those hooks.
@@ -101,6 +105,8 @@ export function TrainingPlanGenerator(props: Props) {
     <TrainingPlanSession
       key={JSON.stringify([user?.uid ?? null, sessionVersion])}
       {...props}
+      incomingDismissed={incomingDismissed}
+      onDismissIncoming={() => setIncomingDismissed(true)}
       onStartOver={() => setSessionVersion((version) => version + 1)}
     />
   );
@@ -111,10 +117,20 @@ function TrainingPlanSession({
   prefillGoalTime,
   prefillSource,
   prefillGoal,
+  incomingDismissed,
+  onDismissIncoming,
   onStartOver,
-}: Props & { onStartOver: () => void }) {
+}: Props & {
+  incomingDismissed: boolean;
+  onDismissIncoming: () => void;
+  onStartOver: () => void;
+}) {
   const { user, loading: authLoading } = useAuth();
   const { plan, error, generate, updatePlan, reset } = usePlanGenerator();
+  const planTopRef = useRevealOnShow<HTMLDivElement>(!!plan);
+  // Arriving from VDOT/Calculator with new paces while a draft plan exists used
+  // to reopen the old plan silently. Ask instead; "Keep" just hides this.
+  const showIncoming = !!prefillPaces && !!plan && !incomingDismissed;
   const { save, saving, savedId, error: saveError } = useSavePlan();
   // Before save, planId is undefined and progress lives in guest localStorage
   // (even for signed-in users viewing an unsaved plan) — those ticks ride
@@ -178,6 +194,12 @@ function TrainingPlanSession({
       document.documentElement.style.scrollPaddingTop = prev;
     };
   }, [plan]);
+
+  function startOver() {
+    reset();
+    clearGuestProgress();
+    onStartOver();
+  }
 
   async function handleSave() {
     if (!plan || !user) return;
@@ -250,11 +272,7 @@ function TrainingPlanSession({
         <div className="space-y-4 sm:space-y-6">
           {/* Back button */}
           <button
-            onClick={() => {
-              reset();
-              clearGuestProgress();
-              onStartOver();
-            }}
+            onClick={startOver}
             className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-colors"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -263,7 +281,37 @@ function TrainingPlanSession({
             Start over
           </button>
 
-          <PlanOverview plan={plan} />
+          {showIncoming && prefillPaces && (
+            <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <p className="font-semibold">
+                You brought new paces from the {prefillSource === "vdot" ? "VDOT calculator" : "pace calculator"}.
+              </p>
+              <p className="mt-1">
+                Easy {prefillPaces.easy} · Tempo {prefillPaces.tempo} · Interval {prefillPaces.interval} (min/km).
+                The plan below still uses your earlier paces.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => { onDismissIncoming(); startOver(); }}
+                  className="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800"
+                >
+                  Start a new plan with these paces
+                </button>
+                <button
+                  type="button"
+                  onClick={onDismissIncoming}
+                  className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-900 hover:bg-amber-100"
+                >
+                  Keep current plan
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div ref={planTopRef} className="scroll-mt-20 outline-none" tabIndex={-1}>
+            <PlanOverview plan={plan} />
+          </div>
 
           {/* Save affordance — deliberately outside the segmented panels
               below. It used to live only inside PlanCalendar, i.e. only in the
