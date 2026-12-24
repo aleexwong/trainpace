@@ -46,7 +46,13 @@ const suites = [
   ["E2E", "e2e", playwright],
 ].map(([label, name, parse]) => {
   const report = read(name);
-  return [label, report && parse(report)];
+  const result = report && parse(report);
+  // Vitest exits 1 on an error outside any test (a missing package, a late
+  // throw) but still writes success: true, so trust the step's outcome.
+  if (result && !result.failed.length && process.env[`${name.toUpperCase()}_OUTCOME`] === "failure") {
+    result.failed.push("error outside a test, see the job log");
+  }
+  return [label, result];
 });
 
 console.log("## Test results\n");
