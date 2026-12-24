@@ -82,7 +82,7 @@ function WorkoutChip({ workout, done = false, pending = false, onToggle, overlay
     <div
       title={workout.type === "rest" ? undefined : `${workout.label} — ${workout.description}`}
       className={cn(
-        "rounded-md px-1.5 py-1 sm:px-2 sm:py-1.5 select-none",
+        "rounded-md px-1.5 py-1 text-left sm:px-2 sm:py-1.5 select-none",
         overlay && "shadow-xl ring-1 ring-black/10",
         dragging && "opacity-30",
         done && "opacity-60"
