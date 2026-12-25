@@ -6,15 +6,15 @@
  * position relative to race day and the day-of-week label.
  */
 
+import dayjs, { type Dayjs } from "dayjs";
+import utc from "dayjs/plugin/utc";
 import type { TrainingPlan, TrainingDay, TrainingWeek } from "../types";
 import { DAY_OFFSET, mondayOffsetFromDayOfWeek } from "./planSchedule";
 
-function formatIcalDate(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return (
-    `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
-    `T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
-  );
+dayjs.extend(utc);
+
+function formatIcalDate(date: Dayjs): string {
+  return date.utc().format("YYYYMMDD[T]HHmmss[Z]");
 }
 
 function uid(planId: string, week: number, day: string): string {
@@ -37,29 +37,23 @@ function escapeIcal(str: string): string {
  * UTC vs. local date arithmetic differs from planSchedule's own
  * `weekStartMonday`.
  */
-function getWeekStartMonday(raceDate: Date, weekNumber: number, totalWeeks: number): Date {
-  const daysToMonday = mondayOffsetFromDayOfWeek(raceDate.getUTCDay());
-  const raceMondayMs = raceDate.getTime() + daysToMonday * 86400000;
-
+function getWeekStartMonday(raceDate: Dayjs, weekNumber: number, totalWeeks: number): Dayjs {
+  const raceMonday = raceDate.add(mondayOffsetFromDayOfWeek(raceDate.day()), "day");
   // Weeks are numbered 1..totalWeeks. Race week = totalWeeks.
-  const weeksBack = totalWeeks - weekNumber;
-  return new Date(raceMondayMs - weeksBack * 7 * 86400000);
+  return raceMonday.subtract((totalWeeks - weekNumber) * 7, "day");
 }
 
 function buildEvent(
   day: TrainingDay,
-  weekMonday: Date,
+  weekMonday: Dayjs,
   week: TrainingWeek,
   planId: string,
   planName: string
 ): string {
   const offset = DAY_OFFSET[day.day] ?? 0;
-  const eventDate = new Date(weekMonday.getTime() + offset * 86400000);
   // Default workout time: 7:00 AM UTC (reasonable morning run time)
-  eventDate.setUTCHours(7, 0, 0, 0);
-
-  const durationMs = (day.workout.durationMin || 60) * 60 * 1000;
-  const endDate = new Date(eventDate.getTime() + durationMs);
+  const eventDate = weekMonday.add(offset, "day").hour(7).minute(0).second(0).millisecond(0);
+  const endDate = eventDate.add(day.workout.durationMin || 60, "minute");
 
   const distPart = day.workout.distanceKm
     ? ` (${day.workout.distanceKm}km)`
@@ -72,7 +66,7 @@ function buildEvent(
   }
   description += `\\nWeek ${week.weekNumber} of ${planName}`;
 
-  const now = new Date();
+  const now = dayjs();
 
   return [
     "BEGIN:VEVENT",
@@ -91,7 +85,7 @@ function buildEvent(
 
 export function exportPlanAsIcal(plan: TrainingPlan): void {
   const planId = plan.id ?? `plan-${Date.now()}`;
-  const raceDate = new Date(plan.raceDate + "T12:00:00Z");
+  const raceDate = dayjs.utc(`${plan.raceDate}T12:00:00Z`);
 
   const lines: string[] = [
     "BEGIN:VCALENDAR",
@@ -113,14 +107,12 @@ export function exportPlanAsIcal(plan: TrainingPlan): void {
   }
 
   // Add the race day as an all-day event
-  const raceDateStr = `${raceDate.getUTCFullYear()}${String(raceDate.getUTCMonth() + 1).padStart(2, "0")}${String(raceDate.getUTCDate()).padStart(2, "0")}`;
-  const raceEnd = new Date(raceDate);
-  raceEnd.setUTCDate(raceEnd.getUTCDate() + 1);
-  const raceEndDateStr = `${raceEnd.getUTCFullYear()}${String(raceEnd.getUTCMonth() + 1).padStart(2, "0")}${String(raceEnd.getUTCDate()).padStart(2, "0")}`;
+  const raceDateStr = raceDate.format("YYYYMMDD");
+  const raceEndDateStr = raceDate.add(1, "day").format("YYYYMMDD");
   lines.push(
     "BEGIN:VEVENT",
     `UID:trainpace-${planId}-raceday@trainpace.com`,
-    `DTSTAMP:${formatIcalDate(new Date())}`,
+    `DTSTAMP:${formatIcalDate(dayjs())}`,
     `DTSTART;VALUE=DATE:${raceDateStr}`,
     `DTEND;VALUE=DATE:${raceEndDateStr}`,
     `SUMMARY:🏁 ${escapeIcal(plan.goalRace)} — Race Day!`,

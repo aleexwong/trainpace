@@ -48,7 +48,7 @@ These are the parts worth reading if you are judging the code, not the running a
 
 ## Stack
 
-React 18 · TypeScript 5.6 · Vite 5 (PWA + prerender plugins) · React Router 7 · Tailwind CSS · shadcn/ui + Radix · Firebase 11 (Auth / Firestore / Storage) · Chart.js · Mapbox (Static Images + GL JS) · Zod + React Hook Form · Google Gemini · PostHog + GA4 · Playwright · Vercel
+React 18 · TypeScript 5.6 · Vite 5 (prerender plugin) · React Router 7 · Tailwind CSS · shadcn/ui + Radix · Firebase 11 (Auth / Firestore / Storage) · Chart.js · Mapbox (Static Images + GL JS) · Zod + React Hook Form · Google Gemini · PostHog + GA4 · Playwright · Vercel
 
 ---
 
@@ -80,11 +80,10 @@ The Gemini key is deliberately **not** here. AI fuel suggestions go through the 
 ### Scripts
 
 ```bash
-npm run build                 # tsc -b + production build + Markdown mirrors
+npm run build                 # tsc -b + production build + Markdown mirrors, sitemap, llms.txt
 npm run lint                  # ESLint
 npm run test:e2e              # Playwright
 npm run test:e2e:ui           # Playwright UI mode
-npm run generate-sitemap      # regenerate sitemap.xml after SEO changes
 npm run verify-agent-routing  # check Accept negotiation + .md path mapping
 ```
 

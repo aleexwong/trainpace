@@ -1,4 +1,6 @@
 // src/config/routes.ts
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 /**
  * Firebase Document ID Migration Mapping
@@ -36,4 +38,30 @@ export function getCurrentDocumentId(docId: string): string {
  */
 export function needsMigration(docId: string): boolean {
   return docId in FIREBASE_ID_MIGRATIONS;
+}
+
+/**
+ * Admin overrides for a race key in marathon-data.json, from
+ * race_routes/{raceKey} (see /admin/routes): the gpx_uploads doc ID (else the
+ * bundled slug) and the race date (else undefined: use the bundled one).
+ * Any read failure falls back to the bundled values.
+ */
+export async function resolveRaceOverride(
+  raceKey: string,
+  bundledSlug: string
+): Promise<{ docId: string; raceDate?: string }> {
+  try {
+    const data = (await getDoc(doc(db, "race_routes", raceKey))).data();
+    const docId = data?.docId;
+    const raceDate = data?.raceDate;
+    return {
+      docId:
+        typeof docId === "string" && docId
+          ? docId
+          : getCurrentDocumentId(bundledSlug),
+      raceDate: typeof raceDate === "string" && raceDate ? raceDate : undefined,
+    };
+  } catch {
+    return { docId: getCurrentDocumentId(bundledSlug) };
+  }
 }

@@ -1,6 +1,7 @@
 // Relative rather than the @/ alias: this module is reachable from
 // vite.config.ts (via src/lib/llm/page-docs.ts), and Vite bundles its own
 // config before resolve.alias is in effect, so an aliased import fails there.
+import dayjs from "dayjs";
 import blogData from "../../data/blog-posts.json";
 import { BlogPost, BlogCategory } from "./types";
 
@@ -56,12 +57,9 @@ export function getActiveCategories(): BlogCategory[] {
 
 // Format date for display
 export function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  // dayjs reads "YYYY-MM-DD" as a local date. `new Date()` reads it as UTC
+  // midnight, which shows the day before for readers west of UTC.
+  return dayjs(dateString).format("MMMM D, YYYY");
 }
 
 // Get related posts (same category or shared tags, excluding current)

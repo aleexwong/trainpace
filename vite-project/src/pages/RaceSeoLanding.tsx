@@ -7,10 +7,11 @@ import { getSeoUrl, raceSeoPageMap } from "@/features/seo-pages/seoPages";
 import marathonData from "@/data/marathon-data.json";
 import StaticRouteMap from "@/components/utils/StaticRouteMap";
 import { db } from "@/lib/firebase";
-import { getCurrentDocumentId } from "@/config/routes";
+import { resolveRaceOverride } from "@/config/routes";
 import { raceGuideDescription } from "@/features/seo-pages/raceGuides";
 import { useRaceGuide } from "@/features/seo-pages/hooks/useRaceGuide";
 import { RaceGuideSection } from "@/features/seo-pages/components/RaceGuideSection";
+import { courseGainLoss, isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
 
 type MarathonPreviewRoute = {
   name: string;
@@ -91,7 +92,7 @@ export default function RaceSeoLanding() {
       }
 
       try {
-        const resolvedId = getCurrentDocumentId(basePreviewRoute.slug);
+        const { docId: resolvedId, raceDate } = await resolveRaceOverride(page.previewRouteKey, basePreviewRoute.slug);
         const ref = doc(db, "gpx_uploads", resolvedId);
         const snap = await getDoc(ref);
         if (!snap.exists()) return;
@@ -121,12 +122,20 @@ export default function RaceSeoLanding() {
         const distance = staticData?.totalDistance ?? meta?.totalDistance;
         if (Number.isFinite(distance)) overrides.distance = distance;
 
+        // Measured courses use the shared figure (same profile, same method
+        // as the preview, picker and Elevation Finder); the rest keep the
+        // stored route totals.
+        const measured = courseGainLoss(
+          page.previewRouteKey,
+          resolvedId,
+          staticData?.elevationProfile as Array<{ distanceKm: number; elevation: number }> | undefined
+        );
         const elevationGain =
-          staticData?.totalElevationGain ?? meta?.elevationGain;
+          measured?.gain ?? staticData?.totalElevationGain ?? meta?.elevationGain;
         if (Number.isFinite(elevationGain)) overrides.elevationGain = elevationGain;
 
         const elevationLoss =
-          staticData?.totalElevationLoss ?? meta?.elevationLoss;
+          measured?.loss ?? staticData?.totalElevationLoss ?? meta?.elevationLoss;
         if (Number.isFinite(elevationLoss)) overrides.elevationLoss = elevationLoss;
 
         const start = startElevation ?? meta?.startElevation;
@@ -136,6 +145,7 @@ export default function RaceSeoLanding() {
         if (Number.isFinite(end)) overrides.endElevation = end;
 
         if (points.length > 0) overrides.thumbnailPoints = points;
+        if (raceDate) overrides.raceDate = raceDate;
 
         if (!cancelled) {
           setRouteOverrides(overrides);
@@ -335,6 +345,9 @@ export default function RaceSeoLanding() {
                     </div>
                   </div>
                 </div>
+                {page.previewRouteKey && isMeasuredCourse(page.previewRouteKey) && (
+                  <p className="mt-2 text-xs text-gray-500">Gain and loss: {COURSE_ELEVATION_NOTE}</p>
+                )}
               </div>
 
               <div className="border-t border-orange-100 bg-white">
@@ -391,6 +404,30 @@ export default function RaceSeoLanding() {
       )}
 
       {!previewRoute && guide && <RaceGuideSection guide={guide} />}
+
+      {page?.previewRouteKey && (
+        <section className="px-4 sm:px-6 pb-6">
+          <div className="max-w-5xl mx-auto">
+            <a
+              href={`/simulate?course=${page.previewRouteKey}`}
+              className="flex items-center justify-between rounded-2xl border border-blue-100 bg-blue-50/60 hover:bg-blue-50 transition-colors p-5"
+            >
+              <div>
+                <div className="text-sm font-semibold text-blue-700">Race Simulator</div>
+                <div className="mt-1 text-lg font-bold text-gray-900">
+                  Simulate your {previewRoute?.name ?? "race"} pacing strategy
+                </div>
+                <p className="mt-1 text-gray-600 text-sm">
+                  Get a split-by-split plan adjusted for the course elevation — see exactly where your pace will slow and where you can push.
+                </p>
+              </div>
+              <svg className="shrink-0 ml-4 text-blue-500" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </a>
+          </div>
+        </section>
+      )}
 
       <section className="px-4 sm:px-6 pb-16">
         <div className="max-w-5xl mx-auto grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

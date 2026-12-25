@@ -103,6 +103,7 @@ export function MapboxRoutePreview({
 
     let cancelled = false;
     let loaded = false;
+    let resizeObserver: ResizeObserver | null = null;
 
     const initializeMap = async () => {
       try {
@@ -143,6 +144,12 @@ export function MapboxRoutePreview({
           boxZoom,
           touchZoomRotate,
         });
+
+        // The card's size settles after mount (grid row height comes from the
+        // chart beside it). GL only tracks window resizes, so without this it
+        // keeps its first, wrong size and draws nothing until the window moves.
+        resizeObserver = new ResizeObserver(() => map.current?.resize());
+        resizeObserver.observe(mapContainer.current);
 
         // GL fires `error` for routine things — a 404 tile, a missing sprite —
         // that a loaded map recovers from on its own. Only a failure before
@@ -216,6 +223,7 @@ export function MapboxRoutePreview({
 
     return () => {
       cancelled = true;
+      resizeObserver?.disconnect();
       if (highlightMarker.current) {
         highlightMarker.current.remove();
         highlightMarker.current = null;
@@ -317,7 +325,10 @@ export function MapboxRoutePreview({
         fallback's sibling branch, the container ref was null on every later
         effect run, so a map that hit the budget cap once could never come back.
       */}
-      <div ref={mapContainer} className="absolute inset-0" />
+      {/* Inline style, not `absolute inset-0`: mapbox-gl.css loads after
+          Tailwind and its `.mapboxgl-map { position: relative }` wins,
+          collapsing the mount to 0 px high (blank map on the Boston sample). */}
+      <div ref={mapContainer} style={{ position: "absolute", inset: 0 }} />
 
       {fellBack && (
         <div className="absolute inset-0 z-10">

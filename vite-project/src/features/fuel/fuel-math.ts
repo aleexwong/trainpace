@@ -99,21 +99,23 @@ export function generateFuelStops(
     currentTime += interval;
   }
 
-  // Calculate carbs per stop to hit target carbs/hour
-  // Distribute total carbs across stops
-  const totalRaceCarbs = (finishTimeMin / 60) * carbsPerHour;
-  const carbsPerStop =
-    fuelingSchedule.length > 0 ? totalRaceCarbs / fuelingSchedule.length : 0;
+  // Split the race's total carbs across stops, front-loading early stops
+  // (easier to digest). Weights are normalised and the rounding remainder goes
+  // to the last stop, so the timeline sums exactly to the headline total
+  // (it used to come to 306 g against a 300 g summary).
+  const totalRaceCarbs = Math.round((finishTimeMin / 60) * carbsPerHour);
+  const earlyCount = Math.ceil(fuelingSchedule.length * 0.4);
+  const weights = fuelingSchedule.map((_, i) => (i < earlyCount ? 1.1 : 0.95));
+  const weightSum = weights.reduce((a, b) => a + b, 0);
+  let allocated = 0;
 
-  // Generate fuel stops with realistic carb amounts
   fuelingSchedule.forEach((timeMin, index) => {
     const currentDistanceKm = timeMin / paceMinPerKm;
-    const isEarlyStop = index < Math.ceil(fuelingSchedule.length * 0.4);
-
-    // Front-load slightly more carbs early (easier to digest)
-    const adjustedCarbs = isEarlyStop
-      ? Math.round(carbsPerStop * 1.1)
-      : Math.round(carbsPerStop * 0.95);
+    const isLast = index === fuelingSchedule.length - 1;
+    const adjustedCarbs = isLast
+      ? totalRaceCarbs - allocated
+      : Math.round((totalRaceCarbs * weights[index]) / weightSum);
+    allocated += adjustedCarbs;
 
     stops.push({
       time: formatFuelTime(timeMin),

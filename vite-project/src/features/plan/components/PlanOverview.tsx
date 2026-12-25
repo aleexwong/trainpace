@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import type { TrainingPlan } from "../types";
 import { weeksUntilRace } from "../plan-math";
 import { PHASE_META, phaseSegments, parsePlanGoalTime } from "../utils/planDisplay";
@@ -13,18 +14,13 @@ interface Props {
  * + legend) live in PlanStats now — see PlanStats.tsx.
  */
 export function PlanOverview({ plan }: Props) {
-  const totalKm = plan.weeks.reduce((s, w) => s + w.totalKm, 0);
+  const totalKm = Math.round(plan.weeks.reduce((s, w) => s + w.totalKm, 0));
   const peakKm = Math.max(...plan.weeks.map((w) => w.totalKm));
   const segments = phaseSegments(plan.weeks);
   const goalTime = parsePlanGoalTime(plan.name);
   const weeksLeft = weeksUntilRace(plan.raceDate);
 
-  const raceDateLabel = new Date(plan.raceDate).toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  const raceDateLabel = dayjs(plan.raceDate).format("ddd, MMMM D, YYYY");
 
   return (
     <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 p-5 sm:p-8 shadow-xl">

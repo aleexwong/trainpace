@@ -20,9 +20,11 @@ npm run test:e2e:ui       # Playwright UI mode
 npm run generate-markdown # Write dist/: .md mirrors, llms.txt, llms-full.txt, llms-index.json, sitemap.xml, app-shell.html (part of `build`)
 npm run verify-seo        # Check dist/: one title/description/canonical per page, www host, sitemap = indexable pages, llms.txt links resolve (part of `build`)
 npm run verify-agent-routing  # Check Accept negotiation + .md path mapping
+npm run verify-css        # Element-wide CSS rules must sit in @layer base; no prefers-color-scheme (part of `lint` and `build`)
+npm run test:rules        # Every Firestore query in src, run against firestore.rules in the emulator (needs Java; runs in CI)
 ```
 
-There are no unit tests — verification is `npm run build` (which runs `verify-seo`) + `npm run lint` + Playwright E2E.
+Verification is `npm run build` (which runs `verify-seo`) + `npm run lint` + Playwright E2E. There are also a few Vitest unit tests (plan schedule, GPX parsing, elevation, difficulty): run `npx vitest run src`. Pass the `src` path — without it Vitest also picks up the Playwright files in `e2e/` and fails on them. GPX tests use `@xmldom/xmldom` because Node has no `DOMParser`.
 
 ## Structure
 
@@ -31,7 +33,7 @@ trainpace/
 ├── vite-project/           # The app (all work happens here)
 │   ├── src/
 │   │   ├── features/       # 11 self-contained feature modules (see below)
-│   │   ├── components/     # Shared UI: ui/ (shadcn), layout/, seo/, login/, faq/, elevationfinder/
+│   │   ├── components/     # Shared UI: ui/ (shadcn), layout/, login/, faq/, elevationfinder/
 │   │   ├── pages/          # Route-level components
 │   │   ├── lib/            # firebase.ts, seo/ (PSEO system), llm/ (agent-facing content), utils.ts (cn), gpxMetaData.ts
 │   │   ├── services/       # gemini.ts (AI nutrition)
@@ -53,7 +55,7 @@ Each feature is self-contained: `components/`, `hooks/`, `types.ts`, optional `u
 
 ## Tech Stack
 
-React 18 + TypeScript 5.6, Vite 5 (PWA + prerender plugins), React Router 7, Tailwind CSS 3.4, shadcn/ui + Radix, Firebase 11 (Auth/Firestore/Storage), Chart.js, Mapbox (Static Images + GL JS), Zod + React Hook Form, Google Gemini API, PostHog + GA4, Playwright.
+React 18 + TypeScript 5.6, Vite 5 (prerender plugin), React Router 7, Tailwind CSS 3.4, shadcn/ui + Radix, Firebase 11 (Auth/Firestore/Storage), Chart.js, Mapbox (Static Images + GL JS), Zod + React Hook Form, Google Gemini API, PostHog + GA4, Playwright.
 
 ## Routes (src/App.tsx)
 
@@ -84,7 +86,7 @@ React 18 + TypeScript 5.6, Vite 5 (PWA + prerender plugins), React Router 7, Tai
 
 ## Common Tasks
 
-- **New page**: component in `src/pages/` → route in `src/App.tsx` → nav in `src/components/layout/SideNav.tsx` + `layout/constants/navLinks.ts` → if it needs static generation, add the path to `getAllDocPaths()` in `src/lib/llm/page-docs.ts` (`vite.config.ts` reads that list) and give it a case in `getContentBlocks()` so it prerenders real content instead of the generic fallback.
+- **New page**: component in `src/pages/` → route in `src/App.tsx` → nav links in `src/components/layout/MainLayout.tsx` → if it needs static generation, add the path to `getAllDocPaths()` in `src/lib/llm/page-docs.ts` (`vite.config.ts` reads that list) and give it a case in `getContentBlocks()` so it prerenders real content instead of the generic fallback.
 - **New feature**: folder in `src/features/[name]/` with barrel `index.ts`.
 - **Protect a route**: wrap with `<AuthGuard>` in `App.tsx`.
 - **New SEO page**: add config to `src/features/seo-pages/seoPages.ts` (helpers/validators in `src/lib/seo/` — `generatePageId`, `validateAllPages`). Routing, prerendering, the sitemap, and llms.txt all pick it up automatically.
@@ -140,10 +142,11 @@ Verify font changes by measuring rendered metrics in a browser, not by reading t
 ## Gotchas
 
 - `console.*` calls are stripped in production builds (esbuild config in `vite.config.ts`).
+- **A Firestore list query the rules deny fails as a whole, at run time.** Nothing in the build catches it, and with `console.*` stripped, production shows only a generic error. When you add or change a query, add it to `QUERIES` in `vite-project/firestore-tests/rules.test.ts` (the "covers every query in src" test fails until you do) and run `npm run test:rules`. When you change `firestore.rules`, run it too. A rule keyed on the doc id (`user_training_goals`) denies any `where("userId", ...)` query: read those docs by id.
 - **Code that loads on every page** (`main.tsx`, `MainLayout`, `AuthContext`, anything they import) gets `auth` from `@/lib/firebaseApp`, never `@/lib/firebase` — the latter pulls Firestore + Storage (~85 KB gzip) into the entry bundle. Route components can use either.
 - Maps fall back to a tile-free SVG course outline (`RouteSketch`) without a valid `VITE_MAPBOX_TOKEN`.
 - **All Mapbox access goes through `src/lib/mapbox/`** — one CDN loader, one rolling request budget, one IndexedDB image cache. Never call `api.mapbox.com` or construct a `mapboxgl.Map` outside it, or that usage is unmetered. Default to `StaticRouteMap` (one cheap, cached API request); use `MapboxRoutePreview` only when the map must pan/zoom or track a marker, since each mount is a billable map load. A call site that replaces its points after mount (bundled thumbnail → Firestore track) must pass `awaitingPoints`, or it buys two images per view. See `vite-project/docs/mapbox.md`.
-- The app is a PWA (Workbox) — hard-refresh or unregister the service worker when testing build output.
+- There is no service worker. `public/site.webmanifest` makes the site installable, but nothing is cached offline. Keep the FAQ's "Does TrainPace work offline?" answer in `src/data/faq-data.json` in line with that.
 - Firebase Auth supports **two** sign-in paths: Google OAuth (`signInWithPopup`
   in `features/auth/LoginButton.tsx`) and email/password (`/register`,
   `/reset-password`). An earlier version of this file claimed Google-only; that
@@ -155,6 +158,7 @@ Verify font changes by measuring rendered metrics in a browser, not by reading t
 - **One host: `https://trainpace.com` (no www).** Canonicals, `og:url`, JSON-LD, sitemap and llms files all use it, and `vercel.json` 308s `www.trainpace.com` to it. ESLint fails on any `https://www.trainpace.com` string in source, and `verify-seo` fails the build if a `www.trainpace.com` URL appears in dist. Use `BASE_URL` from `src/lib/seo/types.ts`.
 - **Non-prerendered routes get `app-shell.html`** (noindex, no canonical) via the `vercel.json` rewrite, not the home page. Paths with a file extension are not rewritten, so a missing `.md`/image is a real 404. Anything that should be indexed must be in `getAllDocPaths()`.
 - Prerendered head tags carry `data-rh="true"` so React Helmet replaces them on boot instead of duplicating them. A page that omits its own Helmet canonical/description therefore loses the static one once JS runs — give every routed page a Helmet canonical.
+- **Global CSS on bare elements (`button`, `a`, `h1`, `body`…) must go inside `@layer base`**, and nothing may switch on `prefers-color-scheme` (the app has no dark theme). Leftover Vite starter CSS once made every unstyled `<button>` black for users in OS dark mode. `verify-css` fails `lint` and `build` on either.
 - `src/App.css` still carries the Vite template's `#root { text-align: center }`. It cascades into every page, so left-aligned layouts need an explicit `text-left` on their container.
 - shadcn `Slider` wraps Radix: the *thumb* is what receives focus and carries `role="slider"`. An `aria-label` on the root leaves it announced as unnamed — pass `thumbLabel` instead.
 

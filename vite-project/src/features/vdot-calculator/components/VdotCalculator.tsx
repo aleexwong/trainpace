@@ -93,7 +93,7 @@ export function VdotCalculator({ initialInputs, autoCalculate }: VdotCalculatorP
             <VdotHero />
           ) : (
             /* Compact header bar in results mode */
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div className="flex items-center gap-3">
                 <button
                   onClick={handleReset}
@@ -122,10 +122,12 @@ export function VdotCalculator({ initialInputs, autoCalculate }: VdotCalculatorP
               >
                 {copied ? "✓ Copied!" : "Share"}
               </button>
-              <div
-                className="relative w-32 h-8 bg-emerald-100 rounded-full cursor-pointer overflow-hidden select-none"
+              <button
+                type="button"
+                className="relative shrink-0 w-32 h-8 bg-emerald-100 rounded-full cursor-pointer overflow-hidden select-none"
                 onClick={handlePaceUnitToggle}
                 title="Toggle pace display unit"
+                aria-label={`Pace unit: ${paceUnit === "km" ? "min/km" : "min/mi"}. Switch unit`}
               >
                 <div
                   className={`absolute top-0.5 left-0.5 w-[calc(50%-0.25rem)] h-7 bg-emerald-600 rounded-full shadow-md transform transition-transform duration-300 ease-in-out ${
@@ -140,7 +142,7 @@ export function VdotCalculator({ initialInputs, autoCalculate }: VdotCalculatorP
                     min/mi
                   </div>
                 </div>
-              </div>
+              </button>
             </div>
           )}
 
@@ -210,7 +212,7 @@ export function VdotCalculator({ initialInputs, autoCalculate }: VdotCalculatorP
             </div>
           ) : (
             /* ─── RESULTS DASHBOARD ─── */
-            <div ref={resultsRef}>
+            <div ref={resultsRef} className="scroll-mt-20">
               {/*
                 Dashboard grid:
                 ┌──────────────┬───────────────────┐
@@ -342,6 +344,16 @@ export function VdotCalculator({ initialInputs, autoCalculate }: VdotCalculatorP
                     <div>
                       <p className="font-medium text-gray-900">Race Guides</p>
                       <p className="text-sm text-gray-600">Marathon course previews &amp; tips</p>
+                    </div>
+                  </Link>
+                  <Link
+                    to="/simulate"
+                    className="flex items-center gap-3 p-3 rounded-xl bg-blue-50 border border-blue-100 hover:border-blue-300 hover:shadow-sm transition-all"
+                  >
+                    <span className="text-2xl">&#128200;</span>
+                    <div>
+                      <p className="font-medium text-gray-900">Race Simulator</p>
+                      <p className="text-sm text-gray-600">Split-by-split plan for any course</p>
                     </div>
                   </Link>
                 </div>

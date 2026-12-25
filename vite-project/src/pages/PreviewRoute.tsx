@@ -18,8 +18,9 @@ import { previewRouteTitle } from "@/lib/seo/titles";
 import { SavePreviewRouteButton } from "../components/SavePreviewRouteButton";
 import { db } from "../lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
-import { getCurrentDocumentId } from "../config/routes";
+import { resolveRaceOverride } from "../config/routes";
 import marathonData from "@/data/marathon-data.json";
+import { courseGainLoss, isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
 
 interface PaceSegment {
   miles: string;
@@ -113,19 +114,25 @@ export default function PreviewRoute() {
     endElevation?: number;
   }>({});
   const [openFAQIndex, setOpenFAQIndex] = useState<number | null>(0);
+  const [resolvedDocId, setResolvedDocId] = useState<string | null>(null);
+  const [raceDateOverride, setRaceDateOverride] = useState<string>();
 
   // Get the preview data (may be undefined before guard)
   const route = slug ? marathonRoutesData[slug] : undefined;
 
   // Load display/thumbnail points and dynamic stats from ElevationFinder doc
   useEffect(() => {
-    if (!route) return;
+    if (!route || !slug) return;
     let cancelled = false;
     const load = async () => {
       try {
         setLoadingPoints(true);
         setLoadError(null);
-        const resolvedId = getCurrentDocumentId(route.slug);
+        const { docId: resolvedId, raceDate } = await resolveRaceOverride(slug, route.slug);
+        if (!cancelled) {
+          setResolvedDocId(resolvedId);
+          setRaceDateOverride(raceDate);
+        }
         const ref = doc(db, "gpx_uploads", resolvedId);
         const snap = await getDoc(ref);
         if (!snap.exists()) return;
@@ -143,6 +150,8 @@ export default function PreviewRoute() {
         const nextStats: typeof routeStats = {};
         const staticData = data?.staticRouteData;
         const meta = data?.metadata;
+        // Measured courses use the shared figure (see courseElevation.ts).
+        const measured = courseGainLoss(slug, resolvedId, staticData?.elevationProfile);
         if (staticData) {
           if (typeof staticData.totalDistance === "number")
             nextStats.distanceKm = staticData.totalDistance;
@@ -150,6 +159,7 @@ export default function PreviewRoute() {
             nextStats.elevationGain = staticData.totalElevationGain;
           if (typeof staticData.totalElevationLoss === "number")
             nextStats.elevationLoss = staticData.totalElevationLoss;
+
           const profile: Array<{ distanceKm: number; elevation: number }> =
             staticData.elevationProfile || [];
           if (profile.length > 0) {
@@ -175,6 +185,10 @@ export default function PreviewRoute() {
               nextStats.endElevation = Math.round(lastEle);
           }
         }
+        if (measured) {
+          nextStats.elevationGain = measured.gain;
+          nextStats.elevationLoss = measured.loss;
+        }
         if (!cancelled) setRouteStats(nextStats);
       } catch (e) {
         if (!cancelled)
@@ -187,7 +201,7 @@ export default function PreviewRoute() {
     return () => {
       cancelled = true;
     };
-  }, [route?.slug]);
+  }, [slug, route?.slug]);
 
   if (!slug || !route) {
     return <Navigate to="/" replace />;
@@ -225,7 +239,7 @@ export default function PreviewRoute() {
       },
     },
     url: route.website,
-    startDate: route.raceDate,
+    startDate: raceDateOverride ?? route.raceDate,
     sport: "Running",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
   };
@@ -349,6 +363,9 @@ export default function PreviewRoute() {
             <p className="text-2xl font-bold text-gray-900">
               {Math.round(routeStats.elevationGain ?? route.elevationGain)}m
             </p>
+            {isMeasuredCourse(slug) && (
+              <p className="text-xs text-gray-500 mt-1">{COURSE_ELEVATION_NOTE}</p>
+            )}
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-4">
@@ -366,7 +383,7 @@ export default function PreviewRoute() {
               <Calendar className="w-4 h-4 text-purple-500" />
               <span className="text-sm text-gray-500">Race Date</span>
             </div>
-            <p className="text-lg font-bold text-gray-900">{route.raceDate}</p>
+            <p className="text-lg font-bold text-gray-900">{raceDateOverride ?? route.raceDate}</p>
           </div>
         </div>
       </div>
@@ -602,7 +619,7 @@ export default function PreviewRoute() {
               distance: routeStats.distanceKm ?? route.distance,
               elevationGain: routeStats.elevationGain ?? route.elevationGain,
               elevationLoss: routeStats.elevationLoss ?? route.elevationLoss,
-              raceDate: route.raceDate,
+              raceDate: raceDateOverride ?? route.raceDate,
               website: route.website,
               thumbnailPoints: firebaseThumbPoints.length
                 ? (firebaseThumbPoints as Array<{
@@ -617,7 +634,7 @@ export default function PreviewRoute() {
             }}
           />
           <Link
-            to={`/elevationfinder/${route.slug}`}
+            to={`/elevationfinder/${resolvedDocId ?? route.slug}`}
             className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
           >
             ElevationFinder
