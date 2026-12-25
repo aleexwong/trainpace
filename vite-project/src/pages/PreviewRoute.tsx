@@ -20,6 +20,7 @@ import { db } from "../lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { resolveRaceOverride } from "../config/routes";
 import marathonData from "@/data/marathon-data.json";
+import { courseGainLoss, isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
 
 interface PaceSegment {
   miles: string;
@@ -149,6 +150,8 @@ export default function PreviewRoute() {
         const nextStats: typeof routeStats = {};
         const staticData = data?.staticRouteData;
         const meta = data?.metadata;
+        // Measured courses use the shared figure (see courseElevation.ts).
+        const measured = courseGainLoss(slug, resolvedId, staticData?.elevationProfile);
         if (staticData) {
           if (typeof staticData.totalDistance === "number")
             nextStats.distanceKm = staticData.totalDistance;
@@ -156,6 +159,7 @@ export default function PreviewRoute() {
             nextStats.elevationGain = staticData.totalElevationGain;
           if (typeof staticData.totalElevationLoss === "number")
             nextStats.elevationLoss = staticData.totalElevationLoss;
+
           const profile: Array<{ distanceKm: number; elevation: number }> =
             staticData.elevationProfile || [];
           if (profile.length > 0) {
@@ -180,6 +184,10 @@ export default function PreviewRoute() {
             if (typeof lastEle === "number")
               nextStats.endElevation = Math.round(lastEle);
           }
+        }
+        if (measured) {
+          nextStats.elevationGain = measured.gain;
+          nextStats.elevationLoss = measured.loss;
         }
         if (!cancelled) setRouteStats(nextStats);
       } catch (e) {
@@ -355,6 +363,9 @@ export default function PreviewRoute() {
             <p className="text-2xl font-bold text-gray-900">
               {Math.round(routeStats.elevationGain ?? route.elevationGain)}m
             </p>
+            {isMeasuredCourse(slug) && (
+              <p className="text-xs text-gray-500 mt-1">{COURSE_ELEVATION_NOTE}</p>
+            )}
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-4">

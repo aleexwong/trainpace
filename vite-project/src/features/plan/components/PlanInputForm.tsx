@@ -81,7 +81,7 @@ export function PlanInputForm({
                 : "Paces imported from Pace Calculator."}
             </span>
             <span className="text-emerald-700 ml-1">
-              Easy {prefillPaces.easy} · Tempo {prefillPaces.tempo} · Interval {prefillPaces.interval}
+              Easy {prefillPaces.easy} · Tempo {prefillPaces.tempo} · Interval {prefillPaces.interval} (min/km)
             </span>
           </div>
         </div>

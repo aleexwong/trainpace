@@ -92,6 +92,8 @@ export interface Segment {
   energyRating: EnergyRating;
   racePosition: RacePosition;
   estimatedTimeMultiplier: number;
+  /** API multiplier incl. race-phase fatigue; set by toTerrainSegments. */
+  phaseAdjustedMultiplier?: number;
   pacingAdvice: string;
 }
 

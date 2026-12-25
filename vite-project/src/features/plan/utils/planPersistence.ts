@@ -16,6 +16,7 @@
 
 import dayjs from "dayjs";
 import type { PlanGeneratorInputs, TrainingPlan } from "../types";
+import { importedPaceToKm } from "../plan-math";
 
 const DRAFT_PLAN_KEY = "trainpace_plan_draft";
 const DRAFT_INPUTS_KEY = "trainpace_plan_inputs";
@@ -84,6 +85,16 @@ export function loadDraftInputs(): PlanGeneratorInputs | null {
     if (isRaceDateInPast(parsed.raceDate)) {
       clearDraftInputs();
       return null;
+    }
+    // Drafts saved before the import check could hold 0:28/km paces. Keep
+    // the rest of the draft, drop the paces unless all four are plausible.
+    const p = parsed.paceResults;
+    if (p) {
+      const keys = ["easy", "tempo", "interval", "race"] as const;
+      const clean = keys.map((k) => (typeof p[k] === "string" ? importedPaceToKm(p[k]) : null));
+      parsed.paceResults = clean.every(Boolean)
+        ? { easy: clean[0]!, tempo: clean[1]!, interval: clean[2]!, race: clean[3]! }
+        : undefined;
     }
     return parsed;
   } catch {

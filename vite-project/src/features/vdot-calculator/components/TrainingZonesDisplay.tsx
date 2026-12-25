@@ -76,7 +76,7 @@ export function TrainingZonesDisplay({
       </div>
 
       {/* Zone cards grid */}
-      <div className={`grid ${compact ? "grid-cols-5 gap-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"}`}>
+      <div className={`grid ${compact ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"}`}>
         {zones.map((zone) => {
           const colors = getZoneColorClasses(zone.color);
           const workouts = ZONE_WORKOUTS[zone.shortName] || [];
@@ -102,7 +102,7 @@ export function TrainingZonesDisplay({
                 </div>
 
                 {/* Pace */}
-                <p className={`font-bold font-mono tabular-nums ${colors.text} text-sm leading-tight`}>
+                <p className={`font-bold font-mono tabular-nums whitespace-nowrap ${colors.text} text-sm leading-tight`}>
                   {pace}
                 </p>
                 <p className="text-[9px] text-gray-400 mb-1.5">{unit}</p>

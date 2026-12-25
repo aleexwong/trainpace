@@ -58,53 +58,54 @@ export const BLOG_LIST_DESCRIPTION =
 const blogPostsByUrl: Record<string, (typeof blogData.posts)[number]> =
   Object.fromEntries(blogData.posts.map((p) => [`/blog/${p.slug}`, p]));
 
-export const marathonSeoData: Record<
+const marathonSeoBase: Record<
   string,
-  { name: string; elevation: string; highlight: string; difficulty: string }
+  { name: string; highlight: string; difficulty: string }
 > = {
   boston: {
     name: "Boston Marathon",
-    elevation: "156m",
     highlight: "Heartbreak Hill",
     difficulty: "Challenging",
   },
   nyc: {
     name: "NYC Marathon",
-    elevation: "234m",
     highlight: "Five Boroughs",
     difficulty: "Moderate-Hard",
   },
   chicago: {
     name: "Chicago Marathon",
-    elevation: "89m",
     highlight: "Flat & Fast",
     difficulty: "Easy (PR Course)",
   },
   berlin: {
     name: "Berlin Marathon",
-    elevation: "67m",
     highlight: "World Records",
     difficulty: "Easy (Fastest Course)",
   },
   london: {
     name: "London Marathon",
-    elevation: "145m",
     highlight: "Tower Bridge",
     difficulty: "Moderate",
   },
   tokyo: {
     name: "Tokyo Marathon",
-    elevation: "198m",
     highlight: "Cultural Experience",
     difficulty: "Moderate",
   },
   sydney: {
     name: "Sydney Marathon",
-    elevation: "234m",
     highlight: "Harbour Bridge",
     difficulty: "Moderate-Hard",
   },
 };
+
+// Gain comes from marathon-data (one copy per course), not a second literal.
+export const marathonSeoData = Object.fromEntries(
+  Object.entries(marathonSeoBase).map(([k, v]) => [
+    k,
+    { ...v, elevation: `${(marathonData as Record<string, { elevationGain: number }>)[k].elevationGain}m` },
+  ])
+);
 
 // ── Programmatic SEO metadata ──────────────────────────────────────────────
 

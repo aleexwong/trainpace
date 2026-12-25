@@ -230,7 +230,7 @@ const Hero = () => {
             </div>
 
             {/* Floating Card */}
-            <div className="absolute -bottom-6 -left-6 bg-white p-4 rounded-xl shadow-xl border border-slate-100 max-w-xs hidden sm:block animate-bounce-slow">
+            <div className="absolute top-full -mt-3 -left-6 bg-white p-4 rounded-xl shadow-xl border border-slate-100 max-w-xs hidden sm:block animate-bounce-slow">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 bg-slate-900 rounded-full flex items-center justify-center text-white font-bold">
                   AW

@@ -67,6 +67,7 @@ export interface MapboxMap {
   setStyle(style: string): void;
   setPaintProperty(layer: string, property: string, value: string | number): void;
   triggerRepaint(): void;
+  resize(): void;
   isStyleLoaded(): boolean;
   loaded(): boolean;
   getCanvas(): HTMLCanvasElement;

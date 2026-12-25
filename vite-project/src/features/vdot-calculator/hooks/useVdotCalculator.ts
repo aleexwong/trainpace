@@ -13,6 +13,9 @@ import type {
 import { RACE_DISTANCES } from "../types";
 import {
   calculateVdot,
+  isPlausibleRaceResult,
+  VDOT_MIN,
+  VDOT_MAX,
   predictRaceTime,
   calculateTrainingZones,
   formatTime,
@@ -30,6 +33,8 @@ const initialFormState: VdotInputs = {
   minutes: "",
   seconds: "",
 };
+
+export { VDOT_MIN, VDOT_MAX };
 
 function validateInputs(inputs: VdotInputs): {
   isValid: boolean;
@@ -52,6 +57,11 @@ function validateInputs(inputs: VdotInputs): {
 
   if (m >= 60 || s >= 60) {
     errors.time = "Invalid time format";
+  } else if (!errors.time && !errors.distance) {
+    // Outside the band a typo (a 2:00 5K → VDOT 927) would become a training prescription.
+    if (!isPlausibleRaceResult(inputs.distanceMeters, totalSeconds)) {
+      errors.time = "That time is outside what the VDOT model covers (VDOT 10–90). Check for a typo.";
+    }
   }
 
   return { isValid: Object.keys(errors).length === 0, errors };
@@ -205,7 +215,7 @@ export function useVdotCalculator(initialInputs?: Partial<VdotInputs>) {
     if (m >= 60 || s >= 60) return null;
 
     const vdot = calculateVdot(inputs.distanceMeters, totalSeconds);
-    if (!isFinite(vdot) || vdot < 1 || vdot > 120) return null;
+    if (!isFinite(vdot) || vdot < VDOT_MIN || vdot > VDOT_MAX) return null;
     return Math.round(vdot * 10) / 10;
   }, [inputs.distanceMeters, totalSeconds, inputs.minutes, inputs.seconds]);
 
