@@ -4,9 +4,10 @@
  * Canonical date math for mapping a plan's abstract (weekNumber, day) grid
  * onto real calendar dates. Race day is the last day of the final week;
  * every other week's Monday is derived by walking backwards from there in
- * whole 7-day steps. All arithmetic here operates in the browser's LOCAL
- * timezone (via `Date` local getters/setters) so "today" and workout dates
- * agree with what the user sees on their wall calendar.
+ * whole 7-day steps. All arithmetic here runs on dayjs in the browser's
+ * LOCAL timezone so "today" and workout dates agree with what the user sees
+ * on their wall calendar. Dates are pinned to local noon so a DST change
+ * never moves one onto a different calendar day.
  *
  * `exportIcal.ts` needs the same Monday-from-race-date formula but must stay
  * in UTC (so exported .ics timestamps don't drift with the exporting
@@ -15,6 +16,7 @@
  * the offset table / weekday math, but keeps its own UTC date arithmetic.
  */
 
+import dayjs from "dayjs";
 import type { TrainingPlan, RunDay, Workout, TrainingDay } from "../types";
 
 export const DAY_OFFSET: Record<RunDay, number> = {
@@ -35,23 +37,28 @@ export function mondayOffsetFromDayOfWeek(dayOfWeek: number): number {
   return dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
 }
 
-/** Parse an ISO date string ("YYYY-MM-DD") at LOCAL noon, to avoid DST/timezone drift. */
+/**
+ * Parse an ISO date string ("YYYY-MM-DD") at LOCAL noon, to avoid DST/timezone
+ * drift. A string that already carries a time component is respected.
+ */
 function parseLocalNoon(dateStr: string): Date {
-  // If the string already carries a time component, respect it; otherwise pin to local noon.
   const hasTime = /T\d{2}:\d{2}/.test(dateStr);
-  return new Date(hasTime ? dateStr : `${dateStr}T12:00:00`);
+  return hasTime ? dayjs(dateStr).toDate() : dayjs(dateStr).hour(12).toDate();
 }
 
-/** Add whole calendar days to a date via `setDate` (DST-safe for noon-anchored dates). */
-function addDays(date: Date, days: number): Date {
-  const d = new Date(date);
-  d.setDate(d.getDate() + days);
-  return d;
+/** Add whole calendar days (DST-safe: dayjs adds days on the local calendar). */
+export function addDays(date: Date, days: number): Date {
+  return dayjs(date).add(days, "day").toDate();
 }
 
 /** Local-noon `Date` for "today". */
 export function todayNoon(now: Date = new Date()): Date {
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+  return dayjs(now).startOf("day").hour(12).toDate();
+}
+
+/** Whole calendar days from `from` to `to` (negative if `to` is earlier). */
+export function calendarDaysBetween(from: Date, to: Date): number {
+  return dayjs(to).startOf("day").diff(dayjs(from).startOf("day"), "day");
 }
 
 /** The race date itself, at local noon. */

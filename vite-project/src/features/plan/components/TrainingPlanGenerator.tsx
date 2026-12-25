@@ -11,6 +11,7 @@ import { PlanCalendar } from "./PlanCalendar";
 import { ThisWeekCard } from "./ThisWeekCard";
 import { WeekCard } from "./WeekCard";
 import { cn } from "@/lib/utils";
+import { useRevealOnShow } from "@/hooks/useRevealOnShow";
 import {
   loadDraftInputs,
   clearDraftPlan,
@@ -94,6 +95,11 @@ interface Props {
 export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSource, prefillGoal }: Props) {
   const { user, loading: authLoading } = useAuth();
   const { plan, error, generate, updatePlan, reset } = usePlanGenerator();
+  const planTopRef = useRevealOnShow<HTMLDivElement>(!!plan);
+  // Arriving from VDOT/Calculator with new paces while a draft plan exists used
+  // to reopen the old plan silently. Ask instead; "Keep" just hides this.
+  const [incomingDismissed, setIncomingDismissed] = useState(false);
+  const showIncoming = !!prefillPaces && !!plan && !incomingDismissed;
   const { save, saving, savedId, error: saveError } = useSavePlan();
   // Before save, planId is undefined and progress lives in guest localStorage
   // (even for signed-in users viewing an unsaved plan) — those ticks ride
@@ -238,7 +244,37 @@ export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSo
             Start over
           </button>
 
-          <PlanOverview plan={plan} />
+          {showIncoming && prefillPaces && (
+            <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <p className="font-semibold">
+                You brought new paces from the {prefillSource === "vdot" ? "VDOT calculator" : "pace calculator"}.
+              </p>
+              <p className="mt-1">
+                Easy {prefillPaces.easy} · Tempo {prefillPaces.tempo} · Interval {prefillPaces.interval} (min/km).
+                The plan below still uses your earlier paces.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setIncomingDismissed(true); reset(); }}
+                  className="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800"
+                >
+                  Start a new plan with these paces
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIncomingDismissed(true)}
+                  className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-900 hover:bg-amber-100"
+                >
+                  Keep current plan
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div ref={planTopRef} className="scroll-mt-20 outline-none" tabIndex={-1}>
+            <PlanOverview plan={plan} />
+          </div>
 
           {/* Save affordance — deliberately outside the segmented panels
               below. It used to live only inside PlanCalendar, i.e. only in the

@@ -217,7 +217,7 @@ export function RouteCard({ route, onDelete, onEditSlug }: RouteCardProps) {
             {route.type === "uploaded" && onEditSlug && (
               <button
                 onClick={openEditUrl}
-                className="text-sm py-2 px-3 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center space-x-1"
+                className="text-sm font-medium py-2 px-3 rounded-md border border-gray-200 bg-white text-gray-700 shadow-sm hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 transition-colors flex items-center justify-center gap-1.5"
                 title="Edit shareable URL"
                 aria-label="Edit shareable URL"
               >

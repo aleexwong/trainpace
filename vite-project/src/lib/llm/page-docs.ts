@@ -45,6 +45,7 @@ import {
 } from "./reference-tables";
 import type { DocBlock, PageDoc } from "./types";
 import {
+  SIMULATE_DESCRIPTION,
   STATIC_PAGE_TITLES,
   blogPostTitle,
   previewRouteTitle,
@@ -60,53 +61,54 @@ export const BLOG_LIST_DESCRIPTION =
 const blogPostsByUrl: Record<string, (typeof blogData.posts)[number]> =
   Object.fromEntries(blogData.posts.map((p) => [`/blog/${p.slug}`, p]));
 
-export const marathonSeoData: Record<
+const marathonSeoBase: Record<
   string,
-  { name: string; elevation: string; highlight: string; difficulty: string }
+  { name: string; highlight: string; difficulty: string }
 > = {
   boston: {
     name: "Boston Marathon",
-    elevation: "156m",
     highlight: "Heartbreak Hill",
     difficulty: "Challenging",
   },
   nyc: {
     name: "NYC Marathon",
-    elevation: "234m",
     highlight: "Five Boroughs",
     difficulty: "Moderate-Hard",
   },
   chicago: {
     name: "Chicago Marathon",
-    elevation: "89m",
     highlight: "Flat & Fast",
     difficulty: "Easy (PR Course)",
   },
   berlin: {
     name: "Berlin Marathon",
-    elevation: "67m",
     highlight: "World Records",
     difficulty: "Easy (Fastest Course)",
   },
   london: {
     name: "London Marathon",
-    elevation: "145m",
     highlight: "Tower Bridge",
     difficulty: "Moderate",
   },
   tokyo: {
     name: "Tokyo Marathon",
-    elevation: "198m",
     highlight: "Cultural Experience",
     difficulty: "Moderate",
   },
   sydney: {
     name: "Sydney Marathon",
-    elevation: "234m",
     highlight: "Harbour Bridge",
     difficulty: "Moderate-Hard",
   },
 };
+
+// Gain comes from marathon-data (one copy per course), not a second literal.
+export const marathonSeoData = Object.fromEntries(
+  Object.entries(marathonSeoBase).map(([k, v]) => [
+    k,
+    { ...v, elevation: `${(marathonData as Record<string, { elevationGain: number }>)[k].elevationGain}m` },
+  ])
+);
 
 // ── Programmatic SEO metadata ──────────────────────────────────────────────
 
@@ -351,6 +353,8 @@ export function getPageDescription(url: string): string {
       return "Free VDOT calculator (Daniels & Gilbert formula). Turn a race result into a VDOT score, training zones, and equivalent times from 5K to marathon.";
     case "/plan":
       return "Free periodized running plans for 5K to marathon: week-by-week base, development, sharpening, and taper phases sized to your fitness.";
+    case "/simulate":
+      return SIMULATE_DESCRIPTION;
     case "/fuel":
       return "How many gels you need for a marathon or half: a fueling schedule with 60-90 g/hr carb targets and timing, so you don't hit the wall.";
     case "/elevationfinder":
@@ -425,6 +429,11 @@ function toolNav(currentPath: string): DocBlock[] {
       href: "/plan",
       label: "Training Plan Builder",
       note: "week-by-week 5K to marathon plans",
+    },
+    {
+      href: "/simulate",
+      label: "Race Simulator",
+      note: "elevation-adjusted splits for major marathons",
     },
     {
       href: "/fuel",
@@ -817,6 +826,29 @@ function planBlocks(): DocBlock[] {
   ];
 }
 
+function simulateBlocks(): DocBlock[] {
+  const courses = Object.values(
+    marathonData as Record<string, { name: string; slug?: string }>
+  );
+  return [
+    {
+      type: "heading",
+      level: 1,
+      text: "Race Simulator – Marathon Pacing Adjusted for Elevation",
+    },
+    {
+      type: "paragraph",
+      text: "Pick a course and a goal time to get a split-by-split pacing plan. Each segment's pace is adjusted for its grade so the effort stays even: slower on the climbs, faster on the descents, with the same finish time. Choose a full or half marathon, and km or mile splits.",
+    },
+    {
+      type: "paragraph",
+      text: "The grade adjustment uses the Minetti et al. (2002) energy cost of running on slopes. The simulator also checks the goal against your VDOT, so you can see whether it is realistic for your current fitness.",
+    },
+    { type: "heading", level: 2, text: "Courses you can simulate" },
+    { type: "list", items: courses.map((c) => c.name) },
+  ];
+}
+
 function fuelBlocks(): DocBlock[] {
   return [
     {
@@ -1173,6 +1205,8 @@ function getContentBlocks(url: string): DocBlock[] {
       return vdotBlocks();
     case "/plan":
       return planBlocks();
+    case "/simulate":
+      return simulateBlocks();
     case "/fuel":
       return fuelBlocks();
     case "/elevationfinder":
@@ -1238,6 +1272,7 @@ export function getAllDocPaths(): string[] {
     "/vdot",
     "/fuel",
     "/plan",
+    "/simulate",
     "/elevationfinder",
     "/elevation-finder",
     "/race",

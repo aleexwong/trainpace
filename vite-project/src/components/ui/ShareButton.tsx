@@ -33,8 +33,8 @@ export function ShareButton({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant={variant} size={size} className={className}>
-          <Share2 className="h-4 w-4 sm:mr-2" />
+        <Button variant={variant} size={size} className={className} aria-label="Share">
+          <Share2 className="h-4 w-4 sm:mr-2" aria-hidden="true" />
           <span className="hidden sm:inline">Share</span>
         </Button>
       </DialogTrigger>

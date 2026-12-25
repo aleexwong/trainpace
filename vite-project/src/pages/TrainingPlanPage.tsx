@@ -1,7 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
 import { useSearchParams } from "react-router-dom";
-import { TrainingPlanGenerator } from "@/features/plan";
+import { TrainingPlanGenerator, importedPaceToKm } from "@/features/plan";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useTrainingGoals, goalToPlanInputs } from "@/features/goals";
 import { planGuideLinks } from "@/features/seo-pages/seoPages";
@@ -12,10 +12,12 @@ export default function TrainingPlanPage() {
   const { user } = useAuth();
   const { goals } = useTrainingGoals(user?.uid);
 
-  const easy = searchParams.get("easy") ?? undefined;
-  const tempo = searchParams.get("tempo") ?? undefined;
-  const interval = searchParams.get("interval") ?? undefined;
-  const race = searchParams.get("race") ?? undefined;
+  // The plan is km-only; normalize mi ranges and drop impossible paces.
+  const pace = (key: string) => importedPaceToKm(searchParams.get(key) ?? "") ?? undefined;
+  const easy = pace("easy");
+  const tempo = pace("tempo");
+  const interval = pace("interval");
+  const race = pace("race");
   const source = (searchParams.get("source") ?? "calculator") as "calculator" | "vdot";
 
   const prefillPaces =

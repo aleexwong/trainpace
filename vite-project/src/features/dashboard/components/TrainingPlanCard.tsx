@@ -1,7 +1,8 @@
 import { useState } from "react";
+import dayjs from "dayjs";
 import { Trash2, ChevronDown, ChevronUp, Calendar, Flag, Download } from "lucide-react";
 import type { TrainingPlan } from "../../plan/types";
-import { phaseColor } from "../../plan/plan-math";
+import { phaseColor, weeksUntilRace } from "../../plan/plan-math";
 import { exportPlanAsIcal } from "../../plan/utils/exportIcal";
 import { WeekCard } from "../../plan/components/WeekCard";
 import { usePlanProgress } from "../../plan/hooks/usePlanProgress";
@@ -18,17 +19,12 @@ export function TrainingPlanCard({ plan, onDelete, userId }: Props) {
   const progress = usePlanProgress({ plan, planId: plan.id, userId });
 
   const raceDate = plan.raceDate
-    ? new Date(plan.raceDate).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
+    ? dayjs(plan.raceDate).format("MMM D, YYYY")
     : "—";
 
   const weeksRemaining = (() => {
     if (!plan.raceDate) return null;
-    const diff = new Date(plan.raceDate).getTime() - Date.now();
-    const weeks = Math.ceil(diff / (7 * 24 * 60 * 60 * 1000));
+    const weeks = weeksUntilRace(plan.raceDate);
     return weeks > 0 ? weeks : null;
   })();
 
