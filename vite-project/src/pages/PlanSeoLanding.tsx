@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Navigate, useParams } from "react-router-dom";
 
 import { TrainingPlanGenerator } from "@/features/plan";
-import { planSeoPages, planGuideLinks, getRelatedLinks, getSeoUrl } from "@/features/seo-pages/seoPages";
+import { calculatorLinks, planSeoPages, planGuideLinks, getRelatedLinks, getSeoUrl } from "@/features/seo-pages/seoPages";
 import { SeoLinkList } from "@/components/seo/SeoLinkList";
 
 const planSeoPageMap = new Map(planSeoPages.map((p) => [p.slug, p]));
@@ -174,6 +174,13 @@ export default function PlanSeoLanding() {
             <p className="mt-2 text-gray-700 text-sm">Upload a GPX to see elevation gain, grades, and key climbs.</p>
           </a>
         </div>
+        <nav aria-label="Pace calculators" className="max-w-5xl mx-auto mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2">
+          {calculatorLinks.map((c) => (
+            <a key={c.href} href={c.href} className="text-emerald-800 underline hover:text-emerald-950">
+              {c.label}
+            </a>
+          ))}
+        </nav>
       </section>
     </div>
   );

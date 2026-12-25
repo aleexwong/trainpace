@@ -63,6 +63,32 @@ export function VdotFaq() {
         </div>
       </section>
 
+      {/* Tempo / threshold calculators */}
+      <section className="space-y-2">
+        <h3 className="text-sm font-semibold text-gray-900">
+          Which VDOT pace is tempo pace?
+        </h3>
+        <p className="text-sm text-gray-600 leading-relaxed">
+          Daniels runs tempo workouts in the Threshold (T) zone: about 20
+          minutes steady, or cruise intervals with short rests. For workouts
+          and common questions, see the{" "}
+          <Link
+            to="/calculator/tempo-pace-calculator"
+            className="text-emerald-700 underline hover:text-emerald-900"
+          >
+            tempo run pace calculator
+          </Link>{" "}
+          and the{" "}
+          <Link
+            to="/calculator/threshold-pace-calculator"
+            className="text-emerald-700 underline hover:text-emerald-900"
+          >
+            threshold pace calculator
+          </Link>
+          .
+        </p>
+      </section>
+
       {/* VDOT Scores */}
       <section className="space-y-2">
         <h3 className="text-sm font-semibold text-gray-900">

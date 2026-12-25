@@ -3,7 +3,7 @@
  * Pure functions for pace calculations and conversions
  */
 
-import { isPlausibleRaceResult } from "@/features/vdot-calculator/vdot-math";
+import { calculateTrainingZones, calculateVdot, isPlausibleRaceResult } from "@/features/vdot-calculator/vdot-math";
 import type { PaceResults, PaceResultsBase, DistanceUnit, PaceUnit, HeartRateZones, PaceAdjustments } from "./types";
 
 /**
@@ -106,11 +106,20 @@ export function calculateTrainingPaces(
   // Convert to selected unit if necessary
   const convertedBasePace = convertPace(basePaceSeconds, units, paceType);
 
+  // Tempo is the Daniels Threshold zone, so it matches the VDOT calculator at
+  // any race distance. A multiple of race pace can't: 5K pace is faster than
+  // threshold and marathon pace is slower.
+  const threshold = calculateTrainingZones(
+    calculateVdot(raceDistance * (units === "km" ? 1000 : 1609.34), raceTimeSeconds)
+  ).find((zone) => zone.shortName === "T")!;
+  const [tempoFast, tempoSlow] =
+    paceType === "km" ? threshold.pacePerKmSeconds : threshold.pacePerMileSeconds;
+
   // Calculate different training paces (multipliers based on common training principles)
   const paces: Record<string, [number, number]> = {
     race: [convertedBasePace, convertedBasePace],
     easy: [convertedBasePace * 1.2, convertedBasePace * 1.3],
-    tempo: [convertedBasePace * 0.95, convertedBasePace * 1.05],
+    tempo: [Math.round(tempoFast), Math.round(tempoSlow)],
     interval: [convertedBasePace * 0.9, convertedBasePace * 1.0],
     maximum: [convertedBasePace * 0.85, convertedBasePace * 0.95],
     speed: [convertedBasePace * 0.8, convertedBasePace * 0.9],

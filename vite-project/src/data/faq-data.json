@@ -43,7 +43,7 @@
         {
           "id": "training-pace-zones",
           "question": "What are the different training pace zones?",
-          "answer": "TrainPace calculates six key zones: Easy (recovery runs, 20-30% slower than race pace), Tempo (comfortably hard, ~95-105% of race pace), Maximum (threshold training, ~85-95%), Speed (intervals, ~80-90%), Extra Long (endurance building, ~20-40% slower), and Yasso 800s (marathon-specific intervals). Each zone has a specific training purpose based on exercise science.",
+          "answer": "TrainPace calculates six key zones: Easy (recovery runs, 20-30% slower than race pace), Tempo (comfortably hard, at your VDOT threshold pace), Maximum (threshold training, ~85-95%), Speed (intervals, ~80-90%), Extra Long (endurance building, ~20-40% slower), and Yasso 800s (marathon-specific intervals). Each zone has a specific training purpose based on exercise science.",
           "emoji": "📊"
         },
         {
