@@ -14,7 +14,7 @@ interface Props {
  * + legend) live in PlanStats now — see PlanStats.tsx.
  */
 export function PlanOverview({ plan }: Props) {
-  const totalKm = plan.weeks.reduce((s, w) => s + w.totalKm, 0);
+  const totalKm = Math.round(plan.weeks.reduce((s, w) => s + w.totalKm, 0));
   const peakKm = Math.max(...plan.weeks.map((w) => w.totalKm));
   const segments = phaseSegments(plan.weeks);
   const goalTime = parsePlanGoalTime(plan.name);

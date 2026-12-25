@@ -388,6 +388,9 @@ export function generateTrainingPlan(inputs: PlanGeneratorInputs, now: Date = ne
   const peakKm = PEAK_VOLUME_KM[goalRace][currentFitness];
 
   const weeks: TrainingWeek[] = [];
+  // Volume targets per week. The taper scales from the peak *target*, not
+  // the scheduled totals, which are a fraction of it.
+  const weekTargets: number[] = [];
   let globalWeek = 0;
   let _phaseWeek = 0;
 
@@ -400,7 +403,7 @@ export function generateTrainingPlan(inputs: PlanGeneratorInputs, now: Date = ne
       let weeklyKm: number;
       if (phase === "Taper") {
         const taperFraction = pw === 0 ? 0.65 : 0.45;
-        weeklyKm = Math.round(Math.max(baseKm, ...weeks.map((week) => week.totalKm)) * taperFraction);
+        weeklyKm = Math.round(Math.max(baseKm, ...weekTargets) * taperFraction);
       } else if (phase === "Race Week") {
         weeklyKm = Math.round(peakKm * 0.3);
       } else {
@@ -421,11 +424,15 @@ export function generateTrainingPlan(inputs: PlanGeneratorInputs, now: Date = ne
         ? [...sortedDays.filter((day) => DAY_OFFSET[day] < DAY_OFFSET[raceDay]), raceDay]
         : sortedDays;
       const days = getWorkoutsForPhase(phase, weeklyKm, scheduledDays);
+      weekTargets.push(weeklyKm);
 
       weeks.push({
         weekNumber: globalWeek,
         phase,
-        totalKm: weeklyKm,
+        // The header is the sum of what's scheduled. Templates cover only part
+        // of `weeklyKm` (0.83 with 4 run days), so the target overstated the
+        // week by ~20% (40 km header, 32.8 km of runs).
+        totalKm: +days.reduce((sum, d) => sum + (d.workout.distanceKm ?? 0), 0).toFixed(1),
         days,
         weeklyFocus: weeklyFocus(phase, pw),
       });
@@ -484,9 +491,10 @@ function capitalize(s: string) {
 
 /** Add N seconds per km to a pace string like "5:30" → "6:00" */
 function slowenPace(paceStr: string, extraSeconds: number): string {
-  const [min, sec] = paceStr.split(":").map(Number);
-  if (isNaN(min)) return paceStr;
-  const total = min * 60 + (sec || 0) + extraSeconds;
+  // First m:ss in the string, so ranges ("6:03–7:14") work too.
+  const match = /(\d+):(\d{2})/.exec(paceStr);
+  if (!match) return paceStr;
+  const total = Number(match[1]) * 60 + Number(match[2]) + extraSeconds;
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${m}:${s.toString().padStart(2, "0")}`;
@@ -550,4 +558,23 @@ export function workoutColor(type: WorkoutType): string {
 
 export function workoutTextColor(type: WorkoutType): string {
   return type === "interval" || type === "race" ? "#ffffff" : "#0f172a";
+}
+
+/**
+ * Turn a pace handed in from another tool into the per-km form the plan uses.
+ * Pace Calculator sends ranges with a unit ("6:00-6:30 min/mi"), VDOT sends
+ * per-km ranges ("6:03 – 7:14"). Ranges are kept; min/mi is converted.
+ * Returns null for anything faster than 1:40/km (well past world-record pace
+ * even for 800 m) or unparseable.
+ */
+export function importedPaceToKm(raw: string): string | null {
+  const perMile = /\/\s*mi/i.test(raw);
+  const secs = [...raw.matchAll(/(\d+):(\d{2})/g)].map((m) => {
+    const sec = Number(m[1]) * 60 + Number(m[2]);
+    return Math.round(perMile ? sec / 1.609344 : sec);
+  });
+  // 1:40–20:00/km: faster is a typo, slower is walking pace off any VDOT 10+ zone.
+  if (!secs.length || secs.some((s) => s < 100 || s > 1200)) return null;
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  return [...new Set(secs)].map(fmt).join("–");
 }

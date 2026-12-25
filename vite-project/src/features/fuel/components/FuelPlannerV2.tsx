@@ -3,7 +3,8 @@
  * 2-panel layout: side-by-side on desktop, stacked/conditional on mobile
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRevealOnShow } from "@/hooks/useRevealOnShow";
 import { Helmet } from "react-helmet-async";
 import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
 import { Card, CardContent } from "@/components/ui/card";
@@ -63,6 +64,7 @@ export function FuelPlannerV2({
   );
   const [customCarbsPerHour, setCustomCarbsPerHour] = useState<number | undefined>(undefined);
   const [result, setResult] = useState<FuelPlanResult | null>(null);
+  const mobileResultsRef = useRevealOnShow<HTMLDivElement>(!!result);
 
   // UI state
   const [showInfo, setShowInfo] = useState(false);
@@ -116,6 +118,18 @@ export function FuelPlannerV2({
   const { isSaving, isSaved, saveToDashboard, resetSaveState } =
     useFuelPlanPersistence();
 
+  // Once a plan is shown, keep it in step with the inputs: editing hours from
+  // 4 to 3 used to leave the 4:00 plan (300 g) on screen with Copy and
+  // Download live. Invalid input clears it rather than showing the old one.
+  // `generated` survives a momentarily invalid field (backspacing the hours),
+  // so the plan comes back as soon as the input is valid again.
+  const [generated, setGenerated] = useState(false);
+  useEffect(() => {
+    if (generated) setResult(calculationResult);
+    resetRecommendations();
+    resetSaveState();
+  }, [generated, calculationResult, resetRecommendations, resetSaveState]);
+
   // Handlers
   const handleCalculate = () => {
     if (calculationError) {
@@ -129,6 +143,7 @@ export function FuelPlannerV2({
 
     if (calculationResult) {
       setResult(calculationResult);
+      setGenerated(true);
 
       ReactGA.event({
         category: "Fuel Planner",
@@ -140,6 +155,7 @@ export function FuelPlannerV2({
   };
 
   const handleEdit = () => {
+    setGenerated(false);
     setResult(null);
     resetRecommendations();
     setTimeHours("");
@@ -346,7 +362,7 @@ export function FuelPlannerV2({
             </div>
 
             {/* Mobile: Conditional rendering (form OR results) */}
-            <div className="md:hidden">
+            <div ref={mobileResultsRef} className="md:hidden scroll-mt-20 outline-none" tabIndex={-1}>
               {!result ? (
                 <RaceDetailsForm
                   raceType={raceType}

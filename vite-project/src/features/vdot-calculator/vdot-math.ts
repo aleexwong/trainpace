@@ -33,6 +33,22 @@ export function percentVO2max(timeMinutes: number): number {
 }
 
 /**
+ * The range the Daniels model is trusted over. World records sit near 85;
+ * 10 still admits a 55-minute walk-run 5K (VDOT ~14). Shared by the VDOT
+ * page and the Pace Calculator so one input can't pass on one page and
+ * fail on the other.
+ */
+export const VDOT_MIN = 10;
+export const VDOT_MAX = 90;
+
+/** True when a race result is finite and lands in VDOT_MIN..VDOT_MAX (inclusive). */
+export function isPlausibleRaceResult(distanceMeters: number, timeSeconds: number): boolean {
+  if (!(distanceMeters > 0) || !(timeSeconds > 0)) return false;
+  const vdot = calculateVdot(distanceMeters, timeSeconds);
+  return Number.isFinite(vdot) && vdot >= VDOT_MIN && vdot <= VDOT_MAX;
+}
+
+/**
  * Calculate VDOT from a race performance.
  * @param distanceMeters - Race distance in meters
  * @param timeSeconds - Race time in seconds
