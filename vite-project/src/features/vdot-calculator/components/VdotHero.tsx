@@ -41,7 +41,7 @@ export function VdotHero() {
             <Activity className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-white">
-            VDOT Running Calculator
+            VDOT Calculator
           </h1>
         </div>
 

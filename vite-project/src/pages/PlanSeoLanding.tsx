@@ -3,7 +3,8 @@ import { Helmet } from "react-helmet-async";
 import { Navigate, useParams } from "react-router-dom";
 
 import { TrainingPlanGenerator } from "@/features/plan";
-import { getRelatedPlanLinks, getSeoUrl, planSeoPages } from "@/features/seo-pages/seoPages";
+import { calculatorLinks, planSeoPages, planGuideLinks, getRelatedLinks, getSeoUrl } from "@/features/seo-pages/seoPages";
+import { SeoLinkList } from "@/components/seo/SeoLinkList";
 
 const planSeoPageMap = new Map(planSeoPages.map((p) => [p.slug, p]));
 
@@ -68,8 +69,6 @@ export default function PlanSeoLanding() {
   }, [page]);
 
   if (!page) return <Navigate to="/plan" replace />;
-
-  const relatedPlans = getRelatedPlanLinks(page);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
@@ -140,20 +139,16 @@ export default function PlanSeoLanding() {
         </section>
       )}
 
-      {relatedPlans.length > 0 && (
-        <nav className="px-4 sm:px-6 py-12" aria-label="Related training plans">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-2xl font-bold text-gray-900">Related training plans</h2>
-            <ul className="mt-4 space-y-2">
-              {relatedPlans.map(({ href, label }) => (
-                <li key={href}>
-                  <a href={href} className="text-emerald-800 underline hover:text-emerald-950">{label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
-      )}
+      {/* Related + other plan guides */}
+      <section className="px-4 sm:px-6 pb-12">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <SeoLinkList title="Related" links={getRelatedLinks(page)} />
+          <SeoLinkList
+            title="More training plans"
+            links={planGuideLinks.filter((l) => l.href !== page.path)}
+          />
+        </div>
+      </section>
 
       {/* Cross-tool links */}
       <section className="px-4 sm:px-6 pb-16">
@@ -179,6 +174,13 @@ export default function PlanSeoLanding() {
             <p className="mt-2 text-gray-700 text-sm">Upload a GPX to see elevation gain, grades, and key climbs.</p>
           </a>
         </div>
+        <nav aria-label="Pace calculators" className="max-w-5xl mx-auto mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2">
+          {calculatorLinks.map((c) => (
+            <a key={c.href} href={c.href} className="text-emerald-800 underline hover:text-emerald-950">
+              {c.label}
+            </a>
+          ))}
+        </nav>
       </section>
     </div>
   );

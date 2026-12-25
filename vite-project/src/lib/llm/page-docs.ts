@@ -12,15 +12,18 @@
  */
 
 import {
+  calculatorLinks,
   calculatorSeoPages,
   comparisonLinks,
   paceGuideLinks,
+  goalPaceLinks,
+  planGuideLinks,
+  getRelatedLinks,
   elevationGuideSeoPages,
   fuelSeoPages,
   raceSeoPages,
   planSeoPages,
   getAllSeoPaths,
-  getRelatedPlanLinks,
 } from "../../features/seo-pages/seoPages";
 import {
   courseTypeLabel,
@@ -45,6 +48,7 @@ import type { DocBlock, PageDoc } from "./types";
 import {
   SIMULATE_DESCRIPTION,
   STATIC_PAGE_TITLES,
+  VDOT_DESCRIPTION,
   blogPostTitle,
   previewRouteTitle,
 } from "../seo/titles";
@@ -348,7 +352,7 @@ export function getPageDescription(url: string): string {
     case "/calculator":
       return "Free running pace calculator. Enter a race time to get Easy, Tempo, Threshold, and Interval paces, plus race predictions from 5K to marathon.";
     case "/vdot":
-      return "Free VDOT calculator (Daniels & Gilbert formula). Turn a race result into a VDOT score, training zones, and equivalent times from 5K to marathon.";
+      return VDOT_DESCRIPTION;
     case "/plan":
       return "Free periodized running plans for 5K to marathon: week-by-week base, development, sharpening, and taper phases sized to your fitness.";
     case "/simulate":
@@ -403,6 +407,18 @@ function comparisonNav(currentPath: string | null): DocBlock[] {
       type: "linkList",
       label: "Compare TrainPace with other apps",
       items: others.map((c) => ({ href: c.path, label: c.label })),
+    },
+  ];
+}
+
+/** Links to the named pace calculators, excluding the current path. */
+function calculatorNav(currentPath: string): DocBlock[] {
+  return [
+    { type: "heading", level: 2, text: "Pace calculators" },
+    {
+      type: "linkList",
+      label: "Pace calculators",
+      items: calculatorLinks.filter((c) => c.href !== currentPath),
     },
   ];
 }
@@ -712,11 +728,18 @@ function seoPageBlocks(url: string): DocBlock[] {
     });
   }
 
+  const related = getRelatedLinks(page);
+  if (related.length) {
+    blocks.push({ type: "heading", level: 2, text: "Related" });
+    blocks.push({ type: "linkList", items: related });
+  }
+
   // The pace pages share the reference table — a crawler landing on
   // "/calculator/5k-pace-calculator" gets numbers, not just a CTA.
   if (page.tool === "pace") {
     blocks.push({ type: "heading", level: 2, text: "Training pace reference" });
     blocks.push(trainingPaceTable("km"));
+    blocks.push(...calculatorNav(url));
     blocks.push({ type: "heading", level: 2, text: "More pacing guides" });
     blocks.push({ type: "linkList", items: paceGuideLinks.filter((guide) => guide.href !== url) });
   } else if (page.tool === "fuel") {
@@ -725,11 +748,9 @@ function seoPageBlocks(url: string): DocBlock[] {
   } else if (page.tool === "plan") {
     blocks.push({ type: "heading", level: 2, text: "Plan length and phase structure" });
     blocks.push(planStructureTable());
-    const relatedPlans = getRelatedPlanLinks(page);
-    if (relatedPlans.length) {
-      blocks.push({ type: "heading", level: 2, text: "Related training plans" });
-      blocks.push({ type: "linkList", items: relatedPlans });
-    }
+    blocks.push({ type: "heading", level: 2, text: "More training plans" });
+    blocks.push({ type: "linkList", items: planGuideLinks.filter((l) => l.href !== url) });
+    blocks.push(...calculatorNav(url));
   }
 
   if (comparisonPaths.has(url)) {
@@ -768,6 +789,8 @@ function calculatorBlocks(): DocBlock[] {
         "Repetition — short 200-400m reps for speed, running economy, and neuromuscular power.",
       ],
     },
+    { type: "heading", level: 2, text: "Goal-time pace guides" },
+    { type: "linkList", items: goalPaceLinks },
   ];
 }
 
@@ -776,7 +799,7 @@ function vdotBlocks(): DocBlock[] {
     {
       type: "heading",
       level: 1,
-      text: "VDOT Calculator – Fitness Score & Equivalent Race Times",
+      text: "VDOT Calculator",
     },
     {
       type: "paragraph",
@@ -794,6 +817,33 @@ function vdotBlocks(): DocBlock[] {
       type: "paragraph",
       text: "Predictions assume training appropriate to the distance. A marathon prediction from a 5K result is an upper bound on what fitness allows, not a guarantee of endurance on the day.",
     },
+    { type: "heading", level: 2, text: "How to use the VDOT calculator" },
+    {
+      type: "list",
+      ordered: true,
+      items: [
+        "Pick a recent race: use your most recent hard effort, ideally within 6-8 weeks.",
+        "Enter the distance and your finish time.",
+        "Train by zones: use the Easy, Marathon, Threshold, Interval, and Repetition paces for workouts and long runs.",
+      ],
+    },
+    { type: "heading", level: 2, text: "Frequently asked questions" },
+    { type: "heading", level: 3, text: "Do I need a lab test to use VDOT?" },
+    {
+      type: "paragraph",
+      text: "No. VDOT is estimated from a race result, so a recent race is enough to set training paces.",
+    },
+    { type: "heading", level: 3, text: "What is a good VDOT score?" },
+    {
+      type: "paragraph",
+      text: "Beginners often land at 20-30, recreational runners at 30-40, competitive club runners at 45-55, and elite athletes at 70-85 or more. A 20:00 5K is roughly VDOT 50.",
+    },
+    { type: "heading", level: 3, text: "Which VDOT pace is tempo pace?" },
+    {
+      type: "paragraph",
+      text: "Daniels runs tempo workouts in the Threshold (T) zone: about 20 minutes steady, or cruise intervals with short rests.",
+    },
+    ...calculatorNav("/vdot"),
   ];
 }
 
@@ -814,6 +864,8 @@ function planBlocks(): DocBlock[] {
       type: "paragraph",
       text: "Every plan ends with a race week in addition to the taper weeks shown. Weekly volume starts from your current fitness level and builds with down weeks for recovery; workout paces come from the same VDOT zones as the pace calculator.",
     },
+    { type: "heading", level: 2, text: "Training plan guides" },
+    { type: "linkList", items: planGuideLinks },
   ];
 }
 
@@ -985,6 +1037,7 @@ function homeBlocks(): DocBlock[] {
         { href: "/blog", label: "Blog", note: "Training, pacing, and fueling articles" },
       ],
     },
+    ...calculatorNav("/"),
     { type: "heading", level: 2, text: "Training paces at a glance" },
     trainingPaceTable("km"),
     ...comparisonNav(null),
