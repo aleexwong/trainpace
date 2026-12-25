@@ -3,6 +3,7 @@
  * Pure functions for pace calculations and conversions
  */
 
+import { isPlausibleRaceResult } from "@/features/vdot-calculator/vdot-math";
 import type { PaceResults, PaceResultsBase, DistanceUnit, PaceUnit, HeartRateZones, PaceAdjustments } from "./types";
 
 /**
@@ -170,14 +171,15 @@ export function validatePaceInputs(
   distance: string,
   hours: string,
   minutes: string,
-  seconds: string
+  seconds: string,
+  units: DistanceUnit = "km"
 ): { isValid: boolean; errors: Record<string, string> } {
   const errors: Record<string, string> = {};
 
   // Distance validation
   if (!distance) {
     errors.distance = "Distance is required";
-  } else if (isNaN(Number(distance)) || parseFloat(distance) <= 0) {
+  } else if (!Number.isFinite(Number(distance)) || Number(distance) <= 0) {
     errors.distance = "Please enter a valid distance";
   }
 
@@ -192,6 +194,15 @@ export function validatePaceInputs(
 
   if (m >= 60 || s >= 60) {
     errors.time = "Invalid time format";
+  }
+
+  // Same VDOT 10–90 band the VDOT page enforces. Without it, 5K in 2:00
+  // produced 0:28/km easy runs and handed them to the plan builder.
+  const meters = parseFloat(distance) * (units === "miles" ? 1609.344 : 1000);
+  const total = h * 3600 + m * 60 + s;
+  if (!errors.time && !errors.distance && !isPlausibleRaceResult(meters, total)) {
+    errors.time =
+      "That time is outside what the pace model covers (VDOT 10–90). Check the hours, minutes and seconds for a typo.";
   }
 
   return {

@@ -69,8 +69,16 @@ function elevDelta(seg: Segment) {
   return `${delta >= 0 ? "+" : "−"}${Math.abs(delta).toFixed(0)} m`;
 }
 
+// Long routes (a marathon has 42 splits) made the page ~8,000 px tall on a
+// phone. Show the first few and let the runner open the rest.
+const COLLAPSED_ROWS = 10;
+
 export function SplitsTable({ segments, basePaceMinPerKm }: SplitsTableProps) {
   const [expanded, setExpanded] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const canCollapse = segments.length > COLLAPSED_ROWS + 2;
+  const visible =
+    canCollapse && !showAll ? segments.slice(0, COLLAPSED_ROWS) : segments;
 
   if (!segments.length) {
     return (
@@ -101,7 +109,7 @@ export function SplitsTable({ segments, basePaceMinPerKm }: SplitsTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {segments.map((seg, i) => {
+            {visible.map((seg, i) => {
               const isOpen = expanded === i;
               return (
                 <Fragment key={i}>
@@ -164,7 +172,7 @@ export function SplitsTable({ segments, basePaceMinPerKm }: SplitsTableProps) {
 
       {/* Mobile cards */}
       <div className="md:hidden divide-y divide-gray-100">
-        {segments.map((seg, i) => {
+        {visible.map((seg, i) => {
           const isOpen = expanded === i;
           return (
             <div
@@ -210,6 +218,20 @@ export function SplitsTable({ segments, basePaceMinPerKm }: SplitsTableProps) {
           );
         })}
       </div>
+
+      {canCollapse && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="w-full border-t border-gray-100 px-4 py-3 text-sm font-medium text-emerald-700 hover:bg-gray-50"
+          aria-expanded={showAll}
+          data-testid="splits-toggle"
+        >
+          {showAll
+            ? "Show fewer splits"
+            : `Show all ${segments.length} splits`}
+        </button>
+      )}
     </div>
   );
 }

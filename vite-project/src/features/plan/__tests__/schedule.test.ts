@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generateTrainingPlan, PLAN_WEEKS, weeksUntilRace } from "../plan-math";
+import { generateTrainingPlan, importedPaceToKm, PLAN_WEEKS, weeksUntilRace } from "../plan-math";
 import type { PlanGeneratorInputs } from "../types";
 import { exportPlanAsIcal } from "../utils/exportIcal";
 import { todayNoon, workoutDate } from "../utils/planSchedule";
@@ -82,5 +82,42 @@ describe("race-anchored training schedules", () => {
       create.mockRestore();
       revoke.mockRestore();
     }
+  });
+});
+
+describe("weekly totals", () => {
+  it("equal the workouts scheduled that week", () => {
+    const plan = generateTrainingPlan({ ...inputs, goalRace: "Marathon", raceDate: "2027-06-06" }, now);
+    for (const week of plan.weeks) {
+      const sum = week.days.reduce((s, d) => s + (d.workout.distanceKm ?? 0), 0);
+      expect(week.totalKm).toBeCloseTo(sum, 1);
+    }
+  });
+});
+
+const TAPER_BEFORE = [[8.4, 7.6, 6.3, 10.1], [5.8, 5.2, 4.3, 7]];
+
+describe("taper volume", () => {
+  it("scales from the peak target, so workouts match the pre-fix generator", () => {
+    // Pinned from the generator before weekly totals became scheduled sums.
+    const plan = generateTrainingPlan({ ...inputs, goalRace: "Marathon", raceDate: "2027-06-06" }, now);
+    const taper = plan.weeks.filter((w) => w.phase === "Taper");
+    expect(taper.map((w) => w.days.map((d) => d.workout.distanceKm))).toEqual(TAPER_BEFORE);
+  });
+});
+
+describe("importedPaceToKm", () => {
+  it("normalizes calculator and VDOT paces to per-km m:ss", () => {
+    expect(importedPaceToKm("5:30")).toBe("5:30");
+    expect(importedPaceToKm("6:03 – 7:14")).toBe("6:03–7:14");
+    expect(importedPaceToKm("6:00-6:30 min/km")).toBe("6:00–6:30");
+    expect(importedPaceToKm("8:03-8:03 min/mi")).toBe("5:00");
+    // Elite 800 m interval pace is still accepted
+    expect(importedPaceToKm("2:10-2:20 min/km")).toBe("2:10–2:20");
+  });
+  it("rejects impossible or garbage paces", () => {
+    expect(importedPaceToKm("0:28-0:31 min/km")).toBeNull();
+    expect(importedPaceToKm("fast")).toBeNull();
+    expect(importedPaceToKm("25:00")).toBeNull();
   });
 });

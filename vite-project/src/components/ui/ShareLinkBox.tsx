@@ -15,7 +15,11 @@ interface ShareLinkBoxProps {
 export function ShareLinkBox({ path, docId, className }: ShareLinkBoxProps) {
   const { toast } = useToast();
   const segment = path || docId || "";
-  const shareUrl = `https://trainpace.com/elevationfinder/${segment}`;
+  // Carry the sender's base pace (saved by RouteDashboard) so the link opens
+  // with the same time estimates instead of resetting to 5:00/km.
+  const pace = Number(localStorage.getItem("trainpace:elevationBasePace"));
+  const paceQuery = pace >= 3 && pace <= 10 && pace !== 5 ? `?pace=${pace}` : "";
+  const shareUrl = `https://trainpace.com/elevationfinder/${segment}${paceQuery}`;
 
   const handleCopy = async () => {
     try {
@@ -62,10 +66,11 @@ export function ShareLinkBox({ path, docId, className }: ShareLinkBoxProps) {
           type="text"
           value={shareUrl}
           readOnly
+          aria-label="Share link"
           className="flex-1 text-sm bg-white overflow-x-auto whitespace-nowrap"
         />
-        <Button onClick={handleCopy} size="sm" className="shrink-0">
-          <Copy className="h-4 w-4 sm:mr-1" />
+        <Button onClick={handleCopy} size="sm" className="shrink-0" aria-label="Copy link">
+          <Copy className="h-4 w-4 sm:mr-1" aria-hidden="true" />
           <span className="hidden sm:inline">Copy</span>
         </Button>
       </div>

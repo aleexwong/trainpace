@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import path from "path";
 import react from "@vitejs/plugin-react";
-import svgr from "vite-plugin-svgr";
 import { vitePrerenderPlugin } from "vite-prerender-plugin";
 
 import { getAllDocPaths } from "./src/lib/llm/page-docs";
@@ -15,7 +14,6 @@ const prerenderedRoutes = getAllDocPaths();
 export default defineConfig({
   plugins: [
     react(),
-    svgr(),
     vitePrerenderPlugin({
       renderTarget: "#root",
       prerenderScript: path.resolve(__dirname, "prerender.jsx"),
