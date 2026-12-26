@@ -97,7 +97,8 @@ export default function ElevationPage() {
   const sharePath = isSharedRoute ? urlDocId ?? null : uploadSlugPath;
 
   // Whether a route is currently loaded (controls uploader vs action buttons).
-  const hasRoute = isSharedRoute || !!uploadDocId;
+  // Guest uploads have no doc id, so go by the analysis itself.
+  const hasRoute = isSharedRoute || !!uploadState.analysisData;
   const rawAnalysisData = isSharedRoute
     ? sharedAnalysisData
     : uploadState.analysisData;
@@ -308,7 +309,7 @@ export default function ElevationPage() {
                 Upload New Route
               </Button>
 
-              <ShareButton path={sharePath ?? undefined} />
+              {sharePath && <ShareButton path={sharePath} />}
 
               <DownloadGpxButton
                 gpxText={originalGpxText}
