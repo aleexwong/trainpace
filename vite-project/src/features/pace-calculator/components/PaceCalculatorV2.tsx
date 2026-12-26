@@ -11,6 +11,7 @@ import { Info, ChevronDown, ChevronUp } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { usePendingSave } from "@/hooks/usePendingSave";
 import { useRevealOnShow } from "@/hooks/useRevealOnShow";
+import { getPreferredUnit, savePreferredUnit } from "@/lib/distanceUnit";
 import ReactGA from "react-ga4";
 import { calculateVdot, isPlausibleRaceResult } from "@/features/vdot-calculator/vdot-math";
 
@@ -50,6 +51,7 @@ export function PaceCalculatorV2({
   // Form state
   const [inputs, setInputs] = useState<PaceInputs>(() => ({
     ...initialFormState,
+    paceType: getPreferredUnit() === "mi" ? "Miles" : "km",
     ...initialInputs,
   }));
   const [results, setResults] = useState<PaceResults | null>(null);
@@ -151,6 +153,12 @@ export function PaceCalculatorV2({
       setSelectedPresetName(null);
     }
 
+    // Someone who enters a distance in miles wants paces in miles too.
+    if (name === "units") {
+      setInputs((prev) => ({ ...prev, paceType: value === "miles" ? "Miles" : "km" }));
+      savePreferredUnit(value === "miles" ? "mi" : "km");
+    }
+
     setInputs((prev) => ({ ...prev, [name]: value }));
 
     if (errors[name as keyof FormErrors]) {
@@ -160,7 +168,8 @@ export function PaceCalculatorV2({
 
   /** Called by distance preset buttons – now also tracks the preset name */
   const handlePreset = (distance: number, presetName: string) => {
-    setInputs((prev) => ({ ...prev, distance: distance.toString() }));
+    // Presets are in km. Keeping "miles" here turned a marathon into 42.2 miles.
+    setInputs((prev) => ({ ...prev, distance: distance.toString(), units: "km" }));
     setSelectedPresetName(presetName);
     setErrors({});
   };
@@ -236,6 +245,7 @@ export function PaceCalculatorV2({
 
   const handlePaceTypeChange = (newPaceType: PaceUnit) => {
     setInputs((prev) => ({ ...prev, paceType: newPaceType }));
+    savePreferredUnit(newPaceType === "Miles" ? "mi" : "km");
     ReactGA.event({
       category: "Pace Calculator",
       action: "Changed Pace Type",

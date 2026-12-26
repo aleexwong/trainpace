@@ -7,6 +7,7 @@
 
 import { useSearchParams } from "react-router-dom";
 import { PaceCalculatorV2 } from "@/features/pace-calculator";
+import { getPreferredUnit } from "@/lib/distanceUnit";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useTrainingGoals, goalToPaceInputs } from "@/features/goals";
 import { goalPaceLinks, paceToolLinks } from "@/features/seo-pages/seoPages";
@@ -48,7 +49,11 @@ const TrainingPaceCalculator = () => {
 
   const initialInputs = urlInputs ?? (
     goals?.enabledIntegrations?.includes("pace")
-      ? goalToPaceInputs(goals.recentRace, goals.paceUnit)
+      ? {
+          ...goalToPaceInputs(goals.recentRace, "km"),
+          // Onboarding never asked for a unit and saved "km" for everyone.
+          paceType: getPreferredUnit() === "mi" ? ("Miles" as const) : ("km" as const),
+        }
       : undefined
   );
 

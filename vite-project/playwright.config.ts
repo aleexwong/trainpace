@@ -9,6 +9,9 @@ export default defineConfig({
   reporter: "html",
   use: {
     baseURL: "http://localhost:5173",
+    // The default pace unit depends on locale and timezone: same on every machine.
+    locale: "en-US",
+    timezoneId: "UTC",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     // External hosts fail instantly. The Google Fonts stylesheet blocks the
