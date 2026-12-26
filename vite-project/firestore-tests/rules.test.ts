@@ -319,6 +319,7 @@ describe("against the emulator", () => {
       await put("new111", { shortId: "new111" });
       await put("OldRandomDocId000001", { shortId: "old222" });
       await put("NoShortIdDocId000001", {});
+      await put("some-race-marathon", {});
       await put("del333", { shortId: "del333", deleted: true });
       await put("OldDeletedDocId00001", { shortId: "del444", deleted: true });
       // Uploads made before the `deleted` field existed.
@@ -334,6 +335,7 @@ describe("against the emulator", () => {
       ["a raw doc id", "NoShortIdDocId000001", "NoShortIdDocId000001"],
       ["a renamed raw doc id", "x-NoShortIdDocId000001", "NoShortIdDocId000001"],
       ["no deleted field", "NoDeletedField000001", "NoDeletedField000001"],
+      ["a doc id with hyphens", "some-race-marathon", "some-race-marathon"],
     ])("a visitor can open %s", async (_name, param, id) => {
       expect((await resolveRouteDoc(param, visitor))?.id).toBe(id);
     });
@@ -411,10 +413,15 @@ describe("against the emulator", () => {
   });
 
   describe("deleteUserData (Settings → Delete Account)", () => {
-    // The emulator sometimes drops a listen stream, and the client backs off
-    // before it reconnects, so this gets more than the default 5 s.
-    it("removes the user's data without any denied step", { timeout: 20_000 }, async () => {
-      const { db, uid } = owner;
+    // About one CI run in three, the gRPC stream from the emulator is misread
+    // here ("RESOURCE_EXHAUSTED: Received message larger than max"), and the
+    // client then waits before it reconnects. That is the test's connection,
+    // not the rules, so each try starts over with a new user and client. A
+    // rule that denies a step fails every try. The timeout stays under 10 s:
+    // after that, the client answers reads from its cache.
+    let attempt = 0;
+    it("removes the user's data without any denied step", { retry: 3, timeout: 8_000 }, async () => {
+      const { db, uid } = await signUp(`leaver${attempt++}`);
       for (const col of HARD_DELETE_COLLECTIONS) {
         await addDoc(collection(db, col), {
           userId: uid,

@@ -85,7 +85,11 @@ export async function resolveRouteDoc(
       )
     )
   );
-  return liveRoute(snap?.docs[0] ?? null);
+  const found = liveRoute(snap?.docs[0] ?? null);
+  if (found) return found;
+
+  // A doc id that has hyphens itself (e.g. california-international-marathon).
+  return getRoute(param);
 }
 
 interface UseRouteLoaderParams {
