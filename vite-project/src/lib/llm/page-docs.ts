@@ -952,6 +952,20 @@ function elevationBlocks(): DocBlock[] {
         "Optional weather impact on the projected finish time",
       ],
     },
+    { type: "heading", level: 2, text: "Put the course on your watch" },
+    {
+      type: "paragraph",
+      text: "After the analysis, download the route as a GPX file, or as a FIT course for Garmin. Short steps show how to load it onto a Garmin, COROS, Suunto or Apple Watch.",
+    },
+    {
+      type: "list",
+      items: [
+        "Gel stops: choose a gel every few minutes at your pace, or every few kilometres",
+        "One extra gel about 1 km before each big climb, if you want it",
+        "Remove any stop, or add your own at any distance",
+        "Each stop sits on the course line, so a Garmin watch shows it as a course point and alerts you as you get close",
+      ],
+    },
     {
       type: "paragraph",
       text: "Route analysis requires a GPX file, so this page has no static equivalent — but the same analysis is callable as the analyze_route tool on the MCP server, which accepts a GPX URL or file contents.",

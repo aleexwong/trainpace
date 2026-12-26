@@ -956,13 +956,14 @@ export default function LandingPage() {
       <FeatureSection
         badge="Elevation Finder"
         title="Know Every Hill Before Race Day"
-        subtitle="Upload GPX files from your watch or Strava to get instant elevation insights and terrain difficulty ratings."
+        subtitle="Upload GPX files from your watch or Strava to get instant elevation insights and terrain difficulty ratings. Then send the course back to your watch with gel stops on it."
         icon={TrendingUp}
         features={[
           "Interactive elevation profiles",
           "Terrain difficulty scoring (Flat vs Hilly)",
           "Total gain/loss analysis",
-          "Analyze Boston, NYC, or local trails",
+          "Download the course for Garmin, COROS, Suunto or Apple Watch",
+          "Gel stop alerts on Garmin watches, timed or before big climbs",
         ]}
         cta="Analyze a Route"
         ctaRoute="/elevation-finder"
