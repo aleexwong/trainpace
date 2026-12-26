@@ -30,15 +30,22 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
   type Firestore,
   type Query,
 } from "firebase/firestore";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   deleteUserData,
   HARD_DELETE_COLLECTIONS,
 } from "../src/features/auth/deleteUserData";
+import { fillRouteLinks } from "../src/features/admin/fillRouteLinks";
+
+// useRouteLoader and its imports open the live app's Firebase on import. The
+// tests pass their own emulator db instead.
+vi.mock("@/lib/firebase", () => ({ db: {}, storage: {}, auth: {}, app: {} }));
+import { resolveRouteDoc } from "../src/features/elevation/hooks/useRouteLoader";
 
 const PROJECT_ID = "demo-trainpace";
 const FIRESTORE_HOST = process.env.FIRESTORE_EMULATOR_HOST ?? "127.0.0.1:8080";
@@ -46,6 +53,39 @@ const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? "127.0.0.1:9099";
 
 type User = { app: FirebaseApp; db: Firestore; uid: string };
 const apps: FirebaseApp[] = [];
+
+function connectDb(app: FirebaseApp): Firestore {
+  const db = initializeFirestore(app, {});
+  const [host, port] = FIRESTORE_HOST.split(":");
+  connectFirestoreEmulator(db, host, Number(port));
+  return db;
+}
+
+/** A visitor who is not signed in. */
+function visitorDb(): Firestore {
+  const app = initializeApp(
+    { projectId: PROJECT_ID, apiKey: "fake-api-key" },
+    "visitor",
+  );
+  apps.push(app);
+  return connectDb(app);
+}
+
+/** Admins are added in the Firebase console, so skip the rules here too. */
+async function makeAdmin(uid: string) {
+  const res = await fetch(
+    `http://${FIRESTORE_HOST}/v1/projects/${PROJECT_ID}/databases/(default)/documents/admins?documentId=${uid}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer owner",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ fields: {} }),
+    },
+  );
+  if (!res.ok) throw new Error(`makeAdmin: HTTP ${res.status}`);
+}
 
 async function signUp(name: string): Promise<User> {
   const app = initializeApp(
@@ -61,10 +101,7 @@ async function signUp(name: string): Promise<User> {
     email,
     "password-1234",
   );
-  const db = initializeFirestore(app, {});
-  const [host, port] = FIRESTORE_HOST.split(":");
-  connectFirestoreEmulator(db, host, Number(port));
-  return { app, db, uid: user.uid };
+  return { app, db: connectDb(app), uid: user.uid };
 }
 
 // ── Every query the app makes ───────────────────────────────────────────────
@@ -99,16 +136,6 @@ const QUERIES: QueryCase[] = [
         collection(db, "gpx_uploads"),
         where("userId", "==", uid),
         where("uploadedAt", ">=", now),
-      ),
-  },
-  {
-    file: "features/elevation/hooks/useRouteLoader.ts",
-    collection: "gpx_uploads",
-    build: (db) =>
-      query(
-        collection(db, "gpx_uploads"),
-        where("shortId", "==", "abc123"),
-        limit(1),
       ),
   },
   ...(
@@ -153,7 +180,11 @@ const QUERIES: QueryCase[] = [
 
 // Files whose queries this test runs by calling the app's own function,
 // so a change to the function is tested without editing this file.
-const CALLED_DIRECTLY = ["features/auth/deleteUserData.ts"];
+const CALLED_DIRECTLY = [
+  "features/auth/deleteUserData.ts",
+  "features/admin/fillRouteLinks.ts",
+  "features/elevation/hooks/useRouteLoader.ts",
+];
 
 // ── Static guard: find every query(collection(db, ...)) in src ──────────────
 
@@ -267,9 +298,130 @@ describe("against the emulator", () => {
     );
   });
 
+  describe("who can open a route", () => {
+    const DENIED = { code: "permission-denied" };
+    const shared = { displayPoints: [], filename: "loop.gpx" };
+    let visitor: Firestore;
+    let admin: User;
+
+    beforeAll(async () => {
+      visitor = visitorDb();
+      admin = await signUp("admin");
+      await makeAdmin(admin.uid);
+
+      const put = (id: string, data: object) =>
+        setDoc(doc(owner.db, "gpx_uploads", id), {
+          ...shared,
+          userId: owner.uid,
+          deleted: false,
+          ...data,
+        });
+      await put("new111", { shortId: "new111" });
+      await put("OldRandomDocId000001", { shortId: "old222" });
+      await put("NoShortIdDocId000001", {});
+      await put("some-race-marathon", {});
+      await put("del333", { shortId: "del333", deleted: true });
+      await put("OldDeletedDocId00001", { shortId: "del444", deleted: true });
+      // Uploads made before the `deleted` field existed.
+      await setDoc(doc(owner.db, "gpx_uploads", "NoDeletedField000001"), {
+        ...shared,
+        userId: owner.uid,
+      });
+    });
+
+    it.each([
+      ["a new link", "loop-new111", "new111"],
+      ["a renamed link", "other-name-new111", "new111"],
+      ["a raw doc id", "NoShortIdDocId000001", "NoShortIdDocId000001"],
+      ["a renamed raw doc id", "x-NoShortIdDocId000001", "NoShortIdDocId000001"],
+      ["no deleted field", "NoDeletedField000001", "NoDeletedField000001"],
+      ["a doc id with hyphens", "some-race-marathon", "some-race-marathon"],
+    ])("a visitor can open %s", async (_name, param, id) => {
+      expect((await resolveRouteDoc(param, visitor))?.id).toBe(id);
+    });
+
+    it("older short links open again after an admin fills route_links", async () => {
+      expect(await resolveRouteDoc("loop-old222", visitor)).toBeNull();
+      await expect(fillRouteLinks(stranger.db)).rejects.toMatchObject(DENIED);
+
+      // Small pages, so paging is exercised too.
+      expect(await fillRouteLinks(admin.db, 2)).toBe(1);
+
+      expect((await resolveRouteDoc("loop-old222", visitor))?.id).toBe(
+        "OldRandomDocId000001",
+      );
+    });
+
+    it("a deleted route is not found, for the owner's link too", async () => {
+      for (const db of [visitor, stranger.db, owner.db]) {
+        expect(await resolveRouteDoc("loop-del333", db)).toBeNull();
+        expect(await resolveRouteDoc("loop-del444", db)).toBeNull();
+        expect(await resolveRouteDoc("OldDeletedDocId00001", db)).toBeNull();
+      }
+      await expect(
+        getDoc(doc(visitor, "gpx_uploads", "del333")),
+      ).rejects.toMatchObject(DENIED);
+    });
+
+    it("a missing route reads as not found", async () => {
+      expect(await resolveRouteDoc("loop-nope99", visitor)).toBeNull();
+      expect(
+        (await getDoc(doc(visitor, "gpx_uploads", "nope99"))).exists(),
+      ).toBe(false);
+    });
+
+    it("deleting a route closes its link at once", async () => {
+      const ref = doc(owner.db, "gpx_uploads", "gone55");
+      await setDoc(ref, { ...shared, userId: owner.uid, deleted: false });
+      expect(await resolveRouteDoc("loop-gone55", visitor)).not.toBeNull();
+      await updateDoc(ref, { deleted: true, deletedAt: Date.now() });
+      expect(await resolveRouteDoc("loop-gone55", visitor)).toBeNull();
+    });
+
+    it.each([
+      "gpx_uploads",
+      "route_links",
+      "elevation_analysis_cache",
+    ])("nobody but an admin can list %s", async (col) => {
+      for (const db of [visitor, stranger.db]) {
+        await expect(getDocs(collection(db, col))).rejects.toMatchObject(
+          DENIED,
+        );
+        await expect(
+          getDocs(query(collection(db, col), limit(1))),
+        ).rejects.toMatchObject(DENIED);
+      }
+    });
+
+    it("a visitor cannot look routes up by owner or short id", async () => {
+      const uploads = collection(visitor, "gpx_uploads");
+      for (const filter of [
+        where("userId", "==", owner.uid),
+        where("shortId", "==", "new111"),
+      ]) {
+        await expect(
+          getDocs(query(uploads, filter, limit(1))),
+        ).rejects.toMatchObject(DENIED);
+      }
+    });
+
+    it("only an admin can write route_links", async () => {
+      await expect(
+        setDoc(doc(stranger.db, "route_links", "new111"), { docId: "x" }),
+      ).rejects.toMatchObject(DENIED);
+    });
+  });
+
   describe("deleteUserData (Settings → Delete Account)", () => {
-    it("removes the user's data without any denied step", async () => {
-      const { db, uid } = owner;
+    // About one CI run in three, the gRPC stream from the emulator is misread
+    // here ("RESOURCE_EXHAUSTED: Received message larger than max"), and the
+    // client then waits before it reconnects. That is the test's connection,
+    // not the rules, so each try starts over with a new user and client. A
+    // rule that denies a step fails every try. The timeout stays under 10 s:
+    // after that, the client answers reads from its cache.
+    let attempt = 0;
+    it("removes the user's data without any denied step", { retry: 3, timeout: 8_000 }, async () => {
+      const { db, uid } = await signUp(`leaver${attempt++}`);
       for (const col of HARD_DELETE_COLLECTIONS) {
         await addDoc(collection(db, col), {
           userId: uid,
@@ -278,12 +430,25 @@ describe("against the emulator", () => {
         });
       }
       await setDoc(doc(db, "user_training_goals", uid), { userId: uid });
-      const upload = await addDoc(collection(db, "gpx_uploads"), {
+      const uploads = collection(db, "gpx_uploads");
+      const upload = await addDoc(uploads, {
         userId: uid,
         deleted: false,
+        storageRef: "gpx_files/ok.gpx",
       });
+      const stuck = await addDoc(uploads, {
+        userId: uid,
+        deleted: false,
+        storageRef: "gpx_files/stuck.gpx",
+      });
+      const deletedFiles: string[] = [];
 
-      await expect(deleteUserData(db, uid)).resolves.toBeUndefined();
+      await expect(
+        deleteUserData(db, uid, async (path) => {
+          if (path.includes("stuck")) throw new Error("storage/unauthorized");
+          deletedFiles.push(path);
+        }),
+      ).resolves.toBeUndefined();
 
       for (const col of HARD_DELETE_COLLECTIONS) {
         const left = await getDocs(
@@ -294,7 +459,13 @@ describe("against the emulator", () => {
       expect((await getDoc(doc(db, "user_training_goals", uid))).exists()).toBe(
         false,
       );
-      expect((await getDoc(upload)).data()).toMatchObject({ deleted: true });
+      expect(deletedFiles).toEqual(["gpx_files/ok.gpx"]);
+      expect((await getDoc(upload)).exists()).toBe(false);
+      // Its file could not be removed: hidden, and still points at the file.
+      expect((await getDoc(stuck)).data()).toMatchObject({
+        deleted: true,
+        storageRef: "gpx_files/stuck.gpx",
+      });
     });
   });
 });

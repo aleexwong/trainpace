@@ -5,7 +5,9 @@
  *   /elevationfinder/{slug}-{shortId}      e.g. /elevationfinder/boston-marathon-a3f9c
  *
  * - `slug`    — derived from the route/filename, freely editable by the owner.
- * - `shortId` — an immutable lowercase base36 token, the real resolution key.
+ * - `shortId` — an immutable token, the real resolution key. It is the
+ *   route's Firestore doc id; for routes uploaded before that was so,
+ *   route_links/{shortId} holds the doc id.
  *
  * The slug is purely cosmetic: routes always resolve on the trailing `shortId`,
  * so renaming the slug never breaks an existing link. Legacy URLs that are a

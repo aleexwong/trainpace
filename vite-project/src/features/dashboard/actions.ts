@@ -7,7 +7,6 @@ import {
 import { db } from "../../lib/firebase";
 import {
   slugify,
-  generateShortId,
   buildRouteSlugPath,
   buildRouteUrl,
 } from "../../lib/routeSlug";
@@ -15,8 +14,9 @@ import { FuelPlan, PacePlan } from "./types";
 
 /**
  * Update the editable URL slug of an uploaded route. The immutable shortId is
- * preserved (or generated for legacy routes that predate slugs) so existing
- * shared links keep resolving while the slug part of the URL changes.
+ * preserved (or set to the doc id for legacy routes that predate slugs, since
+ * links resolve on it) so existing shared links keep resolving while the slug
+ * part of the URL changes.
  * Returns the new slug / shortId / displayUrl for optimistic local updates.
  */
 export async function updateRouteSlug(
@@ -40,11 +40,11 @@ export async function updateRouteSlug(
     throw new Error("You are not authorized to edit this route");
   }
 
-  // Keep the existing resolution token; mint one for legacy routes.
+  // Keep the existing resolution token; legacy routes resolve on their doc id.
   const shortId: string =
     typeof data.shortId === "string" && data.shortId.length > 0
       ? data.shortId
-      : generateShortId();
+      : routeId;
 
   const displayUrl = buildRouteUrl(buildRouteSlugPath(slug, shortId));
 

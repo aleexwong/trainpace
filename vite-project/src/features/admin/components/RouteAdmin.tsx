@@ -8,7 +8,9 @@ import { Input } from "@/components/ui/input";
 import { useRouteAdmin } from "../hooks/useRouteAdmin";
 
 export default function RouteAdmin() {
-  const { isAdmin, rows, error, saveRoute, saveDate, reset } = useRouteAdmin();
+  const { isAdmin, rows, error, saveRoute, saveDate, reset, fillLinks } =
+    useRouteAdmin();
+  const [linksFilled, setLinksFilled] = useState<number | null>(null);
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -48,6 +50,28 @@ export default function RouteAdmin() {
               Upload a GPX
             </Link>
           </p>
+          <div className="border rounded p-3 mb-4">
+            <p className="text-sm text-gray-600 mb-2">
+              Run this once, right after you publish the Firestore rules that
+              stop public listing. Older shared links do not open until it is
+              done. It is safe to run again.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy === "links"}
+              onClick={() =>
+                run("links", async () => setLinksFilled(await fillLinks()))
+              }
+            >
+              Keep older route links working
+            </Button>
+            {linksFilled !== null && (
+              <p role="status" className="text-sm mt-2">
+                Done. Older links covered: {linksFilled}.
+              </p>
+            )}
+          </div>
           <ul className="space-y-4">
             {rows.map((r) => (
               <li key={r.key} className="border rounded p-3">

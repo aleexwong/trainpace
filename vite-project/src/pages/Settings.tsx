@@ -9,7 +9,8 @@ import {
   reauthenticateWithPopup,
   updateProfile,
 } from "firebase/auth";
-import { auth, db } from "@/lib/firebase";
+import { deleteObject, ref } from "firebase/storage";
+import { auth, db, storage } from "@/lib/firebase";
 import { useAuth } from "@/features/auth/AuthContext";
 import { deleteUserData } from "@/features/auth/deleteUserData";
 import { Button } from "@/components/ui/button";
@@ -107,7 +108,14 @@ const Settings: React.FC = () => {
       }
 
       // Clean up all user data before deleting the auth account
-      await deleteUserData(db, user.uid);
+      await deleteUserData(db, user.uid, async (storagePath) => {
+        try {
+          await deleteObject(ref(storage, storagePath));
+        } catch (err) {
+          const code = (err as { code?: string })?.code;
+          if (code !== "storage/object-not-found") throw err;
+        }
+      });
       await deleteUser(user);
       navigate("/");
     } catch (error) {
