@@ -10,13 +10,14 @@ import { TrainingPlanGenerator } from "../components/TrainingPlanGenerator";
 
 const mocks = vi.hoisted(() => ({
   user: null as { uid: string } | null,
+  loading: false,
   setDoc: vi.fn(),
   updateProgress: vi.fn(),
   updateSchedule: vi.fn(),
 }));
 
 vi.mock("../../auth/AuthContext", () => ({
-  useAuth: () => ({ user: mocks.user, loading: false }),
+  useAuth: () => ({ user: mocks.user, loading: mocks.loading }),
 }));
 vi.mock("../../../lib/firebase", () => ({ db: {} }));
 vi.mock("firebase/firestore", () => ({
@@ -30,7 +31,10 @@ vi.mock("../actions", () => ({
 }));
 vi.mock("../components/PlanInputForm", () => ({
   PlanInputForm: ({ onGenerate }: { onGenerate: (input: PlanGeneratorInputs) => void }) => (
-    <button onClick={() => onGenerate(inputs)}>Generate test plan</button>
+    <>
+      <input aria-label="Test field" />
+      <button onClick={() => onGenerate(inputs)}>Generate test plan</button>
+    </>
   ),
 }));
 vi.mock("../components/PlanOverview", () => ({ PlanOverview: () => null }));
@@ -99,6 +103,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   localStorage.clear();
   mocks.user = { uid: "runner-a" };
+  mocks.loading = false;
   mocks.setDoc.mockReset().mockResolvedValue(undefined);
   mocks.updateProgress.mockReset().mockResolvedValue(undefined);
   mocks.updateSchedule.mockReset().mockResolvedValue(undefined);
@@ -228,6 +233,18 @@ describe("training plan session ownership", () => {
     expect(localStorage.getItem("trainpace_plan_draft")).toBeNull();
     expect(localStorage.getItem("trainpace_plan_pending_save")).toBeNull();
     expect(localStorage.getItem("trainpace_plan_progress")).toBeNull();
+  });
+
+  it("keeps what the runner typed when auth finishes loading", async () => {
+    mocks.user = null;
+    mocks.loading = true;
+    await render();
+    container.querySelector("input")!.value = "typed early";
+
+    mocks.user = { uid: "runner-a" };
+    mocks.loading = false;
+    await render();
+    expect(container.querySelector("input")!.value).toBe("typed early");
   });
 
   it("ignores a previous session's failed schedule move after starting B", async () => {

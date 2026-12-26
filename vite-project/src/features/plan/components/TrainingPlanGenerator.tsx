@@ -93,21 +93,28 @@ interface Props {
 }
 
 export function TrainingPlanGenerator(props: Props) {
-  const { user } = useAuth();
-  const [sessionVersion, setSessionVersion] = useState(0);
+  const { user, loading } = useAuth();
+  const [session, setSession] = useState<{ version: number; uid?: string | null }>({ version: 0 });
   // Lives above the session: starting a new plan with the incoming paces
   // remounts it, and the prompt must not come back on the new plan.
   const [incomingDismissed, setIncomingDismissed] = useState(false);
+
+  // Auth resolving for the first time is not an account change: remounting then
+  // would wipe whatever the runner had already typed into the form.
+  const uid = loading ? undefined : user?.uid ?? null;
+  if (uid !== undefined && uid !== session.uid) {
+    setSession({ uid, version: session.uid === undefined ? session.version : session.version + 1 });
+  }
 
   // A new draft or account gets new save, progress, editor and auto-save state.
   // Schedule edits stay inside the session so they do not reset those hooks.
   return (
     <TrainingPlanSession
-      key={JSON.stringify([user?.uid ?? null, sessionVersion])}
+      key={session.version}
       {...props}
       incomingDismissed={incomingDismissed}
       onDismissIncoming={() => setIncomingDismissed(true)}
-      onStartOver={() => setSessionVersion((version) => version + 1)}
+      onStartOver={() => setSession((s) => ({ ...s, version: s.version + 1 }))}
     />
   );
 }
