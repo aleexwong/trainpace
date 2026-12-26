@@ -100,8 +100,9 @@ export default function Privacy() {
             </p>
             <ul className="list-disc list-inside text-gray-700 mb-4 space-y-2">
               <li>
-                <strong>GPX file content</strong> - Stored securely in Firebase
-                Cloud Storage
+                <strong>GPX file content</strong> - GPX files you upload while
+                signed in are stored in Firebase Cloud Storage. Anyone with a
+                route's link can view it and download the file.
               </li>
               <li>
                 <strong>Route metadata</strong> - Elevation data, distance,
@@ -211,16 +212,16 @@ export default function Privacy() {
                 TrainPace is encrypted using HTTPS/TLS
               </li>
               <li>
-                <strong>Firebase Security Rules</strong> - GPX files and user
-                data are protected by Firebase security rules
+                <strong>Firebase Security Rules</strong> - User data is
+                protected by Firebase security rules
               </li>
               <li>
                 <strong>Authentication</strong> - Passwords are hashed and
                 managed by Firebase Auth (we never store plain-text passwords)
               </li>
               <li>
-                <strong>Access controls</strong> - Only you can access your
-                uploaded GPX files and saved routes
+                <strong>Access controls</strong> - Anyone with a route's link
+                can view it and download the file
               </li>
             </ul>
             <p className="text-gray-700 leading-normal">

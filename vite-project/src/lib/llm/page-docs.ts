@@ -1241,7 +1241,7 @@ function privacyBlocks(): DocBlock[] {
       items: [
         "The Training Pace Calculator and Fuel Planner work without an account, and no data is stored for visitors who are not signed in.",
         "Signing in creates an account through Firebase Authentication (email address and name).",
-        "GPX files you upload while signed in are stored in Firebase Cloud Storage, and only you can access them.",
+        "GPX files you upload while signed in are stored in Firebase Cloud Storage. Anyone with a route's link can view it and download the file.",
         "Google Analytics measures how the site is used; Mapbox draws course maps; Vercel hosts the site.",
         "TrainPace does not sell personal data or share it with advertisers. You can ask for a copy of your data or for its deletion.",
       ],
