@@ -20,14 +20,9 @@ export function LoginButton() {
 
       // Handle redirect after login
       const returnTo = searchParams.get("returnTo");
-      const savePlan = searchParams.get("savePlan");
 
       if (returnTo && isValidRedirect(returnTo)) {
-        if (savePlan) {
-          navigate(`${returnTo}?savePlan=true`);
-        } else {
-          navigate(returnTo);
-        }
+        navigate(returnTo);
       }
       // Otherwise stay on current page
     } catch (error) {
