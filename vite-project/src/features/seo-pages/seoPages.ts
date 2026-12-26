@@ -80,6 +80,48 @@ export const calculatorSeoPages: SeoPageConfig[] = [
     },
   },
   {
+    id: generatePageId('pace', '200m-interval-pace'),
+    slug: '200m-interval-pace',
+    tool: 'pace',
+    path: '/calculator/200m-interval-pace',
+    title: '200m Interval Pace and Track Splits | TrainPace',
+    description:
+      'Convert kilometre or mile pace to a 200m track split. See worked examples and learn how to keep short repetitions smooth and consistent.',
+    h1: '200m Interval Pace and Track Splits',
+    intro:
+      'A 200m repetition is half a lap in lane one of a standard 400m track. Short reps can be used for relaxed turnover or faster repetition work. Use the pace and recovery called for by your workout, and check the split after each rep instead of chasing instant GPS pace.',
+    bullets: [
+      'Multiply seconds per kilometre by 0.2. At 4:00/km, a 200m repetition takes 48 seconds; at 5:00/km, it takes 60 seconds.',
+      'For mile pace, multiply seconds per mile by 200 / 1609.344. At 8:00/mile, 200m takes about 60 seconds.',
+      'Use the marked 200m start and finish for your lane on a track, or use a measured stretch with clear endpoints.',
+      'Warm up first and aim for a relaxed stride and consistent times across repetitions.',
+    ],
+    cta: { href: '/calculator', label: 'Find Training Paces for 200m Repeats' },
+    faq: [
+      {
+        question: 'What is a 200m split at 4:30 per kilometre?',
+        answer: '4:30 per kilometre is 270 seconds per kilometre. Multiply by 0.2 to get 54 seconds for 200m.',
+      },
+      {
+        question: 'Why does my watch pace jump during a 200m repeat?',
+        answer: 'Instant GPS pace can lag as you speed up and fluctuate on bends. For a measured 200m rep, use elapsed time between the marks to check your split.',
+      },
+      {
+        question: 'How should I recover between 200m repetitions?',
+        answer: 'Use the recovery set by your session. When the goal is relaxed speed and good form, take enough recovery to start the next rep smoothly. For a session with short jog recoveries, start at a pace you can repeat under those conditions.',
+      },
+    ],
+    howTo: {
+      name: 'How to time a 200m repetition',
+      description: 'Convert a prescribed pace to a time you can check at the finish mark.',
+      steps: [
+        { name: 'Choose the pace', text: 'Use your workout instructions and a recent race result to choose a training pace.' },
+        { name: 'Convert the pace', text: 'Multiply seconds per kilometre by 0.2 and round to the nearest second.' },
+        { name: 'Time the rep', text: 'Use the lap button at the measured start and finish, then compare elapsed time with the target.' },
+      ],
+    },
+  },
+  {
     id: generatePageId('pace', '400m-interval-pace'),
     slug: '400m-interval-pace',
     tool: 'pace',
@@ -166,6 +208,48 @@ export const calculatorSeoPages: SeoPageConfig[] = [
         { name: 'Choose the effort', text: 'Use a recent race result and your workout instructions to select an appropriate training pace.' },
         { name: 'Calculate the target', text: 'Multiply seconds per kilometre by 0.8 for the full repetition and by 0.4 for each lap.' },
         { name: 'Run evenly', text: 'Check the first lap, avoid banking time, and keep the prescribed recovery between repetitions.' },
+      ],
+    },
+  },
+  {
+    id: generatePageId('pace', '1k-interval-pace'),
+    slug: '1k-interval-pace',
+    tool: 'pace',
+    path: '/calculator/1k-interval-pace',
+    title: '1K Interval Pace and 1000m Track Splits | TrainPace',
+    description:
+      'Find 1000m interval splits from kilometre or mile pace. Work out 400m and 800m checkpoints and learn how to pace a set of 1K repeats.',
+    h1: '1K Interval Pace and 1000m Track Splits',
+    intro:
+      'A 1K repetition is 1000m, or two and a half laps in lane one of a standard 400m track. Use a 400m checkpoint to catch an overly fast start, then aim for repeatable effort across the set.',
+    bullets: [
+      'Your min/km pace is your 1K split. At 4:00/km, aim to pass 400m in 1:36 and 800m in 3:12, then finish in 4:00.',
+      'Divide seconds per mile by 1.609344 to get seconds per kilometre. At 8:00/mile, a 1K rep takes about 4:58.',
+      'Use a measured 1K route or mark 1000m on the track. With a common finish line, start 200m before it and run two more laps after passing it the first time.',
+      'A threshold set with short recoveries and an interval set with longer recoveries can both use 1K repetitions at different paces.',
+    ],
+    cta: { href: '/calculator', label: 'Find Training Paces for 1K Repeats' },
+    faq: [
+      {
+        question: 'What are the track checkpoints for a 4:30 1K?',
+        answer: 'For a 4:30 repetition, the even checkpoints are 1:48 at 400m and 3:36 at 800m. The final 200m takes 54 seconds.',
+      },
+      {
+        question: 'Should I run 1K intervals at 5K pace?',
+        answer: 'Current 5K pace can be a starting point for some 5K-specific sessions. Threshold sessions usually call for a slower pace. Use the prescribed effort and recovery, and back off if the early reps leave you unable to hold pace through the set.',
+      },
+      {
+        question: 'How do I pace 1K repeats on a hilly route?',
+        answer: 'Run by the intended effort when the hill makes even splits impractical. Use the same stretch for each repetition if you want to compare times, or move to a flatter route for a session with strict pace targets.',
+      },
+    ],
+    howTo: {
+      name: 'How to pace 1K repetitions',
+      description: 'Set a kilometre target and use checkpoints to keep the work even.',
+      steps: [
+        { name: 'Match the session', text: 'Use recent race fitness and the purpose of the workout to choose a target pace.' },
+        { name: 'Set checkpoints', text: 'Multiply your target seconds per kilometre by 0.4 and 0.8 for the 400m and 800m marks.' },
+        { name: 'Adjust across the set', text: 'Check the first rep and adjust the target if you cannot repeat it with the planned recovery.' },
       ],
     },
   },
@@ -668,6 +752,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       'Use interval/threshold targets',
     ],
     cta: { href: '/calculator', label: 'Calculate Your Training Paces' },
+    initialInputs: { distance: '5', minutes: '19', seconds: '59' },
   },
   {
     id: generatePageId('pace', 'sub-90-half-marathon-pace'),
@@ -686,6 +771,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       'Keep easy days truly easy',
     ],
     cta: { href: '/calculator', label: 'Calculate Training Paces' },
+    initialInputs: { distance: '21.0975', hours: '1', minutes: '29', seconds: '59' },
   },
   {
     id: generatePageId('pace', 'sub-4-marathon-pace'),
@@ -704,6 +790,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       'Fueling and course planning',
     ],
     cta: { href: '/calculator', label: 'Calculate Training Paces' },
+    initialInputs: { distance: '42.195', hours: '3', minutes: '59', seconds: '59' },
   },
 
   // ==========================================================================
@@ -726,7 +813,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       'Pacing strategy and fueling tips',
     ],
     cta: { href: '/calculator', label: 'Calculate Sub-3 Training Paces' },
-    initialInputs: { distance: '42.195' },
+    initialInputs: { distance: '42.195', hours: '2', minutes: '59', seconds: '59' },
     faq: [
       {
         question: 'What pace do I need to run sub-3?',
@@ -1209,9 +1296,9 @@ export const calculatorSeoPages: SeoPageConfig[] = [
     slug: 'sub-2-30-half-marathon-pace',
     tool: 'pace',
     path: '/calculator/sub-2-30-half-marathon-pace',
-    title: 'Sub-2:30 Half Marathon Pace - Training Plan + Tips',
+    title: '2:30 Half Marathon Pace Chart: Sub-2:30 Pace & Splits',
     description:
-      'Sub-2:30 half marathon pace guide. Required pace is 7:07/km (11:27/mi). Training tips for completing your first half marathon strong.',
+      'A 2:30 half marathon is 7:07/km (11:27/mi). See the pace chart for 2:10 to 2:50 finishes, 5 km splits, and training tips for breaking 2:30.',
     h1: 'Sub-2:30 Half Marathon Pace',
     intro:
       'Breaking 2:30 requires 7:07/km (11:27/mi) pace. This is a realistic first half marathon goal.',
@@ -2959,8 +3046,10 @@ export const calculatorSeoPageMap = new Map(
 /** Practical guides linked from every calculator landing page. */
 export const paceGuideLinks = [
   'recovery-run-pace',
+  '200m-interval-pace',
   '400m-interval-pace',
   '800m-interval-pace',
+  '1k-interval-pace',
   'negative-split-marathon',
 ].map((slug) => {
   const page = calculatorSeoPageMap.get(slug)!;
@@ -3086,7 +3175,7 @@ export const planSeoPages: SeoPageConfig[] = [
     ],
     cta: { href: '/plan', label: 'Build My Half Marathon Plan' },
     faq: [
-      { question: 'How long is a half marathon training plan?', answer: 'The TrainPace builder makes 12 weeks for beginners, 14 for intermediate runners, and 16 for advanced runners. Higher levels get longer plans because they build to higher volume. A closer race date shortens the plan to fit.' },
+      { question: 'How long is a half marathon training plan?', answer: 'The TrainPace builder makes 12 weeks for beginners, 14 for intermediate runners, and 16 for advanced runners. Higher levels get longer plans because they build to higher volume. A closer race date shortens the plan to fit. To get 16 weeks at any level, use the 16-week half marathon plan page.' },
       { question: 'What is a good half marathon time for a beginner?', answer: 'A realistic half marathon time for a first-timer is 2:00–2:30. With a 12–16 week training plan, beginners often target a sub-2:30 finish. Using the VDOT Calculator with a recent 5K or 10K time gives you an accurate half marathon prediction and appropriate training paces.' },
       { question: 'How many kilometers per week should I run for a half marathon?', answer: 'In the TrainPace builder, with 4 running days, beginners start near 27 km a week and peak near 46 km; intermediate runners go from about 40 to 62 km; advanced runners from about 53 to 82 km. More running days add volume. Every 4th week is a lighter recovery week.' },
     ],
@@ -3383,20 +3472,21 @@ export const planSeoPages: SeoPageConfig[] = [
     intro:
       'A 16-week runway leaves room to establish a sustainable routine before race-specific work. Use the opening weeks to build consistency and see how you recover from longer runs. Later, add some half-marathon effort and practise fueling on the same kind of terrain you expect on race day.',
     bullets: [
-      'Weeks 1–4: Start with the frequency and weekly mileage you can already sustain. Make the spacing between harder days part of the plan.',
-      'Weeks 5–8: Build the long run as recovery allows. Hold steady for a week if soreness or fatigue is accumulating.',
-      'Weeks 9–13: Try a controlled race-specific workout, such as 3 × 10 minutes at expected half-marathon effort with easy jogging between efforts. Leave the next run easy.',
+      'Weeks 1–5: Start with the frequency and weekly mileage you can already sustain. Make the spacing between harder days part of the plan.',
+      'Weeks 6–9: Build the long run as recovery allows. Hold steady for a week if soreness or fatigue is accumulating.',
+      'Weeks 10–13: Try a controlled race-specific workout, such as 3 × 10 minutes at expected half-marathon effort with easy jogging between efforts. Leave the next run easy.',
       'Weeks 14–16: Finish your longest remaining outings early in this block, then reduce volume as race day nears. Keep any brief race-pace work comfortable.',
     ],
-    cta: { href: '/plan', label: 'Build a Half Marathon Plan' },
+    initialInputs: { weeks: 16 },
+    cta: { href: '/plan/16-week-half-marathon-training-plan', label: 'Build a Half Marathon Plan' },
     faq: [
       {
         question: 'Can I use 16 weeks if I am a beginner?',
-        answer: 'Yes. You can spend the first few weeks building a comfortable running routine and use the generator for the remaining race-specific block. Choose the fitness level that matches your current mileage and running experience.',
+        answer: 'Yes. The plan builder on this page makes a 16-week half marathon plan for every fitness level. Choose the level that matches your current mileage and running experience.',
       },
       {
         question: 'Why is my generated plan shorter than 16 weeks?',
-        answer: 'The TrainPace half marathon generator caps Beginner at 12 weeks, Intermediate at 14, and Advanced at 16. It also limits the plan to the calendar weeks available before race day. Use any time before the generated block for easy base mileage.',
+        answer: 'Your race is less than 16 full weeks away. The plan starts on the next Monday and is shortened to fit the weeks left before race day. Pick a later race to get all 16 weeks.',
       },
       {
         question: 'Do I need to run 21.1 km before race day?',
@@ -3629,6 +3719,15 @@ const seoPageById = new Map(getAllSeoPages().map((p) => [p.id, p]));
 export const goalPaceLinks = calculatorSeoPages
   .filter((p) => p.slug.startsWith('sub-'))
   .map(toLink);
+
+/** Distance and workout calculators (5K, easy, threshold...), listed on the /calculator hub. */
+export const paceToolLinks = calculatorSeoPages
+  .filter((p) => !p.slug.startsWith('sub-') && !comparisonLinks.some((c) => c.path === p.path))
+  .map(toLink);
+
+/** Guides listed on the /fuel and /elevation-finder hubs. */
+export const fuelGuideLinks = fuelSeoPages.map(toLink);
+export const elevationGuideLinks = elevationGuideSeoPages.map(toLink);
 
 /** Every plan landing page, listed on the /plan hub. */
 export const planGuideLinks = planSeoPages.map(toLink);

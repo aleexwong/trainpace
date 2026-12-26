@@ -10,6 +10,8 @@ import { FuelPlannerV2 } from "@/features/fuel";
 import { RACE_SETTINGS, type RaceType } from "@/features/fuel/types";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useTrainingGoals, goalToFuelInputs } from "@/features/goals";
+import { fuelGuideLinks } from "@/features/seo-pages/seoPages";
+import { SeoLinkList } from "@/components/seo/SeoLinkList";
 
 export default function FuelPlannerPage() {
   const { user } = useAuth();
@@ -33,7 +35,14 @@ export default function FuelPlannerPage() {
       ? goalToFuelInputs(goals.goalRace)
       : undefined);
 
-  return <FuelPlannerV2 initialInputs={initialInputs} />;
+  return (
+    <>
+      <FuelPlannerV2 initialInputs={initialInputs} />
+      <section className="px-4 sm:px-6 py-12">
+        <SeoLinkList title="Fueling guides" links={fuelGuideLinks} className="max-w-4xl mx-auto" />
+      </section>
+    </>
+  );
 }
 
 function fuelInputsFromParams(params: URLSearchParams) {

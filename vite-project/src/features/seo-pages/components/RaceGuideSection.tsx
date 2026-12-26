@@ -43,8 +43,11 @@ export function RaceGuideSection({ guide }: RaceGuideSectionProps) {
               <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-gray-900">
                 {guide.name}
               </h2>
-              <p className="mt-2 text-gray-700">
-                {guide.city}, {guide.country} · usually {guide.month}
+              <p className="mt-2 flex flex-wrap gap-x-4 text-gray-700">
+                <span>
+                  {guide.city}, {guide.country}
+                </span>
+                <span>Usually in {guide.month}</span>
               </p>
             </div>
             <a

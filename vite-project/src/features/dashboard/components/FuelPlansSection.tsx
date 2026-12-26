@@ -82,8 +82,8 @@ export function FuelPlansSection({
           {fuelPlans.length} fuel plan
           {fuelPlans.length !== 1 ? "s" : ""} saved
           {totalPages > 1 && (
-            <span className="text-gray-400 ml-2">
-              • Page {currentPage} of {totalPages}
+            <span className="text-gray-400 ml-4">
+              Page {currentPage} of {totalPages}
             </span>
           )}
         </div>

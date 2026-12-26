@@ -96,7 +96,7 @@ export function SplitsTable({ segments, basePaceMinPerKm }: SplitsTableProps) {
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-gray-500 bg-gray-50">
+            <tr className="text-left text-xs text-gray-500 bg-gray-50">
               <th className="px-4 py-2 font-medium">Segment</th>
               <th className="px-4 py-2 font-medium">Grade</th>
               <th className="px-4 py-2 font-medium">Elev Δ</th>
@@ -120,7 +120,7 @@ export function SplitsTable({ segments, basePaceMinPerKm }: SplitsTableProps) {
                     <td className="px-4 py-2">
                       <div className="flex items-center gap-2 font-medium text-gray-800">
                         <TypeIcon type={seg.type} />
-                        KM {formatSplitKm(seg.startDistance)}–
+                        km {formatSplitKm(seg.startDistance)}–
                         {formatSplitKm(seg.endDistance)}
                       </div>
                     </td>
@@ -183,7 +183,7 @@ export function SplitsTable({ segments, basePaceMinPerKm }: SplitsTableProps) {
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2 font-medium text-gray-800">
                   <TypeIcon type={seg.type} />
-                  KM {formatSplitKm(seg.startDistance)}–{formatSplitKm(seg.endDistance)}
+                  km {formatSplitKm(seg.startDistance)}–{formatSplitKm(seg.endDistance)}
                 </div>
                 <div className="text-right">
                   <div className="font-bold text-gray-800">
@@ -196,7 +196,6 @@ export function SplitsTable({ segments, basePaceMinPerKm }: SplitsTableProps) {
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
                 <span>{seg.grade.toFixed(1)}%</span>
-                <span>·</span>
                 <span>{elevDelta(seg)}</span>
                 <Badge className={DIFFICULTY_BADGE[seg.challengeRating]}>
                   {seg.challengeRating}

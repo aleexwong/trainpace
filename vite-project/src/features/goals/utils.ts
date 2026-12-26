@@ -93,9 +93,9 @@ export function goalToFuelInputs(entry: RaceEntry): {
   };
 }
 
-/** Short display label, e.g. "Marathon · 3:30:00". */
+/** Short display label, e.g. "Marathon in 3:30:00". */
 export function formatRaceLabel(entry: RaceEntry): string {
-  return `${entry.distanceName} · ${secondsToTimeString(entry.totalSeconds)}`;
+  return `${entry.distanceName} in ${secondsToTimeString(entry.totalSeconds)}`;
 }
 
 /** Map an arbitrary race distance to the Training Plan's GoalRace enum. */

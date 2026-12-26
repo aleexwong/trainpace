@@ -152,24 +152,21 @@ export function GelStopsPanel({ plan }: GelStopsPanelProps) {
                     key={`${s.reason}-${s.km}`}
                     className="flex items-center justify-between rounded-md bg-white px-2 py-1 border border-gray-200"
                   >
-                    <span>
+                    <span className="flex flex-wrap gap-x-3">
                       <span className="font-medium">{gelStopName(i, s.reason)}</span>
-                      {" · "}
                       <span className="font-display tabular-nums">{s.km.toFixed(1)} km</span>
                       {plan.pace && (
                         <span className="text-gray-500">
-                          {" · about "}
-                          {formatClock(s.km * plan.pace)}
+                          about {formatClock(s.km * plan.pace)}
                         </span>
                       )}
                       {s.reason === "climb" && (
                         <span className="text-gray-500">
-                          {" · before a "}
-                          {s.climbGainM} m climb
+                          before a {s.climbGainM} m climb
                         </span>
                       )}
                       {s.reason === "custom" && (
-                        <span className="text-gray-500"> · added by you</span>
+                        <span className="text-gray-500">added by you</span>
                       )}
                     </span>
                     <button

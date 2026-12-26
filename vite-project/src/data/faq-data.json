@@ -19,7 +19,7 @@
         {
           "id": "data-privacy",
           "question": "How is my data handled?",
-          "answer": "Your privacy matters. GPX files are only stored in Firebase if you're logged in and are linked securely to your account. We don't sell, share, or analyze your personal data. Anonymous routes can be shared via secure links without exposing your identity.",
+          "answer": "Your privacy matters. GPX files are only stored in Firebase if you're logged in and are linked securely to your account. We don't sell, share, or analyze your personal data. Anyone with a route's link can view it and download the file.",
           "emoji": "🔒"
         },
         {
@@ -79,7 +79,13 @@
         {
           "id": "supported-file-types",
           "question": "What file formats are supported?",
-          "answer": "Currently only GPX (.gpx) files are supported — the standard format exported by GPS devices and apps like Strava, Garmin Connect, COROS, Suunto, Wahoo, and most running platforms. TCX and FIT file support may be added in the future based on user demand.",
+          "answer": "For upload, only GPX (.gpx) files are supported — the standard format exported by GPS devices and apps like Strava, Garmin Connect, COROS, Suunto, Wahoo, and most running platforms. For download, you can save a route as GPX, or as a FIT course for Garmin watches.",
+          "emoji": "⌚"
+        },
+        {
+          "id": "watch-gel-stops",
+          "question": "Can I put a route on my watch with gel alerts?",
+          "answer": "Yes. After the analysis, click Download GPX. You can add gel stops: one every few minutes at your pace, and one about 1 km before each big climb. You can remove any stop or add your own. Download the file as GPX (for any watch app) or as a FIT course (Garmin only, with the gel icon). On a Garmin watch, each stop becomes a course point, and the watch alerts you as you get close. The dialog also has short steps for Garmin, COROS, Suunto and Apple Watch.",
           "emoji": "⌚"
         },
         {
@@ -205,7 +211,7 @@
         {
           "id": "firebase-storage",
           "question": "Where are my GPX files stored?",
-          "answer": "Uploaded GPX files are stored in Firebase Cloud Storage with secure access controls. Small files (under 1MB) also cache content directly in Firestore for faster loading. All data is linked to your Firebase Auth user ID, ensuring only you can access, modify, or delete your uploaded routes.",
+          "answer": "GPX files you upload while signed in are stored in Firebase Cloud Storage. Anyone with a route's link can view it and download the file. Small files (under 1MB) also cache content directly in Firestore for faster loading. All data is linked to your Firebase Auth user ID, ensuring only you can modify or delete your uploaded routes.",
           "emoji": "☁️"
         },
         {

@@ -30,12 +30,16 @@ jobs:
       # Vitest unit tests (plan schedule, GPX parsing and export, elevation,
       # difficulty). The GPX export tests validate against the GPX 1.1 schema.
       - name: Unit tests
-        run: npm run test:unit
+        id: unit
+        run: npm run test:unit -- --reporter=default --reporter=github-actions --reporter=json --outputFile.json=reports/unit.json
 
       # Runs every Firestore query the app makes against firestore.rules in
       # the emulator. A query the rules deny fails at run time with no build
       # error; this is what broke "Delete Account" for every user (#134).
       - name: Firestore rules tests
+        id: rules
+        env:
+          VITEST_ARGS: --reporter=default --reporter=github-actions --reporter=json --outputFile.json=reports/rules.json
         run: npm run test:rules
 
       # Restores prior Vite prebundles before tests; new prebundles are saved
@@ -67,12 +71,24 @@ jobs:
         run: npx playwright install-deps chromium
 
       - name: Run E2E tests
+        id: e2e
         # SEO E2E checks inspect prerendered HTML and generated discovery files.
         # Build first so a clean checkout has production output to validate.
         # The existing dev-server browser tests still run unchanged.
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: reports/e2e.json
         run: |
           npm run build
-          npx playwright test
+          npx playwright test --reporter=html,json
+
+      # Shown on the run's Summary page, so each PR keeps a history of results.
+      - name: Write test summary
+        if: ${{ !cancelled() }}
+        env:
+          UNIT_OUTCOME: ${{ steps.unit.outcome }}
+          RULES_OUTCOME: ${{ steps.rules.outcome }}
+          E2E_OUTCOME: ${{ steps.e2e.outcome }}
+        run: node scripts/testSummary.mjs >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4

@@ -43,9 +43,6 @@ export function WeekCard({ week, isCurrent = false, defaultOpen, progress, idSuf
         isCurrent ? "border-emerald-400 ring-2 ring-emerald-200" : "border-slate-200"
       )}
     >
-      {/* Phase-colored rail */}
-      <div className="w-1.5 flex-shrink-0" style={{ backgroundColor: phaseMeta.bg }} />
-
       <div className="flex-1 min-w-0">
         {/* Week header */}
         <button
@@ -72,7 +69,7 @@ export function WeekCard({ week, isCurrent = false, defaultOpen, progress, idSuf
               </span>
               {isCurrent && (
                 <span className="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white whitespace-nowrap">
-                  THIS WEEK
+                  This Week
                 </span>
               )}
             </div>
@@ -142,7 +139,7 @@ export function WeekCard({ week, isCurrent = false, defaultOpen, progress, idSuf
                     )}
                   >
                     <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                      <span className="text-[10px] font-bold text-slate-400">
                         {day}
                       </span>
                       <div className="flex items-center gap-2">

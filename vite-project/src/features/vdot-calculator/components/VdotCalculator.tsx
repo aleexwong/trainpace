@@ -105,7 +105,7 @@ export function VdotCalculator({ initialInputs, autoCalculate }: VdotCalculatorP
                 <div>
                   <h1 className="text-lg font-bold text-gray-900">VDOT Dashboard</h1>
                   <p className="text-xs text-gray-500">
-                    {inputs.distanceName} &middot; {(() => { const h = parseInt(inputs.hours || "0"); const m = parseInt(inputs.minutes || "0"); const s = parseInt(inputs.seconds || "0"); const parts = []; if (h > 0) parts.push(`${h}h`); if (m > 0) parts.push(`${m}m`); if (s > 0) parts.push(`${s}s`); return parts.join(" "); })()}
+                    {inputs.distanceName} in {(() => { const h = parseInt(inputs.hours || "0"); const m = parseInt(inputs.minutes || "0"); const s = parseInt(inputs.seconds || "0"); const parts = []; if (h > 0) parts.push(`${h}h`); if (m > 0) parts.push(`${m}m`); if (s > 0) parts.push(`${s}s`); return parts.join(" "); })()}
                   </p>
                 </div>
               </div>
@@ -183,7 +183,7 @@ export function VdotCalculator({ initialInputs, autoCalculate }: VdotCalculatorP
               {history.length > 0 && (
                 <div className="px-1">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                    <p className="text-xs font-semibold text-gray-400">
                       Recent Calculations
                     </p>
                     <button

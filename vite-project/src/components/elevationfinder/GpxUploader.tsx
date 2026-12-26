@@ -35,7 +35,7 @@ interface GpxUploaderProps {
   onFileParsed: (
     gpxText: string,
     filename: string,
-    fileUrl: string,
+    fileUrl: string | null, // null for guests: analyzed but not saved
     docId: string | null,
     displayPoints?: Array<{ lat: number; lng: number; ele?: number }>,
     displayUrl?: string // Optional: URL for displaying the GPX file
@@ -247,6 +247,18 @@ export default function GpxUploader({
     return `${user?.uid}_${timestamp}_${randomString}_${sanitized}`;
   };
 
+  // A file that passes the XML checks can still hold no usable points
+  // (e.g. waypoints only).
+  const parseRoute = (content: string, name: string) => {
+    try {
+      return processGPXUpload(content, name);
+    } catch {
+      throw new Error(
+        "This GPX file has no track or route points. Export the route as a track or route and try again."
+      );
+    }
+  };
+
   // 🚀 UPDATED: Upload file to Firebase Storage with optimized caching setup
   const uploadToFirebase = async (
     file: File,
@@ -258,17 +270,9 @@ export default function GpxUploader({
     docId: string; // Return docId for immediate caching
     displayUrl: string; // Pretty /elevationfinder/{slug}-{shortId} path
   }> => {
-    // Parse before anything is stored. A file that passes the XML checks can
-    // still hold no usable points (e.g. waypoints only); failing here keeps it
-    // out of Storage instead of leaving a file with no route document.
-    let processed: ReturnType<typeof processGPXUpload>;
-    try {
-      processed = processGPXUpload(content, file.name);
-    } catch {
-      throw new Error(
-        "This GPX file has no track or route points. Export the route as a track or route and try again."
-      );
-    }
+    // Parse before anything is stored, so a file with no usable points never
+    // leaves a file in Storage with no route document.
+    const processed = parseRoute(content, file.name);
 
     const safeFilename = generateSafeFilename(file.name);
     const storageRef = ref(storage, `gpx_files/${safeFilename}`);
@@ -515,15 +519,6 @@ export default function GpxUploader({
   const handleFile = async (file: File) => {
     setUploadError(null);
     currentFileName.current = file.name;
-    if (!user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to upload files.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     if (rateLimitExceeded) {
       toast({
         title: "Rate Limit Exceeded",
@@ -564,6 +559,15 @@ export default function GpxUploader({
       }
 
       setUploadProgress(30);
+
+      // Guests get the analysis only: nothing goes to Storage or Firestore.
+      if (!user) {
+        const { displayPoints } = parseRoute(content, file.name);
+        onFileParsed(content, file.name, null, null, displayPoints);
+        setIsUploading(false);
+        setUploadProgress(0);
+        return;
+      }
 
       // Generate file hash
       const fileHash = await generateFileHash(content);
@@ -620,7 +624,7 @@ export default function GpxUploader({
     if (file) handleFile(file);
   };
 
-  const isDisabled = isUploading || rateLimitExceeded || !user;
+  const isDisabled = isUploading || rateLimitExceeded;
 
   return (
     <div className="relative">
@@ -680,36 +684,12 @@ export default function GpxUploader({
         </div>
       )}
 
-      {/* Guests can't upload, so lead with what they can do: the free sample.
-          Signed-out visitors get no dropzone at all rather than a disabled one
-          dominating the screen. */}
-      {!user && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-left">
-          <p className="font-semibold text-gray-900">See a full analysis before you sign up</p>
-          <p className="mt-1 text-sm text-gray-700">
-            Open the free {SAMPLE_ROUTE.name} sample, or log in to analyze your own GPX file.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link
-              to={SAMPLE_ROUTE.path}
-              className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
-            >
-              Try the {SAMPLE_ROUTE.name} sample
-            </Link>
-            <Link
-              to={`/login?returnTo=${encodeURIComponent(location.pathname)}`}
-              className="rounded-lg border border-emerald-700 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
-              data-testid="uploader-login"
-            >
-              Log in to upload your GPX
-            </Link>
-          </div>
-        </div>
-      )}
-
-      {user && (<>
+      {/* The invisible file input fills this box only, so the guest links
+          below stay clickable. */}
+      <div className="relative">
       <input
         type="file"
+        aria-label="Upload a GPX file"
         accept={allowedFileTypes.join(",")}
         onChange={handleInputChange}
         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
@@ -797,27 +777,49 @@ export default function GpxUploader({
           {/* Limits info */}
           <div className="flex flex-col items-center space-y-1 text-xs text-gray-400">
             <div className="bg-gray-50 px-3 py-1 rounded-full">
-              Max {maxFileSize}MB • {allowedFileTypes.join(", ")} files
+              {allowedFileTypes.join(", ")} files up to {maxFileSize}MB
             </div>
             <div className="text-xs text-gray-600 max-w-sm">
-              Each upload gets its own link. Anyone with that link can view the
-              analysis and download the GPX, which can show where a run starts.
+              {user
+                ? "Each upload gets its own link. Anyone with that link can view the analysis and download the GPX, which can show where a run starts."
+                : "No account needed. Log in first if you want to save the route and get a link to share."}
             </div>
             {user && (
-              <div className="text-xs text-gray-500">
-                Today: {uploadsToday}/{maxUploadsPerDay} • This hour:{" "}
-                {uploadsThisHour}/{maxUploadsPerHour}
+              <div className="flex flex-wrap justify-center gap-x-4 text-xs text-gray-500">
+                <span>
+                  Today: {uploadsToday}/{maxUploadsPerDay}
+                </span>
+                <span>
+                  This hour: {uploadsThisHour}/{maxUploadsPerHour}
+                </span>
               </div>
             )}
           </div>
         </div>
+      </div>
       </div>
       {uploadError && (
         <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-left text-sm text-red-700">
           {uploadError}
         </p>
       )}
-      </>)}
+      {!user && (
+        <p className="mt-3 text-center text-sm text-gray-700">
+          No file handy?{" "}
+          <Link to={SAMPLE_ROUTE.path} className="font-semibold text-emerald-800 underline">
+            Try the {SAMPLE_ROUTE.name} sample
+          </Link>{" "}
+          or{" "}
+          <Link
+            to={`/login?returnTo=${encodeURIComponent(location.pathname)}`}
+            className="font-semibold text-emerald-800 underline"
+            data-testid="uploader-login"
+          >
+            log in to save routes
+          </Link>
+          .
+        </p>
+      )}
     </div>
   );
 }

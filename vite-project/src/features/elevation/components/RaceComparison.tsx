@@ -132,7 +132,7 @@ export function RaceComparison({ insights }: RaceComparisonProps) {
           <div className="w-px bg-gray-200 self-stretch" aria-hidden="true" />
           <StatColumn
             title={race.name}
-            subtitle={`${race.city} · ${race.distanceKm.toFixed(1)} km`}
+            subtitle={`${race.distanceKm.toFixed(1)} km in ${race.city}`}
             climbPerKm={race.climbPerKm}
             netDropPerKm={race.netDropPerKm}
           />

@@ -55,7 +55,6 @@ export function CumulativeGainChart({ points }: { points: ProfilePoint[] }) {
           borderColor: "rgb(220, 38, 38)",
           backgroundColor: "rgba(220, 38, 38, 0.12)",
           fill: true,
-          tension: 0.3,
           pointRadius: 0,
           pointHoverRadius: 5,
           borderWidth: 2,

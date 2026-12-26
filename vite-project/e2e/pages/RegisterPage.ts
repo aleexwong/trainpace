@@ -8,6 +8,7 @@ export class RegisterPage {
   readonly submitButton: Locator;
   readonly googleButton: Locator;
   readonly heading: Locator;
+  readonly signInLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -19,6 +20,7 @@ export class RegisterPage {
       name: "Continue with Google",
     });
     this.heading = page.getByRole("heading", { name: "Create an Account" });
+    this.signInLink = page.getByRole("link", { name: "Sign in", exact: true });
   }
 
   async goto() {

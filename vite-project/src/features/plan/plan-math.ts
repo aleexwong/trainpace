@@ -379,7 +379,8 @@ export function generateTrainingPlan(inputs: PlanGeneratorInputs, now: Date = ne
   const firstMonday = addDays(today, (8 - today.getDay()) % 7);
   const raceMonday = weekStartMonday(raceDate, 1, 1);
   const availableWeeks = Math.round(calendarDaysBetween(firstMonday, raceMonday) / 7) + 1;
-  const totalWeeks = Math.min(PLAN_WEEKS[goalRace][currentFitness], availableWeeks);
+  const fullWeeks = Math.max(PLAN_WEEKS[goalRace][currentFitness], inputs.minWeeks ?? 0);
+  const totalWeeks = Math.min(fullWeeks, availableWeeks);
   const sortedDays = [...new Set(availableDays)].sort((a, b) => DAY_OFFSET[a] - DAY_OFFSET[b]);
   const raceDay = (Object.keys(DAY_OFFSET) as RunDay[])[(raceDateNoon(raceDate).getDay() + 6) % 7];
   const phases = buildPhaseMap(totalWeeks, goalRace);
@@ -409,7 +410,7 @@ export function generateTrainingPlan(inputs: PlanGeneratorInputs, now: Date = ne
       } else {
         // 10% rule progression, capped at peak
         const progressFraction =
-          (globalWeek - 1) / Math.max(1, PLAN_WEEKS[goalRace][currentFitness] - phases.filter((p) => p.phase === "Taper" || p.phase === "Race Week").reduce((s, p) => s + p.weeks, 0) - 1);
+          (globalWeek - 1) / Math.max(1, fullWeeks - phases.filter((p) => p.phase === "Taper" || p.phase === "Race Week").reduce((s, p) => s + p.weeks, 0) - 1);
         weeklyKm = Math.round(baseKm + (peakKm - baseKm) * Math.min(progressFraction, 1));
 
         // Every 4th week is a recovery week (drop to 80% of previous)

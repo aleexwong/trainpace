@@ -46,7 +46,7 @@ export function DistanceSelector({ selectedMeters, onSelect, error }: DistanceSe
       <div className="space-y-2">
         {DISTANCE_GROUPS.map((group) => (
           <div key={group.label} className="flex items-center gap-2">
-            <span className="text-xs font-medium text-gray-400 uppercase tracking-wider w-20 shrink-0">
+            <span className="text-xs font-medium text-gray-400 w-20 shrink-0">
               {group.label}
             </span>
             <div className="flex flex-wrap gap-1.5">

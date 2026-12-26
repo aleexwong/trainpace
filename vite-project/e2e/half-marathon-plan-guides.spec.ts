@@ -19,6 +19,18 @@ test("16-week half guide is linked from the hub and links to the 12-week guide",
   await expect(related.locator(`a[href="${sibling}"]`)).toBeVisible();
 });
 
+test("16-week half guide gives a beginner all 16 weeks", async ({ page }) => {
+  await page.goto(path);
+  await page.getByRole("button", { name: /Beginner/ }).click();
+  const raceDate = new Date();
+  raceDate.setDate(raceDate.getDate() + 20 * 7);
+  await page.locator('input[type="date"]').fill(raceDate.toISOString().split("T")[0]);
+  await page.getByRole("button", { name: /Generate My Plan/i }).click();
+  await expect(page.locator("[data-week]").first()).toBeVisible();
+  const draft = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  expect(draft).toMatch(/totalWeeks\W+16\b/);
+});
+
 test("16-week half guide is prerendered and discoverable", async () => {
   const canonical = `https://trainpace.com${path}`;
   const [html, markdown, sitemap, discovery] = await Promise.all([

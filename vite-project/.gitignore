@@ -30,5 +30,6 @@ cors.json
 # Playwright
 /test-results/
 /playwright-report/
+/reports/
 /blob-report/
 /playwright/.cache/

@@ -11,6 +11,12 @@ export default defineConfig({
     baseURL: "http://localhost:5173",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
+    // External hosts fail instantly. The Google Fonts stylesheet blocks the
+    // `load` event, so one hung third party can time out every page.goto().
+    // A test that needs an external response stubs it with page.route().
+    launchOptions: {
+      args: ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost"],
+    },
   },
   projects: [
     {

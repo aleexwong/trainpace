@@ -6,6 +6,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
+import { elevationGuideLinks } from "@/features/seo-pages/seoPages";
+import { SeoLinkList } from "@/components/seo/SeoLinkList";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/features/auth/AuthContext";
 import { getCurrentDocumentId, needsMigration } from "../config/routes";
@@ -95,7 +97,8 @@ export default function ElevationPage() {
   const sharePath = isSharedRoute ? urlDocId ?? null : uploadSlugPath;
 
   // Whether a route is currently loaded (controls uploader vs action buttons).
-  const hasRoute = isSharedRoute || !!uploadDocId;
+  // Guest uploads have no doc id, so go by the analysis itself.
+  const hasRoute = isSharedRoute || !!uploadState.analysisData;
   const rawAnalysisData = isSharedRoute
     ? sharedAnalysisData
     : uploadState.analysisData;
@@ -306,7 +309,7 @@ export default function ElevationPage() {
                 Upload New Route
               </Button>
 
-              <ShareButton path={sharePath ?? undefined} />
+              {sharePath && <ShareButton path={sharePath} />}
 
               <DownloadGpxButton
                 gpxText={originalGpxText}
@@ -444,6 +447,10 @@ export default function ElevationPage() {
               </div>
             </details>
           )}
+
+        {!urlDocId && (
+          <SeoLinkList title="Elevation and GPX guides" links={elevationGuideLinks} />
+        )}
       </div>
     </>
   );

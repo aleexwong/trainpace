@@ -10,6 +10,7 @@ import { useAuth } from "@/features/auth/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import ReactGA from "react-ga4";
+import { pendingSaveSignInUrl, storePendingSave } from "@/lib/pendingSave";
 import type { PaceInputs, PaceResults } from "../types";
 
 interface SavePlanParams {
@@ -18,6 +19,36 @@ interface SavePlanParams {
   planName?: string;
   notes?: string;
   raceDate?: string;
+}
+
+/** Document fields shared by a direct save and a guest's pending save. */
+function pacePlanFields({ inputs, results, planName, notes, raceDate }: SavePlanParams) {
+  const hours = inputs.hours ? parseInt(inputs.hours, 10) : 0;
+  const minutes = inputs.minutes ? parseInt(inputs.minutes, 10) : 0;
+  const seconds = inputs.seconds ? parseInt(inputs.seconds, 10) : 0;
+
+  return {
+    distance: parseFloat(inputs.distance),
+    units: inputs.units,
+    hours,
+    minutes,
+    seconds,
+    totalSeconds: hours * 3600 + minutes * 60 + seconds,
+    paceType: inputs.paceType,
+    planName: planName || null,
+    notes: notes || null,
+    raceDate: raceDate || null,
+    paces: {
+      race: results.race,
+      easy: results.easy,
+      tempo: results.tempo,
+      interval: results.interval,
+      maximum: results.maximum,
+      speed: results.speed,
+      xlong: results.xlong,
+      yasso: results.yasso,
+    },
+  };
 }
 
 interface UsePacePlanPersistenceReturn {
@@ -37,15 +68,14 @@ export function usePacePlanPersistence(): UsePacePlanPersistenceReturn {
 
   const saveForGuestRedirect = useCallback(
     (params: SavePlanParams) => {
-      const planData = {
-        inputs: params.inputs,
-        results: params.results,
-        planName: params.planName,
-        notes: params.notes,
-        raceDate: params.raceDate,
-      };
-
-      sessionStorage.setItem("pending_pace_plan", JSON.stringify(planData));
+      if (!storePendingSave("pace", pacePlanFields(params))) {
+        toast({
+          title: "Sign in before saving",
+          description: "Your browser blocked temporary storage, so we can't keep this plan while you sign in.",
+          variant: "destructive",
+        });
+        return;
+      }
 
       ReactGA.event({
         category: "Pace Calculator",
@@ -53,9 +83,9 @@ export function usePacePlanPersistence(): UsePacePlanPersistenceReturn {
         label: `${params.inputs.distance}${params.inputs.units}`,
       });
 
-      navigate("/register?returnTo=/pace-calculator&savePlan=true");
+      navigate(pendingSaveSignInUrl("pace"));
     },
-    [navigate]
+    [navigate, toast]
   );
 
   const saveToDashboard = useCallback(
@@ -68,36 +98,11 @@ export function usePacePlanPersistence(): UsePacePlanPersistenceReturn {
       setIsSaving(true);
 
       try {
-        const { inputs, results } = params;
-
-        // Convert time inputs to numbers for storage
-        const hours = inputs.hours ? parseInt(inputs.hours, 10) : 0;
-        const minutes = inputs.minutes ? parseInt(inputs.minutes, 10) : 0;
-        const seconds = inputs.seconds ? parseInt(inputs.seconds, 10) : 0;
-        const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+        const { inputs } = params;
 
         await addDoc(collection(db, "user_pace_plans"), {
+          ...pacePlanFields(params),
           userId: user.uid,
-          distance: parseFloat(inputs.distance),
-          units: inputs.units,
-          hours,
-          minutes,
-          seconds,
-          totalSeconds,
-          paceType: inputs.paceType,
-          planName: params.planName || null,
-          notes: params.notes || null,
-          raceDate: params.raceDate || null,
-          paces: {
-            race: results.race,
-            easy: results.easy,
-            tempo: results.tempo,
-            interval: results.interval,
-            maximum: results.maximum,
-            speed: results.speed,
-            xlong: results.xlong,
-            yasso: results.yasso,
-          },
           createdAt: serverTimestamp(),
         });
 

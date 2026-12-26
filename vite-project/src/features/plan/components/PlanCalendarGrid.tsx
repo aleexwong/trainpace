@@ -52,13 +52,13 @@ function sameDay(a: Date, b: Date): boolean {
   );
 }
 
-/** Tinted macOS-event look: soft wash of the workout hue + saturated accent. */
-function chipColors(workout: Workout): { bg: string; accent: string; text: string } {
+/** Tinted macOS-event look: soft wash of the workout hue. */
+function chipColors(workout: Workout): { bg: string; text: string } {
   if (workout.type === "rest") {
-    return { bg: "#f1f5f9", accent: "#cbd5e1", text: "#64748b" };
+    return { bg: "#f1f5f9", text: "#64748b" };
   }
   const meta = WORKOUT_META[workout.type];
-  return { bg: `${meta.bg}1A`, accent: meta.bg, text: meta.bg };
+  return { bg: `${meta.bg}1A`, text: meta.bg };
 }
 
 interface ChipProps {
@@ -82,12 +82,12 @@ function WorkoutChip({ workout, done = false, pending = false, onToggle, overlay
     <div
       title={workout.type === "rest" ? undefined : `${workout.label} — ${workout.description}`}
       className={cn(
-        "rounded-md px-1.5 py-1 sm:px-2 sm:py-1.5 select-none",
+        "rounded-md px-1.5 py-1 text-left sm:px-2 sm:py-1.5 select-none",
         overlay && "shadow-xl ring-1 ring-black/10",
         dragging && "opacity-30",
         done && "opacity-60"
       )}
-      style={{ backgroundColor: colors.bg, borderLeft: `3px solid ${colors.accent}` }}
+      style={{ backgroundColor: colors.bg }}
     >
       <div className="flex items-start justify-between gap-1">
         <span
@@ -126,7 +126,6 @@ function WorkoutChip({ workout, done = false, pending = false, onToggle, overlay
           style={{ color: colors.text }}
         >
           {workout.distanceKm} km
-          {workout.paceZone && <span className="hidden sm:inline"> · {workout.paceZone}</span>}
         </div>
       )}
     </div>
@@ -362,12 +361,12 @@ interface Props {
 export function PlanCalendarGrid({ plan, currentWeekNum, progress, editor, currentWeekRef }: Props) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      {/* Weekday header — small, uppercase, right-aligned, macOS-style */}
+      {/* Weekday header — small, right-aligned, macOS-style */}
       <div className="grid grid-cols-7 divide-x divide-slate-100 border-b border-slate-200 bg-white">
         {ALL_DAYS.map((day) => (
           <div
             key={day}
-            className="px-1.5 sm:px-2 py-1.5 text-right text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-400"
+            className="px-1.5 sm:px-2 py-1.5 text-right text-[9px] sm:text-[10px] font-semibold text-slate-400"
           >
             {day}
           </div>

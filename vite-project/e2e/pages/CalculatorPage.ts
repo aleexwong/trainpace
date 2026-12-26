@@ -48,6 +48,12 @@ export class CalculatorPage {
     await this.calculateButton.click();
   }
 
+  /** Saves from the results, accepting the empty name/notes dialog. */
+  async savePlan() {
+    await this.page.getByRole("button", { name: "Save", exact: true }).click();
+    await this.page.getByRole("button", { name: "Save Plan" }).click();
+  }
+
   async calculateAndWaitForResults() {
     await this.calculateButton.click();
     await this.resultsHeading.waitFor({ state: "visible", timeout: 10000 });

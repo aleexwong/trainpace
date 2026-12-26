@@ -9,7 +9,7 @@ import { useSearchParams } from "react-router-dom";
 import { PaceCalculatorV2 } from "@/features/pace-calculator";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useTrainingGoals, goalToPaceInputs } from "@/features/goals";
-import { goalPaceLinks } from "@/features/seo-pages/seoPages";
+import { goalPaceLinks, paceToolLinks } from "@/features/seo-pages/seoPages";
 import { SeoLinkList } from "@/components/seo/SeoLinkList";
 
 const TrainingPaceCalculator = () => {
@@ -55,8 +55,9 @@ const TrainingPaceCalculator = () => {
   return (
     <>
       <PaceCalculatorV2 initialInputs={initialInputs} autoCalculate={!!urlInputs} />
-      <section className="px-4 sm:px-6 py-12">
+      <section className="px-4 sm:px-6 py-12 space-y-8">
         <SeoLinkList title="Goal-time pace guides" links={goalPaceLinks} className="max-w-4xl mx-auto" />
+        <SeoLinkList title="Calculators by distance and workout" links={paceToolLinks} className="max-w-4xl mx-auto" />
       </section>
     </>
   );

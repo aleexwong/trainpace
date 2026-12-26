@@ -118,7 +118,10 @@ export default function PlanSeoLanding() {
       {/* Tool */}
       <section className="px-4 sm:px-6 pb-12">
         <div className="max-w-7xl mx-auto">
-          <TrainingPlanGenerator showIntro={false} />
+          <TrainingPlanGenerator
+            showIntro={false}
+            minHalfMarathonWeeks={page.initialInputs?.weeks as number | undefined}
+          />
         </div>
       </section>
 

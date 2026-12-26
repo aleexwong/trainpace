@@ -52,12 +52,13 @@ export function PacePlanCard({
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow">
       {/* Header */}
       <div className="flex justify-between items-start mb-3">
-        <div className="flex-1">
+        <div className="text-left flex-1">
           <h3 className="font-semibold text-gray-800 mb-1">
             {plan.planName || `${plan.distance}${plan.units} Race`}
           </h3>
-          <p className="text-sm text-gray-500">
-            {formatDate(plan.createdAt)} • {raceTime}
+          <p className="flex flex-wrap gap-x-4 text-sm text-gray-500">
+            <span>{formatDate(plan.createdAt)}</span>
+            <span>{raceTime}</span>
           </p>
           {raceDate && (
             <p className="text-xs text-purple-600 mt-1 flex items-center gap-1">

@@ -197,6 +197,21 @@ for (const file of fs.existsSync(GUIDE_DIR) ? fs.readdirSync(GUIDE_DIR) : []) {
   for (const p of problems) errors.push(`${where}: ${p}`);
 }
 
+// ── Orphans: Google leaves pages nothing links to uncrawled ───────────────
+
+const linked = new Set(
+  getAllDocPaths().flatMap((from) => {
+    const file = htmlFileFor(from);
+    if (!fs.existsSync(file)) return [];
+    return all(/<a\b[^>]*\bhref="([^"#?]+)/g, fs.readFileSync(file, "utf8"))
+      .map((m) => m[1].replace("https://trainpace.com", ""))
+      .filter((to) => to !== from);
+  })
+);
+for (const p of getIndexablePaths()) {
+  if (p !== "/" && !linked.has(p)) errors.push(`${p}: no other prerendered page links to it`);
+}
+
 // ── Host consistency across all text output ────────────────────────────────
 
 function walk(dir: string): string[] {

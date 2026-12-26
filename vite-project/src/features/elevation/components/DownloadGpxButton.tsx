@@ -106,7 +106,7 @@ export function DownloadGpxButton({
               onChange={() => setFormat("gpx")}
             />
             <span>
-              .gpx <span className="text-gray-500">· works with every watch app (best choice)</span>
+              .gpx <span className="block text-gray-500">Works with every watch app (best choice)</span>
             </span>
           </label>
           <label className="flex items-start gap-2">
@@ -120,7 +120,7 @@ export function DownloadGpxButton({
               data-testid="download-format-fit"
             />
             <span>
-              .fit course <span className="text-gray-500">· Garmin only. Gel stops keep the gel icon. See the Garmin steps below.</span>
+              .fit course <span className="block text-gray-500">Garmin only. Gel stops keep the gel icon. See the Garmin steps below.</span>
             </span>
           </label>
         </fieldset>

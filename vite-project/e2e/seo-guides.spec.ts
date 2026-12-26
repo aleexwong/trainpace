@@ -11,6 +11,13 @@ const guides = [
     cta: "Find Your Easy Training Range",
   },
   {
+    slug: "200m-interval-pace",
+    heading: "200m Interval Pace and Track Splits",
+    question: "What is a 200m split at 4:30 per kilometre?",
+    example: "At 4:00/km, a 200m repetition takes 48 seconds",
+    cta: "Find Training Paces for 200m Repeats",
+  },
+  {
     slug: "400m-interval-pace",
     heading: "400m Interval Pace and Track Splits",
     question: "How do I calculate my 400m split from pace per km?",
@@ -23,6 +30,13 @@ const guides = [
     question: "Do Yasso 800s predict my marathon time?",
     example: "At 4:30/km, run 800m in 3:36 with 1:48 laps",
     cta: "Find Training Paces for Your 800m Repeats",
+  },
+  {
+    slug: "1k-interval-pace",
+    heading: "1K Interval Pace and 1000m Track Splits",
+    question: "What are the track checkpoints for a 4:30 1K?",
+    example: "pass 400m in 1:36 and 800m in 3:12",
+    cta: "Find Training Paces for 1K Repeats",
   },
   {
     slug: "negative-split-marathon",
@@ -72,7 +86,7 @@ for (const guide of guides) {
     }
 
     const nav = page.getByRole("navigation", { name: "Pacing guides" });
-    await expect(nav.getByRole("link")).toHaveCount(3);
+    await expect(nav.getByRole("link")).toHaveCount(guides.length - 1);
     for (const other of guides.filter((item) => item.slug !== guide.slug)) {
       await expect(nav.locator(`a[href="/calculator/${other.slug}"]`)).toBeVisible();
     }
@@ -110,7 +124,7 @@ for (const guide of guides) {
 test("existing calculator landing links to the new guides", async ({ page }) => {
   await page.goto("/calculator/5k-pace-calculator");
   const nav = page.getByRole("navigation", { name: "Pacing guides" });
-  await expect(nav.getByRole("link")).toHaveCount(4);
+  await expect(nav.getByRole("link")).toHaveCount(guides.length);
   await nav.getByRole("link", { name: guides[0].heading, exact: true }).click();
   await expect(page).toHaveURL(`/calculator/${guides[0].slug}`);
   await expect(page.getByRole("heading", { level: 1, name: guides[0].heading, exact: true })).toBeVisible();

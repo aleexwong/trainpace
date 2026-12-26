@@ -81,7 +81,7 @@ export function PlanInputForm({
                 : "Paces imported from Pace Calculator."}
             </span>
             <span className="text-emerald-700 ml-1">
-              Easy {prefillPaces.easy} · Tempo {prefillPaces.tempo} · Interval {prefillPaces.interval} (min/km)
+              Easy {prefillPaces.easy}, tempo {prefillPaces.tempo}, interval {prefillPaces.interval} (min/km)
             </span>
           </div>
         </div>
@@ -184,7 +184,7 @@ export function PlanInputForm({
           ))}
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          {days.length} days selected · long run assigned to last selected day
+          Your long run goes on the last day you select.
         </p>
       </div>
 
