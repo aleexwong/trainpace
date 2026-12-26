@@ -10,7 +10,7 @@ import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
 import { Card, CardContent } from "@/components/ui/card";
 import { Info, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { usePendingFuelPlan } from "@/hooks/usePendingFuelPlan";
+import { usePendingSave } from "@/hooks/usePendingSave";
 import ReactGA from "react-ga4";
 import { type FuelPlanContext } from "@/services/gemini";
 
@@ -44,7 +44,7 @@ export function FuelPlannerV2({
   const { toast } = useToast();
 
   // Handle auto-save of pending plan after signup
-  usePendingFuelPlan();
+  usePendingSave("fuel");
 
   // Track page view
   ReactGA.event({

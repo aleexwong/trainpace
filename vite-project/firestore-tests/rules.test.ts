@@ -28,6 +28,7 @@ import {
   limit,
   orderBy,
   query,
+  serverTimestamp,
   setDoc,
   where,
   type Firestore,
@@ -242,6 +243,28 @@ describe("against the emulator", () => {
         code: "permission-denied",
       });
     });
+  });
+
+  // usePendingSave writes a guest's plan to an id minted before sign-in, with
+  // no read first, and a retry writes the same id again.
+  describe("pending guest saves", () => {
+    it.each(["user_pace_plans", "user_fuel_plans"])(
+      "lets the owner retry the same %s doc, and nobody else",
+      async (col) => {
+        const id = doc(collection(owner.db, col)).id;
+        const write = (user: User) =>
+          setDoc(doc(user.db, col, id), {
+            userId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+
+        await expect(write(owner)).resolves.toBeUndefined();
+        await expect(write(owner)).resolves.toBeUndefined();
+        await expect(write(stranger)).rejects.toMatchObject({
+          code: "permission-denied",
+        });
+      },
+    );
   });
 
   describe("deleteUserData (Settings → Delete Account)", () => {

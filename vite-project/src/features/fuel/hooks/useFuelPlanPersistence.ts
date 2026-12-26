@@ -10,6 +10,7 @@ import { useAuth } from "@/features/auth/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import ReactGA from "react-ga4";
+import { pendingSaveSignInUrl, storePendingSave } from "@/lib/pendingSave";
 import type {
   RaceType,
   FuelPlanResult,
@@ -26,6 +27,23 @@ interface SavePlanParams {
   userContext: string;
   selectedPresets: string[];
   recommendations: AIRecommendation[];
+}
+
+/** Document fields shared by a direct save and a guest's pending save. */
+function fuelPlanFields(params: SavePlanParams) {
+  return {
+    raceType: params.raceType,
+    weight: params.weight ? parseFloat(params.weight) : null,
+    finishTime: params.finishTimeMin,
+    carbsPerHour: params.result.carbsPerHour,
+    totalCarbs: params.result.totalCarbs,
+    totalCalories: params.result.totalCalories,
+    gelsNeeded: params.result.gelsNeeded,
+    userContext: params.userContext || null,
+    selectedPresets: params.selectedPresets,
+    aiRecommendations:
+      params.recommendations.length > 0 ? params.recommendations : null,
+  };
 }
 
 interface UseFuelPlanPersistenceReturn {
@@ -45,18 +63,14 @@ export function useFuelPlanPersistence(): UseFuelPlanPersistenceReturn {
 
   const saveForGuestRedirect = useCallback(
     (params: SavePlanParams) => {
-      const planData = {
-        raceType: params.raceType,
-        weight: params.weight,
-        timeHours: params.timeHours,
-        timeMinutes: params.timeMinutes,
-        result: params.result,
-        aiAdvice: params.recommendations,
-        userContext: params.userContext,
-        selectedPresets: params.selectedPresets,
-      };
-
-      sessionStorage.setItem("pending_fuel_plan", JSON.stringify(planData));
+      if (!storePendingSave("fuel", fuelPlanFields(params))) {
+        toast({
+          title: "Sign in before saving",
+          description: "Your browser blocked temporary storage, so we can't keep this plan while you sign in.",
+          variant: "destructive",
+        });
+        return;
+      }
 
       ReactGA.event({
         category: "Fuel Planner",
@@ -64,9 +78,9 @@ export function useFuelPlanPersistence(): UseFuelPlanPersistenceReturn {
         label: params.raceType,
       });
 
-      navigate("/register?returnTo=/fuel&savePlan=true");
+      navigate(pendingSaveSignInUrl("fuel"));
     },
-    [navigate]
+    [navigate, toast]
   );
 
   const saveToDashboard = useCallback(
@@ -80,18 +94,8 @@ export function useFuelPlanPersistence(): UseFuelPlanPersistenceReturn {
 
       try {
         await addDoc(collection(db, "user_fuel_plans"), {
+          ...fuelPlanFields(params),
           userId: user.uid,
-          raceType: params.raceType,
-          weight: params.weight ? parseFloat(params.weight) : null,
-          finishTime: params.finishTimeMin,
-          carbsPerHour: params.result.carbsPerHour,
-          totalCarbs: params.result.totalCarbs,
-          totalCalories: params.result.totalCalories,
-          gelsNeeded: params.result.gelsNeeded,
-          userContext: params.userContext || null,
-          selectedPresets: params.selectedPresets,
-          aiRecommendations:
-            params.recommendations.length > 0 ? params.recommendations : null,
           createdAt: serverTimestamp(),
         });
 

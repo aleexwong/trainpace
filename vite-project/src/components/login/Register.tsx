@@ -6,9 +6,8 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { LoginButton } from "@/features/auth/LoginButton";
-import { usePendingFuelPlan } from "@/hooks/usePendingFuelPlan";
 import { isValidRedirect } from "@/lib/utils";
 
 import {
@@ -55,9 +54,7 @@ export default function Register() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  
-  // Handle auto-save of pending plan after signup
-  usePendingFuelPlan();
+  const location = useLocation();
 
   const form = useForm({
     resolver: zodResolver(registerSchema),
@@ -89,12 +86,9 @@ export default function Register() {
 
       // Handle redirect after registration (validate to prevent open redirects)
       const returnTo = searchParams.get("returnTo");
-      const savePlan = searchParams.get("savePlan");
 
       setTimeout(() => {
-        if (returnTo && isValidRedirect(returnTo) && savePlan) {
-          navigate(`${returnTo}?savePlan=true`);
-        } else if (returnTo && isValidRedirect(returnTo)) {
+        if (returnTo && isValidRedirect(returnTo)) {
           navigate(returnTo);
         } else {
           // First-run: send new accounts to goal onboarding
@@ -215,6 +209,13 @@ export default function Register() {
           </Button>
         </form>
       </Form>
+
+      <p className="mt-6 text-sm text-gray-600">
+        Already have an account?{" "}
+        <Link to={`/login${location.search}`} className="text-emerald-700 hover:underline">
+          Sign in
+        </Link>
+      </p>
     </div>
   );
 }
