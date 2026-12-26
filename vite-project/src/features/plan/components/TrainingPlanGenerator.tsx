@@ -92,13 +92,44 @@ interface Props {
   prefillGoal?: { goalRace: GoalRace; goalTime: string };
 }
 
-export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSource, prefillGoal }: Props) {
+export function TrainingPlanGenerator(props: Props) {
+  const { user } = useAuth();
+  const [sessionVersion, setSessionVersion] = useState(0);
+  // Lives above the session: starting a new plan with the incoming paces
+  // remounts it, and the prompt must not come back on the new plan.
+  const [incomingDismissed, setIncomingDismissed] = useState(false);
+
+  // A new draft or account gets new save, progress, editor and auto-save state.
+  // Schedule edits stay inside the session so they do not reset those hooks.
+  return (
+    <TrainingPlanSession
+      key={JSON.stringify([user?.uid ?? null, sessionVersion])}
+      {...props}
+      incomingDismissed={incomingDismissed}
+      onDismissIncoming={() => setIncomingDismissed(true)}
+      onStartOver={() => setSessionVersion((version) => version + 1)}
+    />
+  );
+}
+
+function TrainingPlanSession({
+  prefillPaces,
+  prefillGoalTime,
+  prefillSource,
+  prefillGoal,
+  incomingDismissed,
+  onDismissIncoming,
+  onStartOver,
+}: Props & {
+  incomingDismissed: boolean;
+  onDismissIncoming: () => void;
+  onStartOver: () => void;
+}) {
   const { user, loading: authLoading } = useAuth();
   const { plan, error, generate, updatePlan, reset } = usePlanGenerator();
   const planTopRef = useRevealOnShow<HTMLDivElement>(!!plan);
   // Arriving from VDOT/Calculator with new paces while a draft plan exists used
   // to reopen the old plan silently. Ask instead; "Keep" just hides this.
-  const [incomingDismissed, setIncomingDismissed] = useState(false);
   const showIncoming = !!prefillPaces && !!plan && !incomingDismissed;
   const { save, saving, savedId, error: saveError } = useSavePlan();
   // Before save, planId is undefined and progress lives in guest localStorage
@@ -163,6 +194,12 @@ export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSo
       document.documentElement.style.scrollPaddingTop = prev;
     };
   }, [plan]);
+
+  function startOver() {
+    reset();
+    clearGuestProgress();
+    onStartOver();
+  }
 
   async function handleSave() {
     if (!plan || !user) return;
@@ -235,7 +272,7 @@ export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSo
         <div className="space-y-4 sm:space-y-6">
           {/* Back button */}
           <button
-            onClick={reset}
+            onClick={startOver}
             className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-colors"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -256,14 +293,14 @@ export function TrainingPlanGenerator({ prefillPaces, prefillGoalTime, prefillSo
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => { setIncomingDismissed(true); reset(); }}
+                  onClick={() => { onDismissIncoming(); startOver(); }}
                   className="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800"
                 >
                   Start a new plan with these paces
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIncomingDismissed(true)}
+                  onClick={onDismissIncoming}
                   className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-900 hover:bg-amber-100"
                 >
                   Keep current plan
