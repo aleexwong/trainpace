@@ -121,7 +121,7 @@ export function RouteCard({ route, onDelete, onEditSlug }: RouteCardProps) {
                 )}
               </div>
               <p className="text-sm text-gray-500">
-                {isBookmarked ? "Bookmarked" : "Uploaded"} •{" "}
+                {isBookmarked ? "Bookmarked" : "Uploaded"}{" "}
                 {formatDate(route.uploadedAt || route.savedAt)}
               </p>
               {isBookmarked && route.previewData && (

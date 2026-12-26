@@ -9,14 +9,14 @@ function VolumeChart({ weeks }: { weeks: TrainingWeek[] }) {
   return (
     <div>
       <div className="flex items-baseline justify-between mb-3">
-        <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+        <div className="text-xs font-semibold text-slate-500">
           Weekly Volume
         </div>
         <div className="text-xs text-slate-400">{weeks.length} weeks</div>
       </div>
       <div className="relative h-28 sm:h-32 pt-5">
         <div
-          className="absolute top-0 text-[9px] font-bold uppercase tracking-wide text-emerald-600 whitespace-nowrap"
+          className="absolute top-0 text-[9px] font-bold text-emerald-600 whitespace-nowrap"
           style={{ left: `${((peakIdx + 0.5) / weeks.length) * 100}%`, transform: "translateX(-50%)" }}
         >
           Peak
@@ -34,7 +34,7 @@ function VolumeChart({ weeks }: { weeks: TrainingWeek[] }) {
                     isPeak && "ring-2 ring-emerald-400"
                   )}
                   style={{ height: `${pct}%`, backgroundColor: meta.bg }}
-                  title={`Week ${w.weekNumber} · ${w.totalKm} km · ${w.phase}`}
+                  title={`Week ${w.weekNumber}: ${w.totalKm} km, ${w.phase}`}
                 />
               </div>
             );
@@ -65,7 +65,7 @@ export function PlanStats({ plan }: Props) {
     <div className="space-y-4">
       {/* ── Phase timeline (full) ────────────────────────────────────── */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-        <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
+        <div className="text-xs font-semibold text-slate-500 mb-3">
           Plan Structure
         </div>
         <div className="flex h-3 rounded-full overflow-hidden">
@@ -130,7 +130,7 @@ export function PlanStats({ plan }: Props) {
 
       {/* ── Pace zones ───────────────────────────────────────────────── */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-        <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
+        <div className="text-xs font-semibold text-slate-500 mb-3">
           Training Paces
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -139,7 +139,6 @@ export function PlanStats({ plan }: Props) {
               key={key}
               className="rounded-xl overflow-hidden border border-slate-100 flex"
             >
-              <div className="w-1.5 flex-shrink-0" style={{ backgroundColor: bg }} />
               <div
                 className="flex-1 px-2.5 py-2.5 sm:px-3 sm:py-3 text-center"
                 style={{ backgroundColor: `${bg}1a` }}
@@ -153,7 +152,7 @@ export function PlanStats({ plan }: Props) {
                     /km
                   </span>
                 </div>
-                <div className="mt-0.5 text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                <div className="mt-0.5 text-[10px] sm:text-xs font-semibold text-slate-500">
                   {label}
                 </div>
               </div>

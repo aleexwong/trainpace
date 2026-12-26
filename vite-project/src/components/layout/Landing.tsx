@@ -115,7 +115,7 @@ const Hero = () => {
           <div className="max-w-2xl">
             <div className="inline-flex items-center space-x-2 bg-white rounded-full px-4 py-1.5 shadow-sm border border-emerald-100 mb-6">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500"></span>
-              <span className="text-sm font-semibold text-emerald-800 tracking-wide uppercase">
+              <span className="text-sm font-semibold text-emerald-800">
                 Made for runners by a runner
               </span>
             </div>
@@ -179,7 +179,7 @@ const Hero = () => {
                 {/* Mock UI Elements - Race page preview */}
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                   <div>
-                    <div className="text-sm text-slate-500 font-medium uppercase">
+                    <div className="text-sm text-slate-500 font-medium">
                       Race Courses
                     </div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -388,7 +388,7 @@ const FeatureSection = ({
               <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700">
                 <Icon size={24} />
               </div>
-              <span className="font-bold text-emerald-600 tracking-wide uppercase text-sm">
+              <span className="font-bold text-emerald-600 text-sm">
                 {badge}
               </span>
             </div>
@@ -546,11 +546,11 @@ const FounderStory = () => {
               </p>
 
               {/* Highlight Box */}
-              <div className="my-6 p-4 border-l-4 border-emerald-500 bg-emerald-500/5 rounded-r-lg not-prose">
+              <div className="my-6 p-4 bg-emerald-500/5 rounded-lg not-prose">
                 <p className="text-xl font-bold text-emerald-400 mb-1">
                   24 weeks later: 2:06:00
                 </p>
-                <p className="text-emerald-200/70 text-sm uppercase tracking-wider font-medium">
+                <p className="text-emerald-200/70 text-sm font-medium">
                   A 55-minute improvement
                 </p>
               </div>
@@ -586,14 +586,14 @@ const FounderStory = () => {
               {/* Before Stats */}
               <div className="flex justify-between items-end border-b border-slate-700 pb-4 mb-4">
                 <div>
-                  <p className="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">
+                  <p className="text-xs text-slate-400 font-bold mb-1">
                     First Race
                   </p>
                   <p className="text-3xl font-bold text-slate-500 line-through decoration-red-500/50 decoration-4">
                     3:01:00
                   </p>
                 </div>
-                <span className="text-red-400 text-[10px] font-bold bg-red-500/10 px-2 py-1 rounded uppercase tracking-wide self-center ml-2">
+                <span className="text-red-400 text-[10px] font-bold bg-red-500/10 px-2 py-1 rounded self-center ml-2">
                   Bonked
                 </span>
               </div>
@@ -601,7 +601,7 @@ const FounderStory = () => {
               {/* After Stats */}
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-xs text-emerald-400 uppercase tracking-wider font-bold mb-1">
+                  <p className="text-xs text-emerald-400 font-bold mb-1">
                     After TrainPace
                   </p>
                   <p className="text-4xl font-bold text-white">2:06:00</p>
@@ -629,7 +629,7 @@ const Comparison = () => {
         </div>
         <div className="overflow-hidden border border-slate-200 rounded-xl shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-900 font-bold uppercase text-xs tracking-wider">
+            <thead className="bg-slate-50 text-slate-900 font-bold text-xs">
               <tr>
                 <th className="p-4 border-b border-slate-200">Feature</th>
                 <th className="p-4 border-b border-slate-200 bg-emerald-50 text-emerald-800 border-l border-r border-emerald-100 w-1/3">
@@ -781,7 +781,7 @@ const AiAgentSection = () => {
               <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700">
                 <Bot size={24} />
               </div>
-              <span className="font-bold text-emerald-600 tracking-wide uppercase text-sm">
+              <span className="font-bold text-emerald-600 text-sm">
                 Works with Claude & ChatGPT
               </span>
             </div>

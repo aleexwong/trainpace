@@ -29,7 +29,7 @@ export function PlanOverview({ plan }: Props) {
       <div className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-emerald-400/10 blur-3xl" />
 
       <div className="relative">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-300">
+        <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-300">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
           {plan.totalWeeks}-Week Plan
         </div>
@@ -43,7 +43,7 @@ export function PlanOverview({ plan }: Props) {
             <span className="font-display text-4xl sm:text-5xl font-bold text-emerald-300 tabular-nums tracking-tight">
               {goalTime}
             </span>
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <span className="text-xs font-semibold text-slate-400">
               Goal Time
             </span>
           </div>
@@ -53,10 +53,11 @@ export function PlanOverview({ plan }: Props) {
           </div>
         )}
 
-        <p className="mt-3 text-sm text-slate-300">
-          Race day{" "}
-          <span className="font-semibold text-white">{raceDateLabel}</span>
-          {" · "}
+        <p className="mt-3 flex flex-wrap justify-center gap-x-4 text-sm text-slate-300">
+          <span>
+            Race day{" "}
+            <span className="font-semibold text-white">{raceDateLabel}</span>
+          </span>
           <span className="font-semibold text-emerald-300">
             {weeksLeft > 0 ? `${weeksLeft} weeks to go` : "Race week!"}
           </span>
@@ -77,7 +78,7 @@ export function PlanOverview({ plan }: Props) {
                 {value}
                 {unit && <span className="ml-0.5 text-xs sm:text-sm font-semibold text-slate-400">{unit}</span>}
               </div>
-              <div className="mt-1 text-[9px] sm:text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <div className="mt-1 text-[9px] sm:text-xs font-semibold text-slate-400">
                 {label}
               </div>
             </div>

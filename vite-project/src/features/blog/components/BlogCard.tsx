@@ -67,7 +67,7 @@ function CoverFallback({
     >
       <Icon className="w-1/4 h-1/4 min-w-6 min-h-6 max-w-12 max-h-12 opacity-90 group-hover:scale-110 transition-transform duration-500" />
       {showLabel && (
-        <span className="text-xs font-semibold uppercase tracking-wide text-white/90">
+        <span className="text-xs font-semibold text-white/90">
           {categoryLabels[post.category]}
         </span>
       )}

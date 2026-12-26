@@ -444,10 +444,14 @@ export default function RaceSimulator() {
             </span>
           )}
           {vdotData && (
-            <span className="text-sm text-muted-foreground">
-              VDOT <span className="text-foreground font-medium">{vdotData.vdot}</span>
-              {" · "}flat {raceDist.km < 30 ? "half" : "marathon"}{" "}
-              <span className="text-foreground font-mono">{formatTime(vdotData.flatMarathonSecs)}</span>
+            <span className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
+              <span>
+                VDOT <span className="text-foreground font-medium">{vdotData.vdot}</span>
+              </span>
+              <span>
+                Flat {raceDist.km < 30 ? "half" : "marathon"}{" "}
+                <span className="text-foreground font-mono">{formatTime(vdotData.flatMarathonSecs)}</span>
+              </span>
             </span>
           )}
         </div>
@@ -540,12 +544,16 @@ export default function RaceSimulator() {
 
           {/* Feasibility assessment */}
           {feasibility && (
-            <div className={`rounded-lg border border-border bg-card px-4 py-3 text-sm flex items-center gap-2`}>
+            <div className={`rounded-lg border border-border bg-card px-4 py-3 text-sm flex flex-wrap items-center gap-x-2 gap-y-1`}>
               <span className="text-muted-foreground">Goal assessment:</span>
               <span className={`font-medium ${feasibility.color}`}>{feasibility.text}</span>
-              <span className="text-muted-foreground ml-auto text-xs">
-                Your flat {raceDist.km < 30 ? "half" : "marathon"}: <span className="font-mono text-foreground">{formatTime(vdotData!.flatMarathonSecs)}</span>
-                {" · "}Fitness needed: <span className="font-mono text-foreground">{formatTime(result.flatEquivMarathonTimeSeconds)}</span>
+              <span className="flex flex-wrap gap-x-4 w-full text-muted-foreground text-xs">
+                <span>
+                  Your flat {raceDist.km < 30 ? "half" : "marathon"}: <span className="font-mono text-foreground">{formatTime(vdotData!.flatMarathonSecs)}</span>
+                </span>
+                <span>
+                  Fitness needed: <span className="font-mono text-foreground">{formatTime(result.flatEquivMarathonTimeSeconds)}</span>
+                </span>
               </span>
             </div>
           )}

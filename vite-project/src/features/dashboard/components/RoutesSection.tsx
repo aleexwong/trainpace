@@ -81,8 +81,8 @@ export function RoutesSection({
         <div className="text-sm text-gray-600">
           {routes.length} route{routes.length !== 1 ? "s" : ""} found
           {totalPages > 1 && (
-            <span className="text-gray-400 ml-2">
-              • Page {currentPage} of {totalPages}
+            <span className="text-gray-400 ml-4">
+              Page {currentPage} of {totalPages}
             </span>
           )}
         </div>

@@ -204,7 +204,7 @@ export default function BlogPost() {
             return <code className={className}>{children}</code>;
           },
           blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-emerald-500 pl-4 italic text-gray-700 my-6">
+            <blockquote className="rounded-lg bg-gray-50 p-4 italic text-gray-700 my-6">
               {children}
             </blockquote>
           ),
@@ -442,7 +442,7 @@ export default function BlogPost() {
                   className="bg-white rounded-xl border border-gray-200 p-5"
                   aria-label="Table of contents"
                 >
-                  <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-gray-900 mb-4">
+                  <h2 className="flex items-center gap-2 text-sm font-bold text-gray-900 mb-4">
                     <List className="w-4 h-4 text-emerald-600" aria-hidden="true" />
                     In this article
                   </h2>
@@ -463,7 +463,7 @@ export default function BlogPost() {
 
               {sidebarPosts.length > 0 && (
                 <div className="bg-white rounded-xl border border-gray-200 p-5">
-                  <h2 className="text-sm font-bold uppercase tracking-wide text-gray-900 mb-4">
+                  <h2 className="text-sm font-bold text-gray-900 mb-4">
                     Popular Reads
                   </h2>
                   <div className="divide-y divide-gray-100">

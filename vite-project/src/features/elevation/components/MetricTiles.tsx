@@ -53,7 +53,7 @@ function Tile({
     <div className="bg-white p-4 rounded-lg shadow-sm border flex flex-col">
       <div className="flex items-center gap-2 mb-1 text-gray-600">
         {icon}
-        <span className="text-xs font-medium uppercase tracking-wide">
+        <span className="text-xs font-medium">
           {label}
         </span>
         {info && (
@@ -123,7 +123,7 @@ export function MetricTiles({
         value={formatTime(estimatedTotalTime)}
         sub={
           phaseAdjustedTime && phaseAdjustedTime - estimatedTotalTime >= 0.5
-            ? `at ${formatPace(1, basePaceMinPerKm)} base · ${formatTime(phaseAdjustedTime)} with late-race fade`
+            ? `at ${formatPace(1, basePaceMinPerKm)} base, ${formatTime(phaseAdjustedTime)} with late-race fade`
             : `at ${formatPace(1, basePaceMinPerKm)} base`
         }
         accent="text-purple-600"
@@ -164,9 +164,7 @@ export function MetricTiles({
         }
         sub={
           steepestUphill?.startDistance != null
-            ? `KM ${steepestUphill.startDistance.toFixed(1)} · ${
-                steepestUphill.length?.toFixed(1) ?? "?"
-              } km`
+            ? `${steepestUphill.length?.toFixed(1) ?? "?"} km long, from km ${steepestUphill.startDistance.toFixed(1)}`
             : undefined
         }
         accent="text-red-600"
@@ -181,9 +179,7 @@ export function MetricTiles({
         }
         sub={
           steepestDownhill?.startDistance != null
-            ? `KM ${steepestDownhill.startDistance.toFixed(1)} · ${
-                steepestDownhill.length?.toFixed(1) ?? "?"
-              } km`
+            ? `${steepestDownhill.length?.toFixed(1) ?? "?"} km long, from km ${steepestDownhill.startDistance.toFixed(1)}`
             : undefined
         }
         accent="text-orange-600"

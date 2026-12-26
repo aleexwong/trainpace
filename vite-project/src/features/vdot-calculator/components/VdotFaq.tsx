@@ -124,7 +124,7 @@ export function VdotFaq() {
 
       {/* Blog links */}
       <div className="border-t border-gray-100 pt-5">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+        <p className="text-xs font-semibold text-gray-400 mb-3">
           Learn more
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

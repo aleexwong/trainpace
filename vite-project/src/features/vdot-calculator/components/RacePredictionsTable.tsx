@@ -53,15 +53,12 @@ export function RacePredictionsTable({ predictions, inputDistanceName, compact }
                 >
                   <td className={compact ? "py-1.5 px-2" : "py-3 px-4"}>
                     <div className="flex items-center gap-1.5">
-                      {isInput && (
-                        <span className="w-1 h-5 bg-emerald-500 rounded-full shrink-0" />
-                      )}
                       <span className={`font-medium ${compact ? "text-xs" : "text-sm"} ${isInput ? "text-emerald-700" : "text-gray-900"}`}>
                         {prediction.name}
                       </span>
                       {isInput && !compact && (
                         <span className="text-[10px] font-semibold text-emerald-500 bg-emerald-100 px-1.5 py-0.5 rounded">
-                          YOUR RACE
+                          Your race
                         </span>
                       )}
                     </div>

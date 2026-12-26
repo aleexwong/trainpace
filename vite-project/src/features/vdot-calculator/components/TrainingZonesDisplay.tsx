@@ -54,7 +54,7 @@ export function TrainingZonesDisplay({
             Training Paces
           </h2>
           <p className="text-xs text-gray-500">
-            Daniels&apos; 5 zones &middot; VDOT {vdot}
+            Daniels&apos; 5 zones for VDOT {vdot}
           </p>
         </div>
         {!compact && (

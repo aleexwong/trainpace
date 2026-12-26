@@ -111,7 +111,7 @@ export default function About() {
             <Timer className="w-8 h-8 text-emerald-600" />
             The PR: May 2025
           </h2>
-          <div className="bg-emerald-50 border-l-4 border-emerald-600 p-6 mb-6">
+          <div className="bg-emerald-50 rounded-lg p-6 mb-6">
             <p className="text-2xl font-bold text-emerald-900 mb-2">
               BMO Vancouver Half Marathon: 2:06:00
             </p>

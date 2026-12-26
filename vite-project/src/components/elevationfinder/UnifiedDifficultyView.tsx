@@ -497,7 +497,7 @@ export function UnifiedDifficultyView({
                         key={idx}
                         className={`border-b last:border-b-0 transition-colors ${
                           isClusterExpanded
-                            ? `${group.color.bg} border-l-4 ${group.color.accent}`
+                            ? group.color.bg
                             : ""
                         }`}
                       >
@@ -526,7 +526,7 @@ export function UnifiedDifficultyView({
                                 </p>
                                 <p className="text-xs text-gray-600">
                                   {cluster.clusterLength.toFixed(1)}{" "}
-                                  {units === "imperial" ? "mi" : "km"} • Avg {cluster.avgGrade.toFixed(1)}%
+                                  {units === "imperial" ? "mi" : "km"} at {cluster.avgGrade.toFixed(1)}% average
                                 </p>
                               </div>
                             </div>
@@ -574,7 +574,7 @@ export function UnifiedDifficultyView({
                               </span>
                             </div>
 
-                            <div className="text-sm space-y-2">
+                            <div className="text-left text-sm space-y-2">
                               <p className={`font-medium ${group.color.text}`}>
                                 Individual{" "}
                                 {units === "imperial" ? "mile" : "km"}{" "}
@@ -584,19 +584,20 @@ export function UnifiedDifficultyView({
                                 {cluster.segments.map((seg, sidx) => (
                                   <div
                                     key={sidx}
-                                    className="text-xs text-gray-700"
+                                    className="flex flex-wrap gap-x-3 text-xs text-gray-700"
                                   >
                                     <span className="font-medium">
-                                      {units === "imperial" ? "MI" : "KM"}{" "}
+                                      {units === "imperial" ? "mi" : "km"}{" "}
                                       {seg.startDistance.toFixed(1)}
                                     </span>
-                                    :{" "}
-                                    {formatPace(
-                                      seg.estimatedTimeMultiplier,
-                                      basePaceMinPerKm,
-                                      { units, locale }
-                                    )}{" "}
-                                    • {seg.grade.toFixed(1)}%
+                                    <span>
+                                      {formatPace(
+                                        seg.estimatedTimeMultiplier,
+                                        basePaceMinPerKm,
+                                        { units, locale }
+                                      )}
+                                    </span>
+                                    <span>{seg.grade.toFixed(1)}%</span>
                                   </div>
                                 ))}
                               </div>

@@ -34,7 +34,7 @@ export function FuelPlanCard({ plan, onDelete, onCopy }: FuelPlanCardProps) {
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow">
       {/* Header */}
       <div className="flex justify-between items-start mb-3">
-        <div className="flex-1">
+        <div className="text-left flex-1">
           <div className="flex items-center gap-2 mb-1">
             <h3 className="font-semibold text-gray-800">
               {plan.raceType} {plan.raceType !== "10K" && "Marathon"}
@@ -46,8 +46,9 @@ export function FuelPlanCard({ plan, onDelete, onCopy }: FuelPlanCardProps) {
               </span>
             )}
           </div>
-          <p className="text-sm text-gray-500">
-            {formatDate(plan.createdAt)} • {formatTime(plan.finishTime)}
+          <p className="flex flex-wrap gap-x-4 text-sm text-gray-500">
+            <span>{formatDate(plan.createdAt)}</span>
+            <span>{formatTime(plan.finishTime)}</span>
           </p>
         </div>
         <button

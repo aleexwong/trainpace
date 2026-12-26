@@ -190,8 +190,8 @@ export default function FAQ() {
                           w-full px-4 py-3 text-left text-sm font-medium transition-colors
                           ${
                             isActive
-                              ? "bg-emerald-50 text-emerald-700 border-l-4 border-emerald-600"
-                              : "bg-white text-gray-700 hover:bg-gray-50 border-l-4 border-transparent"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-white text-gray-700 hover:bg-gray-50"
                           }
                         `}
                       >

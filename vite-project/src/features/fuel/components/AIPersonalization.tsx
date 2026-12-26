@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Sparkles, Loader2, FileText, CheckCircle, Download } from "lucide-react";
+import { Loader2, FileText, CheckCircle, Download } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { ContextPresetButton } from "./ContextPresetButton";
 import { AIRecommendationCard } from "./AIRecommendationCard";
@@ -123,12 +123,9 @@ export function AIPersonalization({
       <Card className="bg-gradient-to-br from-purple-100 to-emerald-100 border-purple-200 shadow-lg">
         <CardContent className="p-8">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-6 w-6 text-purple-600" />
-              <h3 className="text-xl font-semibold text-gray-900">
-                AI Personalization
-              </h3>
-            </div>
+            <h3 className="text-xl font-semibold text-gray-900">
+              AI Personalization
+            </h3>
             <button
               onClick={() => setShowPromptModal(true)}
               className="p-2 rounded-full bg-white hover:bg-purple-200 transition-colors"
@@ -216,10 +213,7 @@ export function AIPersonalization({
                 ) : cooldownSeconds > 0 ? (
                   <span>Wait {cooldownSeconds}s</span>
                 ) : (
-                  <>
-                    <Sparkles className="h-5 w-5" />
-                    Get Personalized Advice
-                  </>
+                  "Get Personalized Advice"
                 )}
               </button>
             </>

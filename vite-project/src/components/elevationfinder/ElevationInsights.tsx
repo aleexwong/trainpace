@@ -269,7 +269,7 @@ export function ElevationInsights({
             Grade: {insights.steepestUphill.grade?.toFixed(1)}%
           </p>
           <p className="text-sm text-gray-600">
-            At: KM {insights.steepestUphill.startDistance?.toFixed(0)}
+            At km {insights.steepestUphill.startDistance?.toFixed(0)}
           </p>
           <p className="text-sm text-gray-600">
             Length: {insights.steepestUphill.length?.toFixed(1)} km
@@ -343,13 +343,13 @@ export function ElevationInsights({
             clusterThreshold={localClusterThreshold}
           />
         ) : (
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-96 overflow-y-auto text-left">
             {segments.map((segment, index) => (
               <div
                 key={index}
                 className={`p-4 border-b hover:bg-gray-50 cursor-pointer transition-colors ${
                   selectedSegment === segment
-                    ? "bg-emerald-50 border-l-4 border-emerald-500"
+                    ? "bg-emerald-50"
                     : ""
                 }`}
                 onClick={() =>
@@ -361,13 +361,15 @@ export function ElevationInsights({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-gray-800 text-sm sm:text-base">
-                      KM {segment.startDistance.toFixed(0)} −{" "}
+                      km {segment.startDistance.toFixed(0)} −{" "}
                       {segment.endDistance.toFixed(0)} ({segment.type})
                     </p>
-                    <p className="text-xs sm:text-sm text-gray-600 break-words">
-                      Grade: {segment.grade.toFixed(1)}% • Elevation:{" "}
-                      {segment.startElevation.toFixed(0)}m →{" "}
-                      {segment.endElevation.toFixed(0)}m
+                    <p className="flex flex-wrap gap-x-4 text-xs sm:text-sm text-gray-600">
+                      <span>Grade: {segment.grade.toFixed(1)}%</span>
+                      <span>
+                        Elevation: {segment.startElevation.toFixed(0)}m →{" "}
+                        {segment.endElevation.toFixed(0)}m
+                      </span>
                     </p>
                   </div>
                   <div className="text-left sm:text-right shrink-0">

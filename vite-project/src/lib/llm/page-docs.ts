@@ -1117,9 +1117,9 @@ function blogPostBlocks(url: string): DocBlock[] {
     { type: "paragraph", text: post.excerpt },
     {
       type: "paragraph",
-      text: `By ${post.author?.name || SITE_AUTHOR.name} · Published ${post.date}${
-        getPostUpdated(post) !== post.date ? ` · Updated ${getPostUpdated(post)}` : ""
-      } · ${post.readingTime} min read`,
+      text: `By ${post.author?.name || SITE_AUTHOR.name}. Published ${post.date}${
+        getPostUpdated(post) !== post.date ? `. Updated ${getPostUpdated(post)}` : ""
+      }. ${post.readingTime} min read.`,
     },
     ...markdownToBlocks(stripLeadingH1(post.content)),
   ];
