@@ -24,6 +24,13 @@ jobs:
           cache: npm
           cache-dependency-path: vite-project/package-lock.json
 
+      # firebase-tools 15 needs Java 21+. Older versions ship a Firestore
+      # emulator that sends corrupt responses, which hung the rules tests.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
       - name: Install dependencies
         run: npm ci
 
