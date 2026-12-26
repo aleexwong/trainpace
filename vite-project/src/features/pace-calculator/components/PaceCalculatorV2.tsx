@@ -9,7 +9,7 @@ import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
 import { Card, CardContent } from "@/components/ui/card";
 import { Info, ChevronDown, ChevronUp } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { usePendingPacePlan } from "@/hooks/usePendingPacePlan";
+import { usePendingSave } from "@/hooks/usePendingSave";
 import { useRevealOnShow } from "@/hooks/useRevealOnShow";
 import ReactGA from "react-ga4";
 import { calculateVdot, isPlausibleRaceResult } from "@/features/vdot-calculator/vdot-math";
@@ -45,7 +45,7 @@ export function PaceCalculatorV2({
   autoCalculate: autoCalculateProp = false,
 }: PaceCalculatorV2Props) {
   // Handle auto-save of pending plan after signup
-  usePendingPacePlan();
+  usePendingSave("pace");
 
   // Form state
   const [inputs, setInputs] = useState<PaceInputs>(() => ({
