@@ -98,13 +98,18 @@ test.describe("Log In", () => {
   });
 
   test("should show error on invalid credentials", async ({ page }) => {
+    await page.route(/^https:\/\/identitytoolkit\.googleapis\.com\//, (route) =>
+      route.fulfill({
+        status: 400,
+        json: { error: { code: 400, message: "INVALID_LOGIN_CREDENTIALS" } },
+      })
+    );
     const loginPage = new LoginPage(page);
     await loginPage.goto();
 
     await loginPage.login("wrong@example.com", "wrongpassword");
 
-    // Firebase returns an error; the UI shows a generic message
-    await expect(loginPage.errorMessage).toBeVisible({ timeout: 10000 });
+    await expect(loginPage.errorMessage).toHaveText(/Invalid email or password/);
     await expect(page).toHaveURL(/\/login/);
   });
 
