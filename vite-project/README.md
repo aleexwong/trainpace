@@ -155,7 +155,7 @@ vite-project/
 
 ### Prerequisites
 
-- Node.js 18+ and npm
+- Node.js 24 and npm (`nvm use` reads `.nvmrc`)
 - Firebase project with Firestore and Auth enabled
 - Mapbox API token (for elevation page maps)
 
