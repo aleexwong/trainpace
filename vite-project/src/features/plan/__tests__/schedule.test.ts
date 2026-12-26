@@ -43,6 +43,17 @@ describe("race-anchored training schedules", () => {
       .toBe(PLAN_WEEKS[inputs.goalRace][inputs.currentFitness]);
   });
 
+  it.each(["beginner", "intermediate", "advanced"] as const)("minWeeks gives a %s runner a 16-week half plan", (currentFitness) => {
+    const long = generateTrainingPlan({ ...inputs, currentFitness, raceDate: "2027-06-06", minWeeks: 16 }, now);
+    expect(long.weeks).toHaveLength(16);
+    // Same peak as the default plan, reached over more weeks.
+    const peak = (p: typeof long) => Math.max(...p.weeks.map((w) => w.totalKm));
+    const standard = generateTrainingPlan({ ...inputs, currentFitness, raceDate: "2027-06-06" }, now);
+    expect(peak(long)).toBeCloseTo(peak(standard), 0);
+    // A close race still wins.
+    expect(generateTrainingPlan({ ...inputs, currentFitness, minWeeks: 16 }, now).totalWeeks).toBe(6);
+  });
+
   it.each(["5K", "10K", "Half Marathon", "Marathon"] as const)("keeps a minimum-length %s plan finite", (goalRace) => {
     const plan = generateTrainingPlan({ ...inputs, goalRace, raceDate: "2026-12-08" }, now);
     expect(plan.weeks).toHaveLength(plan.totalWeeks);

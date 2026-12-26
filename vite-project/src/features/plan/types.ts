@@ -85,6 +85,8 @@ export interface PlanPaces {
 }
 
 export interface PlanGeneratorInputs extends PlanInputs {
+  /** Extends the level's default length. The race date still limits it. */
+  minWeeks?: number;
   vdot?: number;
   paceResults?: {
     easy: string;

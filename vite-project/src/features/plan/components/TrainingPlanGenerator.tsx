@@ -90,6 +90,9 @@ interface Props {
   prefillGoalTime?: string;
   prefillSource?: "calculator" | "vdot";
   prefillGoal?: { goalRace: GoalRace; goalTime: string };
+  showIntro?: boolean;
+  /** Half marathon plans run at least this long at every level, if the race date allows. */
+  minHalfMarathonWeeks?: number;
 }
 
 export function TrainingPlanGenerator(props: Props) {
@@ -124,6 +127,8 @@ function TrainingPlanSession({
   prefillGoalTime,
   prefillSource,
   prefillGoal,
+  showIntro = true,
+  minHalfMarathonWeeks,
   incomingDismissed,
   onDismissIncoming,
   onStartOver,
@@ -240,7 +245,7 @@ function TrainingPlanSession({
       {/* Marketing intro — only shown pre-generation. Once a plan exists, the
           lean PlanOverview hero carries the page's identity instead, so this
           duplicate title/tagline block would just be dead scroll height. */}
-      {!plan && (
+      {!plan && showIntro && (
         <div>
           <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-100 rounded-full px-4 py-1.5 text-sm font-semibold text-emerald-700 mb-4">
             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
@@ -265,7 +270,9 @@ function TrainingPlanSession({
             </div>
           )}
           <PlanInputForm
-            onGenerate={generate}
+            onGenerate={(inputs) =>
+              generate(inputs.goalRace === "Half Marathon" ? { ...inputs, minWeeks: minHalfMarathonWeeks } : inputs)
+            }
             prefillPaces={prefillPaces ?? draftInputs?.paceResults}
             prefillGoalTime={prefillGoalTime ?? prefillGoal?.goalTime ?? draftInputs?.goalTime}
             prefillGoalRace={prefillGoal?.goalRace ?? draftInputs?.goalRace}
