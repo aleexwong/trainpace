@@ -4,11 +4,15 @@ import { Navigate, useParams } from "react-router-dom";
 
 import { PaceCalculatorV2 } from "@/features/pace-calculator";
 import {
+  calculatorLinks,
   calculatorSeoPageMap,
   comparisonLinks,
   paceGuideLinks,
+  getRelatedLinks,
   getSeoUrl,
 } from "@/features/seo-pages/seoPages";
+import { SeoLinkList } from "@/components/seo/SeoLinkList";
+import { goalPaceTables } from "@/features/seo-pages/goalPaceTables";
 
 function buildBreadcrumbJsonLd(path: string, label: string) {
   return {
@@ -103,6 +107,8 @@ export default function CalculatorSeoLanding() {
 
   if (!page) return <Navigate to="/calculator" replace />;
 
+  const paceTables = goalPaceTables(page);
+
   const otherComparisons = comparisonLinks.filter((c) => c.slug !== page.slug);
   const showComparisons =
     otherComparisons.length < comparisonLinks.length && otherComparisons.length > 0;
@@ -143,7 +149,8 @@ export default function CalculatorSeoLanding() {
           </div>
           <div className="mt-6">
             <a
-              href={page.cta.href}
+              // Goal-time pages embed the calculator below with the goal filled in.
+              href={paceTables.length ? "#calculator" : page.cta.href}
               className="inline-flex items-center rounded-lg bg-emerald-700 px-5 py-3 text-white font-semibold shadow hover:bg-emerald-800 transition-colors"
             >
               {page.cta.label}
@@ -152,13 +159,13 @@ export default function CalculatorSeoLanding() {
         </div>
       </section>
 
-      <section className="px-4 sm:px-6 pb-16">
+      <section id="calculator" className="scroll-mt-20 px-4 sm:px-6 pb-16">
         <div className="max-w-7xl mx-auto">
           <PaceCalculatorV2
             seoMode="none"
             initialInputs={
               page.initialInputs?.distance
-                ? { distance: String(page.initialInputs.distance), units: "km" }
+                ? { ...page.initialInputs, units: "km" }
                 : undefined
             }
           />
@@ -167,6 +174,34 @@ export default function CalculatorSeoLanding() {
 
       <section className="px-4 sm:px-6 pb-16">
         <div className="max-w-4xl mx-auto text-left space-y-8">
+          {paceTables.length > 0 && (
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Pace chart and splits</h2>
+              <div className="mt-4 grid gap-6 md:grid-cols-2 items-start">
+                {paceTables.map((t) => (
+                  <table key={t.caption} className="w-full bg-white border border-emerald-100 text-gray-800">
+                    <caption className="pb-2 text-left text-gray-700">{t.caption}</caption>
+                    <thead>
+                      <tr className="border-b border-emerald-100">
+                        {t.headers.map((h) => (
+                          <th key={h} scope="col" className="px-3 py-2 text-left font-semibold">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="font-display tabular-nums">
+                      {t.rows.map((row) => (
+                        <tr key={row[0]} className="border-b border-emerald-50 last:border-0">
+                          {row.map((cell, i) => (
+                            <td key={i} className="px-3 py-2">{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ))}
+              </div>
+            </div>
+          )}
           {page.howTo && (
             <div>
               <h2 className="text-2xl font-bold text-gray-900">{page.howTo.name}</h2>
@@ -191,6 +226,17 @@ export default function CalculatorSeoLanding() {
               </div>
             </div>
           )}
+          <SeoLinkList title="Related" links={getRelatedLinks(page)} />
+          <nav aria-label="Pace calculators">
+            <h2 className="text-2xl font-bold text-gray-900">Pace calculators</h2>
+            <ul className="mt-4 space-y-2">
+              {[...calculatorLinks, { href: "/vdot", label: "VDOT Calculator" }].filter((c) => c.href !== page.path).map((c) => (
+                <li key={c.href}>
+                  <a href={c.href} className="text-emerald-800 underline hover:text-emerald-950">{c.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <nav aria-label="Pacing guides">
             <h2 className="text-2xl font-bold text-gray-900">More pacing guides</h2>
             <ul className="mt-4 space-y-2">

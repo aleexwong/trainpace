@@ -26,7 +26,7 @@ export function fitTitle(...candidates: string[]): string {
 export const STATIC_PAGE_TITLES = {
   "/": "TrainPace – Free Running Pace Calculator & Race Tools",
   "/calculator": "Running Pace Calculator – VDOT Training Zones | TrainPace",
-  "/vdot": "VDOT Calculator – Fitness Score & Race Times | TrainPace",
+  "/vdot": "VDOT Calculator – Race Times to Training Paces | TrainPace",
   "/plan": "Training Plan Builder – Free 5K to Marathon | TrainPace",
   "/simulate": "Marathon Race Simulator – Pacing by Elevation | TrainPace",
   "/fuel": "Marathon Fuel Calculator – How Many Gels? | TrainPace",
@@ -45,6 +45,10 @@ export const ADMIN_ROUTES_TITLE = "Race Route Admin | TrainPace";
 /** Shared by the prerendered page and the simulator's <Helmet>. */
 export const SIMULATE_DESCRIPTION =
   "Split-by-split marathon pacing for 15 major courses. Set a goal time and get even-effort splits adjusted for every hill on the course.";
+
+/** Shared by the prerendered page and the VDOT calculator's <Helmet>. */
+export const VDOT_DESCRIPTION =
+  "Free VDOT calculator (Daniels & Gilbert formula). Turn a race result into a VDOT score, training paces, and equivalent times from 5K to marathon.";
 
 /** `seoTitle` overrides `title` for posts whose headline is too long on its own. */
 export function blogPostTitle(post: { title: string; seoTitle?: string }): string {

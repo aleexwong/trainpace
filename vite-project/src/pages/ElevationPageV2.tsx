@@ -6,6 +6,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
+import { elevationGuideLinks } from "@/features/seo-pages/seoPages";
+import { SeoLinkList } from "@/components/seo/SeoLinkList";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/features/auth/AuthContext";
 import { getCurrentDocumentId, needsMigration } from "../config/routes";
@@ -444,6 +446,10 @@ export default function ElevationPage() {
               </div>
             </details>
           )}
+
+        {!urlDocId && (
+          <SeoLinkList title="Elevation and GPX guides" links={elevationGuideLinks} />
+        )}
       </div>
     </>
   );

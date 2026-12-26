@@ -14,6 +14,16 @@
       "permanent": true
     },
     {
+      "source": "/calculator/vdot-calculator",
+      "destination": "/vdot",
+      "permanent": true
+    },
+    {
+      "source": "/calculator/vdot-calculator.md",
+      "destination": "/vdot.md",
+      "permanent": true
+    },
+    {
       "source": "/elevation-finder/guides/:slug",
       "destination": "/elevationfinder/guides/:slug",
       "permanent": true

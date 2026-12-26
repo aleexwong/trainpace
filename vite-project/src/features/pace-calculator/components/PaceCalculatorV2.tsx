@@ -478,8 +478,8 @@ export function PaceCalculatorV2({
                       sustained for longer duration
                     </li>
                     <li>
-                      <strong>Tempo Runs:</strong> Comfortably hard pace, around
-                      5-10% of race pace
+                      <strong>Tempo Runs:</strong> Comfortably hard, at your
+                      VDOT threshold pace (about one-hour race effort)
                     </li>
                     <li>
                       <strong>Intervals:</strong> High-intensity efforts around
