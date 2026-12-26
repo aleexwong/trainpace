@@ -22,6 +22,7 @@ import {
   formatPace,
 } from "../vdot-math";
 import ReactGA from "react-ga4";
+import { getPreferredUnit, savePreferredUnit } from "@/lib/distanceUnit";
 
 const HISTORY_KEY = "trainpace_vdot_history";
 const MAX_HISTORY = 5;
@@ -195,7 +196,7 @@ export function useVdotCalculator(initialInputs?: Partial<VdotInputs>) {
   }));
   const [result, setResult] = useState<VdotResult | null>(null);
   const [errors, setErrors] = useState<VdotFormErrors>({});
-  const [paceUnit, setPaceUnit] = useState<PaceDisplayUnit>("km");
+  const [paceUnit, setPaceUnit] = useState<PaceDisplayUnit>(getPreferredUnit);
   const [history, setHistory] = useState<CalculationHistoryEntry[]>(loadHistory);
 
   const totalSeconds = useMemo(() => {
@@ -285,6 +286,7 @@ export function useVdotCalculator(initialInputs?: Partial<VdotInputs>) {
   const handlePaceUnitToggle = useCallback(() => {
     const newUnit = paceUnit === "km" ? "mi" : "km";
     setPaceUnit(newUnit);
+    savePreferredUnit(newUnit);
 
     if (result) {
       setResult((prev) =>
