@@ -40,6 +40,7 @@ import {
   deleteUserData,
   HARD_DELETE_COLLECTIONS,
 } from "../src/features/auth/deleteUserData";
+import { nullIfDenied } from "../src/lib/nullIfDenied";
 import { fillRouteLinks } from "../src/features/admin/fillRouteLinks";
 
 // useRouteLoader and its imports open the live app's Firebase on import. The
@@ -296,6 +297,16 @@ describe("against the emulator", () => {
         });
       },
     );
+  });
+
+  // SavePreviewRouteButton looks up a bookmark that usually does not exist yet.
+  it("an unsaved race bookmark reads as not saved, then opens once saved", async () => {
+    const { db, uid } = owner;
+    const ref = doc(db, "user_bookmarks", `${uid}__preview__boston`);
+    await expect(getDoc(ref)).rejects.toMatchObject({ code: "permission-denied" });
+    expect(await nullIfDenied(getDoc(ref))).toBeNull();
+    await setDoc(ref, { userId: uid, type: "preview_route" });
+    expect((await nullIfDenied(getDoc(ref)))?.exists()).toBe(true);
   });
 
   describe("who can open a route", () => {

@@ -17,6 +17,7 @@ import {
 } from "firebase/firestore";
 import { getDownloadURL, ref } from "firebase/storage";
 import { db, storage } from "@/lib/firebase";
+import { nullIfDenied } from "@/lib/nullIfDenied";
 import { extractShortId } from "@/lib/routeSlug";
 import type {
   OptimizedRouteMetadata,
@@ -26,16 +27,6 @@ import type {
 } from "../types";
 
 type ResolvedRoute = { id: string; data: OptimizedRouteMetadata };
-
-/** Null when the rules deny the read: to a visitor, that is "not found". */
-async function nullIfDenied<T>(read: Promise<T>): Promise<T | null> {
-  try {
-    return await read;
-  } catch (err) {
-    if ((err as { code?: string })?.code === "permission-denied") return null;
-    throw err;
-  }
-}
 
 /** A route that exists and that its owner has not deleted. */
 function liveRoute(snap: DocumentSnapshot | null): ResolvedRoute | null {
