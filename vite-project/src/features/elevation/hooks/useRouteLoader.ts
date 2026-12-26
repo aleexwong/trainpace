@@ -12,6 +12,8 @@ import {
   where,
   limit,
   getDocs,
+  type DocumentSnapshot,
+  type Firestore,
 } from "firebase/firestore";
 import { getDownloadURL, ref } from "firebase/storage";
 import { db, storage } from "@/lib/firebase";
@@ -23,40 +25,67 @@ import type {
   StaticRouteData,
 } from "../types";
 
+type ResolvedRoute = { id: string; data: OptimizedRouteMetadata };
+
+/** Null when the rules deny the read: to a visitor, that is "not found". */
+async function nullIfDenied<T>(read: Promise<T>): Promise<T | null> {
+  try {
+    return await read;
+  } catch (err) {
+    if ((err as { code?: string })?.code === "permission-denied") return null;
+    throw err;
+  }
+}
+
+/** A route that exists and that its owner has not deleted. */
+function liveRoute(snap: DocumentSnapshot | null): ResolvedRoute | null {
+  const data = snap?.data();
+  if (!snap || !data || data.deleted === true) return null;
+  return { id: snap.id, data: data as OptimizedRouteMetadata };
+}
+
 /**
  * Resolve a URL param to its Firestore document. Pretty URLs of the form
  * `{slug}-{shortId}` resolve on the trailing shortId (slug is cosmetic); legacy
- * raw doc-id URLs (no hyphen) fall back to a direct document lookup so old
- * shared links keep working.
+ * raw doc-id URLs (no hyphen) are a direct document lookup so old shared links
+ * keep working. Deleted routes resolve to null.
+ *
+ * Uses single-document gets, because the rules do not let visitors list
+ * gpx_uploads.
  */
-export async function resolveRouteDoc(param: string): Promise<{
-  id: string;
-  data: OptimizedRouteMetadata;
-} | null> {
+export async function resolveRouteDoc(
+  param: string,
+  database: Firestore = db
+): Promise<ResolvedRoute | null> {
+  const getRoute = async (id: string) =>
+    liveRoute(await nullIfDenied(getDoc(doc(database, "gpx_uploads", id))));
+
   const shortId = extractShortId(param);
+  if (!shortId) return getRoute(param);
 
-  if (shortId) {
-    const q = query(
-      collection(db, "gpx_uploads"),
-      where("shortId", "==", shortId),
-      limit(1)
-    );
-    const snap = await getDocs(q);
-    if (!snap.empty) {
-      const docSnap = snap.docs[0];
-      return { id: docSnap.id, data: docSnap.data() as OptimizedRouteMetadata };
-    }
-  }
+  // The short id is the doc id for every route uploaded since route links
+  // stopped using a query.
+  const direct = await getRoute(shortId);
+  if (direct) return direct;
 
-  // Legacy raw doc id (or a pretty URL whose shortId no longer exists) —
-  // try a direct document lookup on the full param.
-  const docRef = doc(db, "gpx_uploads", param);
-  const docSnap = await getDoc(docRef);
-  if (docSnap.exists()) {
-    return { id: docSnap.id, data: docSnap.data() as OptimizedRouteMetadata };
-  }
+  // Older routes: route_links maps the short id to the doc id.
+  const link = await nullIfDenied(getDoc(doc(database, "route_links", shortId)));
+  const linkedId = link?.data()?.docId;
+  if (typeof linkedId === "string" && linkedId) return getRoute(linkedId);
 
-  return null;
+  // Only works until the rules that stop public listing are published. It
+  // keeps older links working between the app deploy and that step; after it,
+  // the query is denied. Safe to remove once route_links is filled.
+  const snap = await nullIfDenied(
+    getDocs(
+      query(
+        collection(database, "gpx_uploads"),
+        where("shortId", "==", shortId),
+        limit(1)
+      )
+    )
+  );
+  return liveRoute(snap?.docs[0] ?? null);
 }
 
 interface UseRouteLoaderParams {

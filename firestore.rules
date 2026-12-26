@@ -34,13 +34,38 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // GPX uploads — public read; owner can create/update/delete
+    // GPX uploads — anyone with a route's link can open that one route; only
+    // the owner (and an admin) can list routes or open a deleted one.
+    //
+    // `get` and `list` are split on purpose. A list rule cannot tell a lookup
+    // by shortId from a walk through the whole collection, so no public list
+    // is safe, not even with a limit. Shared links resolve with single gets
+    // instead: see resolveRouteDoc in useRouteLoader.ts.
     match /gpx_uploads/{document} {
-      allow read: if true;
+      function isOwner() {
+        return request.auth != null && request.auth.uid == resource.data.userId;
+      }
+      // `resource == null`: a missing route reads as "not found", not denied.
+      allow get: if resource == null
+        || resource.data.get("deleted", false) != true
+        || isOwner()
+        || isAdmin();
+      allow list: if isOwner() || isAdmin();
       allow create: if request.auth != null
         && request.auth.uid == request.resource.data.userId;
       allow update, delete: if request.auth != null
         && request.auth.uid == resource.data.userId;
+    }
+
+    // Short id → gpx_uploads doc id, for links made before a route's short id
+    // was its doc id. Filled once from /admin/routes. Never listable: a list
+    // would hand out the link to every route.
+    match /route_links/{shortId} {
+      allow get: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(["docId"])
+        && request.resource.data.docId is string;
+      allow delete: if isAdmin();
     }
 
     // User bookmarks for preview routes — owner only
@@ -53,7 +78,9 @@ service cloud.firestore {
         && request.auth.uid == resource.data.userId;
     }
 
-    // Elevation analysis cache — public read; creator-only writes.
+    // Elevation analysis cache — public get; creator-only writes. Not
+    // listable: every doc id starts with a route's id, so a list would expose
+    // every route.
     //
     // The doc id is `${routeId}_${cacheKey}`, so entries are SHARED: two users
     // analysing the same public route with the same settings resolve to the
@@ -73,7 +100,7 @@ service cloud.firestore {
     // The real fix is to move cache writes behind a Cloud Function so clients
     // never write here at all, plus field-shape and expiresAt validation.
     match /elevation_analysis_cache/{cacheId} {
-      allow read: if true;
+      allow get: if true;
       allow create: if request.auth != null
         && request.resource.data.createdBy == request.auth.uid;
       // Update stays strict: replacing a live entry is what lets one user feed

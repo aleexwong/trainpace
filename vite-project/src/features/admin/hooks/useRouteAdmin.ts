@@ -14,6 +14,7 @@ import { useAuth } from "@/features/auth/AuthContext";
 import { getCurrentDocumentId } from "@/config/routes";
 import { resolveRouteDoc } from "@/features/elevation/hooks/useRouteLoader";
 import marathonData from "@/data/marathon-data.json";
+import { fillRouteLinks } from "../fillRouteLinks";
 
 const races = Object.entries(
   marathonData as Record<string, { name: string; slug: string; raceDate: string }>
@@ -113,6 +114,14 @@ export function useRouteAdmin() {
       setOverrides((o) => ({ ...o, [raceKey]: rest }));
     });
 
+  const fillLinks = async () => {
+    let count = 0;
+    await attempt(async () => {
+      count = await fillRouteLinks(db);
+    });
+    return count;
+  };
+
   const rows = races.map((r) => ({
     ...r,
     effectiveId: overrides[r.key]?.docId ?? r.bundledId,
@@ -121,5 +130,5 @@ export function useRouteAdmin() {
     dateOverridden: !!overrides[r.key]?.raceDate,
   }));
 
-  return { isAdmin, rows, error, saveRoute, saveDate, reset };
+  return { isAdmin, rows, error, saveRoute, saveDate, reset, fillLinks };
 }

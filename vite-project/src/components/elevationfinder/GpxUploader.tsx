@@ -18,7 +18,6 @@ import {
   collection,
   getDocs,
   serverTimestamp,
-  addDoc,
   doc,
 } from "firebase/firestore";
 import { storage, db } from "../../lib/firebase";
@@ -292,15 +291,14 @@ export default function GpxUploader({
       const downloadURL = await getDownloadURL(snapshot.ref);
       const shouldStoreContent = file.size < 1024 * 1024; // Store content for files < 1MB
 
-      // Create document with random ID
-      const docRef = doc(collection(db, "gpx_uploads"));
-      const docId = docRef.id;
-
       // Human-readable shareable URL: /elevationfinder/{slug}-{shortId}.
       // The slug is derived from the filename (owner-editable later); the
       // shortId is the immutable resolution key so renaming never breaks links.
+      // It is also the doc id: a link opens the route with a single get.
       const slug = slugify(file.name);
       const shortId = generateShortId();
+      const docId = shortId;
+      const docRef = doc(db, "gpx_uploads", docId);
       const slugPath = buildRouteSlugPath(slug, shortId);
       const displayUrl = buildRouteUrl(slugPath);
 
@@ -436,7 +434,8 @@ export default function GpxUploader({
       const displayUrl = buildRouteUrl(slugPath);
 
       // Create new document for fallback case
-      const docRef = await addDoc(collection(db, "gpx_uploads"), {
+      const docId = shortId;
+      await setDoc(doc(db, "gpx_uploads", docId), {
         filename,
         content,
         uploadedAt: serverTimestamp(),
@@ -448,9 +447,8 @@ export default function GpxUploader({
         shortId,
         displayUrl,
         staticRouteData: null,
+        deleted: false,
       });
-
-      const docId = docRef.id;
 
       onFileParsed(
         content,
