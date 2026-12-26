@@ -18,6 +18,9 @@ import {
   paceGuideLinks,
   goalPaceLinks,
   planGuideLinks,
+  paceToolLinks,
+  fuelGuideLinks,
+  elevationGuideLinks,
   getRelatedLinks,
   elevationGuideSeoPages,
   fuelSeoPages,
@@ -45,6 +48,7 @@ import {
   trainingPaceTable,
 } from "./reference-tables";
 import type { DocBlock, PageDoc } from "./types";
+import { goalPaceTables } from "../../features/seo-pages/goalPaceTables";
 import {
   SIMULATE_DESCRIPTION,
   STATIC_PAGE_TITLES,
@@ -682,6 +686,10 @@ function seoPageBlocks(url: string): DocBlock[] {
   if (page.bullets?.length) {
     blocks.push({ type: "list", items: page.bullets });
   }
+  const paceTables = goalPaceTables(page);
+  if (paceTables.length) {
+    blocks.push({ type: "heading", level: 2, text: "Pace chart and splits" }, ...paceTables);
+  }
   if (page.howTo?.steps?.length) {
     blocks.push({ type: "heading", level: 2, text: page.howTo.name });
     if (page.howTo.description) {
@@ -791,6 +799,8 @@ function calculatorBlocks(): DocBlock[] {
     },
     { type: "heading", level: 2, text: "Goal-time pace guides" },
     { type: "linkList", items: goalPaceLinks },
+    { type: "heading", level: 2, text: "Calculators by distance and workout" },
+    { type: "linkList", items: paceToolLinks },
   ];
 }
 
@@ -915,6 +925,8 @@ function fuelBlocks(): DocBlock[] {
       type: "paragraph",
       text: "Fueling is front-loaded: stops start at 15 minutes and repeat every ~17 minutes early, stretching to 25 and then 30 minute intervals as the race goes on, and stop about 15 minutes before the finish because nothing taken later will be absorbed in time.",
     },
+    { type: "heading", level: 2, text: "Fueling guides" },
+    { type: "linkList", items: fuelGuideLinks },
   ];
 }
 
@@ -944,6 +956,8 @@ function elevationBlocks(): DocBlock[] {
       type: "paragraph",
       text: "Route analysis requires a GPX file, so this page has no static equivalent — but the same analysis is callable as the analyze_route tool on the MCP server, which accepts a GPX URL or file contents.",
     },
+    { type: "heading", level: 2, text: "Elevation and GPX guides" },
+    { type: "linkList", items: elevationGuideLinks },
   ];
 }
 
@@ -1035,6 +1049,10 @@ function homeBlocks(): DocBlock[] {
           note: "Course-specific pacing and prep for 100+ marathons and halfs",
         },
         { href: "/blog", label: "Blog", note: "Training, pacing, and fueling articles" },
+        { href: "/faq", label: "FAQ" },
+        { href: "/about", label: "About TrainPace" },
+        { href: "/privacy", label: "Privacy Policy" },
+        { href: "/terms", label: "Terms of Service" },
       ],
     },
     ...calculatorNav("/"),

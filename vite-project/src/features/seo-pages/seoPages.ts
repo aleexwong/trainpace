@@ -668,6 +668,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       'Use interval/threshold targets',
     ],
     cta: { href: '/calculator', label: 'Calculate Your Training Paces' },
+    initialInputs: { distance: '5', minutes: '19', seconds: '59' },
   },
   {
     id: generatePageId('pace', 'sub-90-half-marathon-pace'),
@@ -686,6 +687,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       'Keep easy days truly easy',
     ],
     cta: { href: '/calculator', label: 'Calculate Training Paces' },
+    initialInputs: { distance: '21.0975', hours: '1', minutes: '29', seconds: '59' },
   },
   {
     id: generatePageId('pace', 'sub-4-marathon-pace'),
@@ -704,6 +706,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       'Fueling and course planning',
     ],
     cta: { href: '/calculator', label: 'Calculate Training Paces' },
+    initialInputs: { distance: '42.195', hours: '3', minutes: '59', seconds: '59' },
   },
 
   // ==========================================================================
@@ -726,7 +729,7 @@ export const calculatorSeoPages: SeoPageConfig[] = [
       'Pacing strategy and fueling tips',
     ],
     cta: { href: '/calculator', label: 'Calculate Sub-3 Training Paces' },
-    initialInputs: { distance: '42.195' },
+    initialInputs: { distance: '42.195', hours: '2', minutes: '59', seconds: '59' },
     faq: [
       {
         question: 'What pace do I need to run sub-3?',
@@ -1209,9 +1212,9 @@ export const calculatorSeoPages: SeoPageConfig[] = [
     slug: 'sub-2-30-half-marathon-pace',
     tool: 'pace',
     path: '/calculator/sub-2-30-half-marathon-pace',
-    title: 'Sub-2:30 Half Marathon Pace - Training Plan + Tips',
+    title: '2:30 Half Marathon Pace Chart: Sub-2:30 Pace & Splits',
     description:
-      'Sub-2:30 half marathon pace guide. Required pace is 7:07/km (11:27/mi). Training tips for completing your first half marathon strong.',
+      'A 2:30 half marathon is 7:07/km (11:27/mi). See the pace chart for 2:10 to 2:50 finishes, 5 km splits, and training tips for breaking 2:30.',
     h1: 'Sub-2:30 Half Marathon Pace',
     intro:
       'Breaking 2:30 requires 7:07/km (11:27/mi) pace. This is a realistic first half marathon goal.',
@@ -3595,6 +3598,15 @@ const seoPageById = new Map(getAllSeoPages().map((p) => [p.id, p]));
 export const goalPaceLinks = calculatorSeoPages
   .filter((p) => p.slug.startsWith('sub-'))
   .map(toLink);
+
+/** Distance and workout calculators (5K, easy, threshold...), listed on the /calculator hub. */
+export const paceToolLinks = calculatorSeoPages
+  .filter((p) => !p.slug.startsWith('sub-') && !comparisonLinks.some((c) => c.path === p.path))
+  .map(toLink);
+
+/** Guides listed on the /fuel and /elevation-finder hubs. */
+export const fuelGuideLinks = fuelSeoPages.map(toLink);
+export const elevationGuideLinks = elevationGuideSeoPages.map(toLink);
 
 /** Every plan landing page, listed on the /plan hub. */
 export const planGuideLinks = planSeoPages.map(toLink);
