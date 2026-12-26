@@ -19,7 +19,7 @@
         {
           "id": "data-privacy",
           "question": "How is my data handled?",
-          "answer": "Your privacy matters. GPX files are only stored in Firebase if you're logged in and are linked securely to your account. We don't sell, share, or analyze your personal data. Anonymous routes can be shared via secure links without exposing your identity.",
+          "answer": "Your privacy matters. GPX files are only stored in Firebase if you're logged in and are linked securely to your account. We don't sell, share, or analyze your personal data. Anyone with a route's link can view it and download the file.",
           "emoji": "🔒"
         },
         {
@@ -211,7 +211,7 @@
         {
           "id": "firebase-storage",
           "question": "Where are my GPX files stored?",
-          "answer": "Uploaded GPX files are stored in Firebase Cloud Storage with secure access controls. Small files (under 1MB) also cache content directly in Firestore for faster loading. All data is linked to your Firebase Auth user ID, ensuring only you can access, modify, or delete your uploaded routes.",
+          "answer": "GPX files you upload while signed in are stored in Firebase Cloud Storage. Anyone with a route's link can view it and download the file. Small files (under 1MB) also cache content directly in Firestore for faster loading. All data is linked to your Firebase Auth user ID, ensuring only you can modify or delete your uploaded routes.",
           "emoji": "☁️"
         },
         {
