@@ -12,16 +12,21 @@ export class NavigationHelper {
   }
 
   navLink(label: string) {
-    return this.desktopNav.getByRole("link", { name: label });
+    return this.desktopNav.getByRole("link", { name: label, exact: true });
+  }
+
+  async openTool(label: string) {
+    await this.desktopNav.getByRole("button", { name: "Tools" }).click();
+    await this.navLink(label).click();
   }
 
   async goToCalculator() {
-    await this.navLink("Calculator").click();
+    await this.openTool("Pace Calculator");
     await this.page.waitForURL(/\/calculator/);
   }
 
   async goToFuelPlanner() {
-    await this.navLink("Fuel Planner").click();
+    await this.openTool("Fuel Planner");
     await this.page.waitForURL(/\/fuel/);
   }
 
