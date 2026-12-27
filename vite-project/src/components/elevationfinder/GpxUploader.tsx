@@ -10,7 +10,7 @@ import {
   FileX,
 } from "lucide-react";
 import { toast as showToast } from "../../hooks/use-toast";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import {
   setDoc,
   query,
@@ -22,13 +22,27 @@ import {
 } from "firebase/firestore";
 import { storage, db } from "../../lib/firebase";
 import { useAuth } from "../../features/auth/AuthContext";
-import { processGPXUpload } from "../../lib/gpxMetaData";
+import { processGPXUpload, removeBadPoints } from "../../lib/gpxMetaData";
 import {
   slugify,
   generateShortId,
   buildRouteSlugPath,
   buildRouteUrl,
 } from "../../lib/routeSlug";
+
+/**
+ * A Firestore document holds 1 MiB in total, and the map points and links are
+ * saved with the text. (The analysis is cached in the same document; when it
+ * does not fit, the route still saves and is analyzed again on each view.)
+ */
+const MAX_CONTENT_BYTES = 900_000;
+
+/**
+ * The `content` field, or nothing for a large file (Firestore rejects
+ * `undefined`). Large files are read back from Storage.
+ */
+const contentField = (content: string) =>
+  new Blob([content]).size <= MAX_CONTENT_BYTES ? { content } : {};
 
 interface GpxUploaderProps {
   onFileParsed: (
@@ -101,6 +115,20 @@ export default function GpxUploader({
     // checkRateLimits is defined inside the component but only reads `user` which is already in deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  // A file dropped outside the box would replace the page with the file.
+  useEffect(() => {
+    const keepPage = (e: DragEvent) => {
+      const target = e.target as Element | null;
+      if (!target?.closest?.('input[type="file"]')) e.preventDefault();
+    };
+    window.addEventListener("dragover", keepPage);
+    window.addEventListener("drop", keepPage);
+    return () => {
+      window.removeEventListener("dragover", keepPage);
+      window.removeEventListener("drop", keepPage);
+    };
+  }, []);
 
   // Generate SHA-256 hash of file content
   const generateFileHash = async (content: string): Promise<string> => {
@@ -246,18 +274,6 @@ export default function GpxUploader({
     return `${user?.uid}_${timestamp}_${randomString}_${sanitized}`;
   };
 
-  // A file that passes the XML checks can still hold no usable points
-  // (e.g. waypoints only).
-  const parseRoute = (content: string, name: string) => {
-    try {
-      return processGPXUpload(content, name);
-    } catch {
-      throw new Error(
-        "This GPX file has no track or route points. Export the route as a track or route and try again."
-      );
-    }
-  };
-
   // 🚀 UPDATED: Upload file to Firebase Storage with optimized caching setup
   const uploadToFirebase = async (
     file: File,
@@ -271,11 +287,12 @@ export default function GpxUploader({
   }> => {
     // Parse before anything is stored, so a file with no usable points never
     // leaves a file in Storage with no route document.
-    const processed = parseRoute(content, file.name);
+    const processed = processGPXUpload(content, file.name);
 
     const safeFilename = generateSafeFilename(file.name);
     const storageRef = ref(storage, `gpx_files/${safeFilename}`);
 
+    let stored = false;
     try {
       // Upload file
       const snapshot = await uploadBytes(storageRef, file, {
@@ -288,8 +305,9 @@ export default function GpxUploader({
         },
       });
 
+      stored = true;
+
       const downloadURL = await getDownloadURL(snapshot.ref);
-      const shouldStoreContent = file.size < 1024 * 1024; // Store content for files < 1MB
 
       // Human-readable shareable URL: /elevationfinder/{slug}-{shortId}.
       // The slug is derived from the filename (owner-editable later); the
@@ -325,9 +343,7 @@ export default function GpxUploader({
         staticRouteData: null, // Will be filled by first API call
         staticDataCached: null,
         staticDataSize: 0,
-        // Firestore rejects `undefined` values, so leave the field out for
-        // large files instead (they are read back from Storage via fileUrl).
-        ...(shouldStoreContent ? { content } : {}),
+        ...contentField(content),
       };
 
       await setDoc(docRef, docData);
@@ -344,6 +360,8 @@ export default function GpxUploader({
       };
     } catch (error) {
       console.error("Upload failed:", error);
+      // No route document points at the file, so nothing could ever delete it.
+      if (stored) await deleteObject(storageRef).catch(() => {});
       throw new Error("Upload failed. Please try again.");
     }
   };
@@ -437,7 +455,7 @@ export default function GpxUploader({
       const docId = shortId;
       await setDoc(doc(db, "gpx_uploads", docId), {
         filename,
-        content,
+        ...contentField(content),
         uploadedAt: serverTimestamp(),
         userId: user?.uid,
         fileUrl,
@@ -542,7 +560,7 @@ export default function GpxUploader({
 
     try {
       // Read file content
-      const content = await new Promise<string>((resolve, reject) => {
+      const rawContent = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result as string);
         reader.onerror = reject;
@@ -552,15 +570,19 @@ export default function GpxUploader({
       setUploadProgress(15);
 
       // Validate GPX content
-      if (!validateGpxContent(content)) {
+      if (!validateGpxContent(rawContent)) {
         throw new Error("Invalid GPX file format");
       }
+
+      const content = removeBadPoints(rawContent);
+      // Storage must hold the same text that gets analyzed.
+      if (content !== rawContent) file = new File([content], file.name);
 
       setUploadProgress(30);
 
       // Guests get the analysis only: nothing goes to Storage or Firestore.
       if (!user) {
-        const { displayPoints } = parseRoute(content, file.name);
+        const { displayPoints } = processGPXUpload(content, file.name);
         onFileParsed(content, file.name, null, null, displayPoints);
         setIsUploading(false);
         setUploadProgress(0);
@@ -602,6 +624,8 @@ export default function GpxUploader({
   // Event handlers
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Otherwise picking the same file again after an error does nothing.
+    e.target.value = "";
     if (file) handleFile(file);
   };
 
@@ -618,6 +642,7 @@ export default function GpxUploader({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
+    if (isDisabled) return;
     const file = e.dataTransfer.files[0];
     if (file) handleFile(file);
   };
@@ -690,7 +715,7 @@ export default function GpxUploader({
         aria-label="Upload a GPX file"
         accept={allowedFileTypes.join(",")}
         onChange={handleInputChange}
-        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 disabled:pointer-events-none"
         disabled={isDisabled}
       />
 

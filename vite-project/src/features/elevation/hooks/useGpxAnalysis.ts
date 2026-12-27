@@ -56,8 +56,20 @@ async function analysisErrorMessage(response: Response): Promise<string> {
     const wait = body.retryAfter ? ` in ${body.retryAfter} seconds` : " in a minute";
     return `Too many analyses right now. Please try again${wait}.`;
   }
+  if (response.status === 413) {
+    return "This file is too large to analyze. Export the route with fewer points and try again.";
+  }
   const reason = [body.error, body.details].filter(Boolean).join(": ");
   return reason || `Analysis failed (HTTP ${response.status}). Please try again.`;
+}
+
+/** Replaces browser wording such as "Failed to fetch" or a JSON parse error. */
+function rethrowReadable(err: unknown): never {
+  throw new Error(
+    (err as Error)?.name === "TimeoutError"
+      ? "The analysis took too long. Please try again."
+      : "Could not reach the analysis service. Check your connection and try again."
+  );
 }
 
 export function useGpxAnalysis(): UseGpxAnalysisReturn {
@@ -212,16 +224,19 @@ export function useGpxAnalysis(): UseGpxAnalysisReturn {
       filename: string,
       routeId?: string
     ): Promise<GPXAnalysisResponse> => {
-      // Rate limiting
+      // Space out API calls: a call that comes too soon waits for its turn.
       const now = Date.now();
-      if (now - lastApiCall.current < CACHE_SETTINGS.MIN_API_INTERVAL) {
-        throw new Error("Please wait before making another request");
-      }
-      lastApiCall.current = now;
+      const startAt = Math.max(
+        now,
+        lastApiCall.current + CACHE_SETTINGS.MIN_API_INTERVAL
+      );
+      lastApiCall.current = startAt;
+      await new Promise((resolve) => setTimeout(resolve, startAt - now));
 
       const idToken = auth.user ? await auth.user.getIdToken() : null;
       const response = await fetch(API_ENDPOINTS.ANALYZE_GPX, {
         method: "POST",
+        signal: AbortSignal.timeout(CACHE_SETTINGS.API_TIMEOUT),
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${idToken}`,
@@ -235,13 +250,18 @@ export function useGpxAnalysis(): UseGpxAnalysisReturn {
           includeElevationInsights: true,
           routeId: routeId,
         }),
-      });
+      }).catch(rethrowReadable);
 
       if (!response.ok) {
         throw new Error(await analysisErrorMessage(response));
       }
 
-      const analysis: GPXAnalysisResponse = await response.json();
+      const analysis: GPXAnalysisResponse = await response
+        .json()
+        .catch(rethrowReadable);
+      if (!analysis?.profile?.length) {
+        throw new Error("The analysis came back empty. Please try again.");
+      }
 
       // Cache both static data and analysis results
       if (routeId && analysis.cacheOptimization) {

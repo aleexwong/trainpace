@@ -59,6 +59,9 @@ function haversineKm(a: Position, b: Position): number {
 export { ELEVATION_NOISE_THRESHOLD_M, elevationGainWithThreshold } from "./elevationGain";
 import { elevationGainWithThreshold } from "./elevationGain";
 
+/** The name is saved in the route's Firestore document, which has a size limit. */
+const MAX_ROUTE_NAME_LENGTH = 200;
+
 function extractGPXMetadata(
   doc: Document,
   parsed: { name: string | null; segments: Position[][] },
@@ -75,7 +78,9 @@ function extractGPXMetadata(
 
   const pointCount = parsed.segments.reduce((n, seg) => n + seg.length, 0);
   if (pointCount === 0) {
-    throw new Error("No track or route points found");
+    throw new Error(
+      "No track or route points found. Export the route as a track or route and try again."
+    );
   }
 
   let minLat = Infinity,
@@ -108,7 +113,7 @@ function extractGPXMetadata(
   }
 
   return {
-    routeName,
+    routeName: routeName.slice(0, MAX_ROUTE_NAME_LENGTH),
     totalDistance: Math.round(totalDistance * 10) / 10,
     elevationGain: Math.round(elevationGainWithThreshold(elevations)),
     maxElevation: maxElevation > -Infinity ? Math.round(maxElevation) : null,
@@ -127,73 +132,69 @@ function toGpxPoints(segments: Position[][]): GpxPoint[] {
   }));
 }
 
+/** Distance, in degrees, from `p` to the line between `a` and `b`. */
+function distanceToSegment(p: GpxPoint, a: GpxPoint, b: GpxPoint): number {
+  const dLat = b.lat - a.lat;
+  const dLng = b.lng - a.lng;
+  const lenSq = dLat * dLat + dLng * dLng;
+  const along =
+    lenSq === 0 ? 0 : ((p.lat - a.lat) * dLat + (p.lng - a.lng) * dLng) / lenSq;
+  const t = Math.max(0, Math.min(1, along));
+  return Math.hypot(p.lat - (a.lat + t * dLat), p.lng - (a.lng + t * dLng));
+}
+
+/**
+ * Douglas-Peucker with its own stack: a zigzag track recurses once per point,
+ * which overflowed the call stack at 10,000 points.
+ */
 function douglasPeucker(points: GpxPoint[], tolerance: number): GpxPoint[] {
   if (points.length <= 2) return points;
 
-  const perpendicularDistance = (
-    point: GpxPoint,
-    lineStart: GpxPoint,
-    lineEnd: GpxPoint
-  ): number => {
-    const A = point.lat - lineStart.lat;
-    const B = point.lng - lineStart.lng;
-    const C = lineEnd.lat - lineStart.lat;
-    const D = lineEnd.lng - lineStart.lng;
+  const keep = new Uint8Array(points.length);
+  keep[0] = keep[points.length - 1] = 1;
+  const ranges: Array<[number, number]> = [[0, points.length - 1]];
 
-    const dot = A * C + B * D;
-    const lenSq = C * C + D * D;
-
-    if (lenSq === 0) return Math.sqrt(A * A + B * B);
-
-    const param = dot / lenSq;
-    let xx, yy;
-
-    if (param < 0) {
-      xx = lineStart.lat;
-      yy = lineStart.lng;
-    } else if (param > 1) {
-      xx = lineEnd.lat;
-      yy = lineEnd.lng;
-    } else {
-      xx = lineStart.lat + param * C;
-      yy = lineStart.lng + param * D;
+  for (let range = ranges.pop(); range; range = ranges.pop()) {
+    const [start, end] = range;
+    let maxDistance = 0;
+    let maxIndex = 0;
+    for (let i = start + 1; i < end; i++) {
+      const distance = distanceToSegment(points[i], points[start], points[end]);
+      if (distance > maxDistance) {
+        maxDistance = distance;
+        maxIndex = i;
+      }
     }
-
-    const dx = point.lat - xx;
-    const dy = point.lng - yy;
-    return Math.sqrt(dx * dx + dy * dy);
-  };
-
-  let maxDistance = 0;
-  let maxIndex = 0;
-
-  for (let i = 1; i < points.length - 1; i++) {
-    const distance = perpendicularDistance(
-      points[i],
-      points[0],
-      points[points.length - 1]
-    );
-    if (distance > maxDistance) {
-      maxDistance = distance;
-      maxIndex = i;
+    if (maxDistance > tolerance) {
+      keep[maxIndex] = 1;
+      ranges.push([start, maxIndex], [maxIndex, end]);
     }
   }
 
-  if (maxDistance > tolerance) {
-    const left = douglasPeucker(points.slice(0, maxIndex + 1), tolerance);
-    const right = douglasPeucker(points.slice(maxIndex), tolerance);
-    return left.slice(0, -1).concat(right);
-  } else {
-    return [points[0], points[points.length - 1]];
-  }
+  return points.filter((_, i) => keep[i]);
 }
 
+/** At most `max` points, evenly spread, always with both ends of the route. */
+function sampleEvenly(points: GpxPoint[], max: number): GpxPoint[] {
+  if (points.length <= max) return points;
+  const step = (points.length - 1) / (max - 1);
+  return Array.from({ length: max }, (_, i) => points[Math.round(i * step)]);
+}
+
+/**
+ * Douglas-Peucker is O(n²) on noisy tracks: 150,000 points froze the tab for
+ * 30 s. The map outline needs 300 points, so thinning first costs nothing
+ * visible. Distance and elevation are still measured on every point.
+ */
+const MAX_POINTS_TO_SIMPLIFY = 5000;
+
 function simplifyToMaxPoints(
-  points: GpxPoint[],
+  allPoints: GpxPoint[],
   maxPoints: number
 ): GpxPoint[] {
-  if (points.length <= maxPoints) return points;
+  if (allPoints.length <= maxPoints) return allPoints;
 
+  const points = sampleEvenly(allPoints, MAX_POINTS_TO_SIMPLIFY);
   let tolerance = 0.0001;
   let simplified = douglasPeucker(points, tolerance);
 
@@ -202,21 +203,32 @@ function simplifyToMaxPoints(
     simplified = douglasPeucker(points, tolerance);
   }
 
-  if (simplified.length > maxPoints) {
-    const step = Math.floor(points.length / maxPoints);
-    simplified = points.filter((_, index) => index % step === 0);
-    simplified = simplified.slice(0, maxPoints);
+  return sampleEvenly(simplified, maxPoints);
+}
 
-    // Force the route's true endpoints (the slice above can otherwise omit the last point)
-    if (simplified.length >= 2) {
-      simplified[0] = points[0];
-      simplified[simplified.length - 1] = points[points.length - 1];
-    } else if (simplified.length === 1) {
-      simplified[0] = points[0];
-    }
-  }
+/** A point outside the globe, or the exact 0,0 a GPS writes with no signal. */
+function isBadPosition(lat: number, lng: number): boolean {
+  return !(Math.abs(lat) <= 90 && Math.abs(lng) <= 180) || (lat === 0 && lng === 0);
+}
 
-  return simplified;
+/**
+ * The GPX text without unusable track and route points. One stray 0,0 point
+ * adds thousands of km, so it is removed from the text itself: the analysis
+ * API, the saved copy and the watch download all read that text.
+ */
+export function removeBadPoints(gpxContent: string): string {
+  const doc = new DOMParser().parseFromString(gpxContent, "text/xml");
+  const bad = ["trkpt", "rtept"]
+    .flatMap((tag) => Array.from(doc.getElementsByTagName(tag)))
+    .filter((el) =>
+      isBadPosition(
+        parseFloat(el.getAttribute("lat") ?? ""),
+        parseFloat(el.getAttribute("lon") ?? "")
+      )
+    );
+  if (bad.length === 0) return gpxContent;
+  bad.forEach((el) => el.parentNode?.removeChild(el));
+  return new XMLSerializer().serializeToString(doc);
 }
 
 export function processGPXUpload(

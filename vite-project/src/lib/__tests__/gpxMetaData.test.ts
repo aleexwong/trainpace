@@ -1,13 +1,17 @@
-import { DOMParser as XmlDomParser } from "@xmldom/xmldom";
+import { DOMParser as XmlDomParser, XMLSerializer as XmlDomSerializer } from "@xmldom/xmldom";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   ELEVATION_NOISE_THRESHOLD_M,
   elevationGainWithThreshold,
   processGPXUpload,
+  removeBadPoints,
 } from "../gpxMetaData";
 
 // Vitest runs in Node, which has no DOMParser. xmldom is enough for GPX.
-beforeAll(() => vi.stubGlobal("DOMParser", XmlDomParser));
+beforeAll(() => {
+  vi.stubGlobal("DOMParser", XmlDomParser);
+  vi.stubGlobal("XMLSerializer", XmlDomSerializer);
+});
 afterAll(() => vi.unstubAllGlobals());
 
 // ── GPX builders ───────────────────────────────────────────────────────────
@@ -162,5 +166,50 @@ describe("processGPXUpload", () => {
       expect(simplified.at(-1)).toMatchObject({ lat: pts.at(-1)!.lat, lng: pts.at(-1)!.lon });
     }
     expect(original).toContain("<gpx");
+  });
+});
+
+describe("hostile uploads", () => {
+  it("simplifies dense zigzag and spiral tracks quickly, without a stack overflow", () => {
+    const n = 40_000;
+    const shapes: Array<(i: number) => Pt> = [
+      (i) => ({ lat: +(40 + i * 1e-6).toFixed(6), lon: i % 2 ? -70.05 : -70 }),
+      (i) => ({ lat: 40 + Math.sin(i / 60) * i * 3e-7, lon: -70 + Math.cos(i / 60) * i * 3e-7 }),
+    ];
+    for (const shape of shapes) {
+      const pts = Array.from({ length: n }, (_, i) => shape(i));
+      const { displayPoints, metadata } = processGPXUpload(gpx(track(pts)));
+      expect(metadata.pointCount).toBe(n);
+      expect(displayPoints.length).toBeLessThanOrEqual(300);
+      expect(displayPoints.at(-1)).toMatchObject({ lat: pts[n - 1].lat, lng: pts[n - 1].lon });
+    }
+  }, 20_000);
+
+  it("limits the length of the route name", () => {
+    expect(processGPXUpload(gpx(track(line(5), "N".repeat(5000)))).metadata.routeName).toHaveLength(200);
+  });
+});
+
+describe("removeBadPoints", () => {
+  const bad = [
+    `<trkpt lat="0" lon="0"></trkpt>`,
+    `<trkpt lat="500" lon="10"></trkpt>`,
+    `<trkpt lat="10" lon="900"></trkpt>`,
+    `<trkpt lat="1e999" lon="10"></trkpt>`,
+    `<trkpt lat="abc" lon="10"></trkpt>`,
+    `<trkpt lon="10"></trkpt>`,
+  ].join("");
+
+  it("drops unusable points and leaves the rest of the route", () => {
+    const clean = gpx(track(line(101)));
+    const cleaned = removeBadPoints(clean.replace("</trkpt>", `</trkpt>${bad}`));
+    const { metadata } = processGPXUpload(cleaned);
+    expect(metadata.pointCount).toBe(101);
+    expect(metadata.totalDistance).toBe(KM_PER_100_STEPS);
+  });
+
+  it("returns a good file unchanged, including one on the equator", () => {
+    const good = gpx(track([{ lat: 0, lon: 32.5 }, { lat: 0, lon: 32.6 }]));
+    expect(removeBadPoints(good)).toBe(good);
   });
 });

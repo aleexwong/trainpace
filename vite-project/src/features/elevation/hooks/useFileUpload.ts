@@ -3,7 +3,7 @@
  * Handles fresh GPX file uploads
  */
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import type { GPXAnalysisResponse, AnalysisSettings, ProfilePoint } from "../types";
 
 export interface UploadedFileData {
@@ -67,6 +67,10 @@ export function useFileUpload({
   >([]);
   const [originalGpxText, setOriginalGpxText] = useState<string | null>(null);
 
+  // Goes up with each upload and reset, so a late reply for an earlier file
+  // cannot replace what is on screen.
+  const latestUpload = useRef(0);
+
   const handleFileParsed = useCallback(
     async (
       gpxText: string,
@@ -76,6 +80,7 @@ export function useFileUpload({
       displayPoints?: Array<{ lat: number; lng: number; ele?: number }>,
       displayUrl?: string | null
     ) => {
+      const uploadId = ++latestUpload.current;
       setLoading(true);
       setError(null);
       setFilename(filename);
@@ -106,6 +111,8 @@ export function useFileUpload({
           docId || undefined
         );
 
+        if (uploadId !== latestUpload.current) return;
+
         setPoints(analysis.profile || []);
         setAnalysisData(analysis);
 
@@ -121,16 +128,18 @@ export function useFileUpload({
           });
         }
       } catch (err) {
+        if (uploadId !== latestUpload.current) return;
         setError((err as Error)?.message ?? "Upload failed");
         console.error("GPX Analysis Error:", err);
       } finally {
-        setLoading(false);
+        if (uploadId === latestUpload.current) setLoading(false);
       }
     },
     [analysisSettings, performAnalysis, onSuccess]
   );
 
   const resetUploadState = useCallback(() => {
+    latestUpload.current++;
     setLoading(false);
     setError(null);
     setFilename(null);
