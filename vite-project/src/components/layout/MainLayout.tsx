@@ -5,21 +5,11 @@ import { auth } from "@/lib/firebaseApp";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
-import NavDropdown, { type NavItem } from "./NavDropdown";
-import { ROUTE_LINKS } from "./routeLinks";
+import type { NavItem } from "./NavDropdown";
+import SiteHeader from "./SiteHeader";
+import { ROUTE_LINKS, TOOL_LINKS } from "./navLinks";
 import Footer from "./Footer";
 import GoogleAnalytics from "@/lib/GoogleAnalytics";
-
-type NavBehavior = "static" | "sticky" | "fixed" | "auto-hide";
-
-const TOOL_LINKS: NavItem[] = [
-  { href: "/calculator", label: "Pace Calculator" },
-  { href: "/vdot", label: "VDOT Calculator" },
-  { href: "/plan", label: "Training Plans" },
-  { href: "/simulate", label: "Race Simulator" },
-  { href: "/fuel", label: "Fuel Planner" },
-  { href: "/elevation-finder", label: "Elevation Finder" },
-];
 
 export default function MainLayout() {
   const location = useLocation();
@@ -31,10 +21,7 @@ export default function MainLayout() {
   const [navVisible, setNavVisible] = useState(true);
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
 
-  // Navigation behavior configuration
-  const navBehavior: NavBehavior = "auto-hide" as NavBehavior;
-
-  // Handle scroll behavior for sticky/auto-hide nav
+  // Hide the header on scroll down, show it on scroll up
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
@@ -42,24 +29,19 @@ export default function MainLayout() {
       // Track if we've scrolled (for styling)
       setScrolled(currentScrollY > 10);
 
-      // Auto-hide behavior
-      if (navBehavior === "auto-hide") {
-        if (currentScrollY < lastScrollY || currentScrollY < 100) {
-          setNavVisible(true);
-        } else {
-          setNavVisible(false);
-          setMobileMenuOpen(false); // Close mobile menu when hiding
-        }
+      if (currentScrollY < lastScrollY || currentScrollY < 100) {
+        setNavVisible(true);
+      } else {
+        setNavVisible(false);
+        setMobileMenuOpen(false); // Close mobile menu when hiding
       }
 
       setLastScrollY(currentScrollY);
     };
 
-    if (navBehavior === "sticky" || navBehavior === "auto-hide") {
-      window.addEventListener("scroll", handleScroll, { passive: true });
-      return () => window.removeEventListener("scroll", handleScroll);
-    }
-  }, [lastScrollY, navBehavior]);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [lastScrollY]);
 
   // Close mobile menu when route changes
   useEffect(() => {
@@ -153,101 +135,17 @@ export default function MainLayout() {
     }
   };
 
-  // Dynamic header classes based on behavior
-  const getHeaderClasses = () => {
-    const baseClasses =
-      "flex justify-between items-center h-16 px-4 border-b border-gray-200 transition-all duration-300";
-
-    switch (navBehavior) {
-      case "static":
-        return `${baseClasses} bg-white relative z-50`;
-
-      case "sticky":
-        return `${baseClasses} sticky top-0 z-50 ${
-          scrolled ? "bg-white/90 backdrop-blur-md shadow-md" : "bg-white"
-        }`;
-
-      case "fixed":
-        return `${baseClasses} fixed top-0 left-0 right-0 z-50 ${
-          scrolled ? "bg-white/90 backdrop-blur-md shadow-md" : "bg-white"
-        }`;
-
-      case "auto-hide":
-        return `${baseClasses} fixed top-0 left-0 right-0 z-50 transform transition-transform duration-300 ${
-          navVisible ? "translate-y-0" : "-translate-y-full"
-        } ${scrolled ? "bg-white/90 backdrop-blur-md shadow-md" : "bg-white"}`;
-
-      default:
-        return `${baseClasses} bg-white relative z-50`;
-    }
-  };
-
-  // Add padding to body when using fixed/auto-hide nav
-  const getMainClasses = () => {
-    if (navBehavior === "fixed" || navBehavior === "auto-hide") {
-      return "pt-16"; // Same as the header's h-16
-    }
-    return "";
-  };
-
   return (
     <div className="bg-white text-gray-900 min-h-screen flex flex-col">
-      <header className={getHeaderClasses()}>
-        <Link
-          to="/"
-          className="text-xl font-bold text-gray-900 z-30 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
-          aria-label="Go to homepage"
-        >
-          TrainPace
-        </Link>
-
-        {/* Desktop Navigation */}
-        <nav data-testid="desktop-nav" className="hidden lg:flex items-center gap-x-6 whitespace-nowrap">
-          <NavDropdown label="Tools" items={TOOL_LINKS} isActive={isActive} />
-          <NavDropdown label="Preview Routes" items={ROUTE_LINKS} isActive={isActive} />
-          {accountLinks.map(({ href, label }) => (
-            <Link
-              key={href}
-              to={href}
-              aria-current={isActive(href) ? "page" : undefined}
-              className={`transition-colors ${
-                isActive(href)
-                  ? "text-emerald-600"
-                  : "text-gray-700 hover:text-emerald-600"
-              }`}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Mobile Menu Button */}
-        <Button
-          variant="outline"
-          size="sm"
-          ref={menuButtonRef}
-          onClick={() => setMobileMenuOpen(true)}
-          className="lg:hidden p-2"
-          aria-label="Open menu"
-          aria-expanded={mobileMenuOpen}
-          aria-controls="mobile-nav"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M4 6h16M4 12h16M4 18h16"
-            />
-          </svg>
-        </Button>
-      </header>
+      <SiteHeader
+        accountLinks={accountLinks}
+        isActive={isActive}
+        visible={navVisible}
+        scrolled={scrolled}
+        menuOpen={mobileMenuOpen}
+        onOpenMenu={() => setMobileMenuOpen(true)}
+        menuButtonRef={menuButtonRef}
+      />
 
       {/* Mobile Navigation Overlay */}
       {mobileMenuOpen && (
@@ -340,7 +238,7 @@ export default function MainLayout() {
 
       {/* min-h-screen keeps the footer below the fold while a lazy page loads.
           Without it the footer paints under the spinner, then jumps (CLS 0.5). */}
-      <main className={`${getMainClasses()} flex-grow min-h-screen`}>
+      <main className="pt-16 flex-grow min-h-screen">
         <Suspense
           fallback={
             <div className="flex items-center justify-center py-32">

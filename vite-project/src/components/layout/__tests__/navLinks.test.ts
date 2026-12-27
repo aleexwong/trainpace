@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import marathonData from "@/data/marathon-data.json";
-import { ROUTE_LINKS } from "../routeLinks";
+import { ROUTE_LINKS } from "../navLinks";
 
 it("nav route links match marathon-data.json", () => {
   const nav = Object.fromEntries(ROUTE_LINKS.map((l) => [l.href, l.label]));

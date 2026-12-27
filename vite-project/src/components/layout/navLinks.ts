@@ -1,8 +1,17 @@
 import type { NavItem } from "./NavDropdown";
 
+export const TOOL_LINKS: NavItem[] = [
+  { href: "/calculator", label: "Pace Calculator" },
+  { href: "/vdot", label: "VDOT Calculator" },
+  { href: "/plan", label: "Training Plans" },
+  { href: "/simulate", label: "Race Simulator" },
+  { href: "/fuel", label: "Fuel Planner" },
+  { href: "/elevation-finder", label: "Elevation Finder" },
+];
+
 // Names are copied from marathon-data.json: the nav is on every page, and
 // importing that file would add 29 KB (gzip) to the entry bundle.
-// routeLinks.test.ts fails if the two differ.
+// navLinks.test.ts fails if the two differ.
 //
 // Most visited first: unique visitors to /preview-route/* plus the matching
 // /race/* page, PostHog, Dec 2025 to Dec 2026. Routes without data go last.

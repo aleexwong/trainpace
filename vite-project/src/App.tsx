@@ -9,12 +9,14 @@ import Clarity from "./lib/Clarity";
 // The component still lives at ./pages/RacePredictorOverlay but is intentionally not
 // rendered — revisit during the TrainPace rewrite (e.g. fold into the VDOT calculator).
 import MainLayout from "./components/layout/MainLayout";
+// Not lazy: prerender.jsx puts the hero in the HTML, and a Suspense fallback
+// would replace it with a spinner. Its heavy sections are lazy inside.
+import Landing from "./components/layout/Landing";
 import AuthGuard from "./features/auth/AuthGuard";
 
 // Route components are lazy-loaded so each page ships its own JS chunk instead of
 // bundling the entire app (Mapbox, Chart.js, Firebase, etc.) into one ~2MB blob.
 // Safe with prerendering: the static SEO HTML comes from prerender.jsx, not these routes.
-const Landing = lazy(() => import("./components/layout/Landing"));
 const Login = lazy(() => import("./pages/Login"));
 const Logout = lazy(() => import("./components/login/Logout"));
 const Register = lazy(() => import("./components/login/Register"));
