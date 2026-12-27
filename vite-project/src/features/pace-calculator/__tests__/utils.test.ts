@@ -20,3 +20,12 @@ describe("tempo pace", () => {
     expect(calculateTrainingPaces(1500, 5, "km", "km").tempo).toBe("5:16-5:31 min/km");
   });
 });
+
+describe("Yasso 800 pace", () => {
+  it("is the same for a race entered in km or miles", () => {
+    const fromKm = calculateTrainingPaces(3000, 10, "km", "km").yasso;
+    const fromMiles = calculateTrainingPaces(3000, 10 / 1.60934, "miles", "Miles").yasso;
+    expect(fromKm).toBe("3:30-4:00 min/800m");
+    expect(fromMiles).toBe(fromKm);
+  });
+});

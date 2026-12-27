@@ -100,6 +100,8 @@ export function calculateTrainingPaces(
     temperature?: number;
   }
 ): PaceResults {
+  const raceDistanceKm = raceDistance * (units === "km" ? 1 : 1.60934);
+
   // Calculate base pace per mile/km
   const basePaceSeconds = raceTimeSeconds / raceDistance;
 
@@ -110,7 +112,7 @@ export function calculateTrainingPaces(
   // any race distance. A multiple of race pace can't: 5K pace is faster than
   // threshold and marathon pace is slower.
   const threshold = calculateTrainingZones(
-    calculateVdot(raceDistance * (units === "km" ? 1000 : 1609.34), raceTimeSeconds)
+    calculateVdot(raceDistanceKm * 1000, raceTimeSeconds)
   ).find((zone) => zone.shortName === "T")!;
   const [tempoFast, tempoSlow] =
     paceType === "km" ? threshold.pacePerKmSeconds : threshold.pacePerMileSeconds;
@@ -128,7 +130,7 @@ export function calculateTrainingPaces(
 
   // Calculate Yasso 800s
   const raceTimeMinutes = raceTimeSeconds / 60;
-  const pacePerKm = raceTimeMinutes / raceDistance;
+  const pacePerKm = raceTimeMinutes / raceDistanceKm;
   const marathonDistance = 42.195;
   const projectedMarathonTime = pacePerKm * marathonDistance;
 
