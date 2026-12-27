@@ -46,9 +46,12 @@ export default function LandingPage() {
       </Helmet>
       <div className="font-sans text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
         <LandingHero />
-        <Suspense fallback={null}>
-          <LandingSections />
-        </Suspense>
+        {/* Skips layout and paint for sections until they are near the screen. */}
+        <div className="[&>*]:[content-visibility:auto] [&>*]:[contain-intrinsic-size:auto_800px]">
+          <Suspense fallback={null}>
+            <LandingSections />
+          </Suspense>
+        </div>
       </div>
     </>
   );
