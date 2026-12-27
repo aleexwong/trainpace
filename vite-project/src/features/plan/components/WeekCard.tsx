@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { RunDay, TrainingWeek } from "../types";
 import { WORKOUT_META, PHASE_META } from "../utils/planDisplay";
+import { formatPlanDistance, planWeekDistance } from "../utils/planUnits";
+import { usePreferredUnit } from "@/lib/distanceUnit";
 import { cn } from "@/lib/utils";
 
 export interface WeekCardProgress {
@@ -26,6 +28,7 @@ interface Props {
 }
 
 export function WeekCard({ week, isCurrent = false, defaultOpen, progress, idSuffix = "" }: Props) {
+  const unit = usePreferredUnit();
   const [open, setOpen] = useState(defaultOpen ?? isCurrent);
   const phaseMeta = PHASE_META[week.phase];
   const panelId = `week-panel-${week.weekNumber}${idSuffix}`;
@@ -81,7 +84,7 @@ export function WeekCard({ week, isCurrent = false, defaultOpen, progress, idSuf
           {/* Volume */}
           <div className="flex-shrink-0 text-right">
             <div className="font-display text-sm sm:text-base font-bold text-emerald-600 tabular-nums">
-              {week.totalKm} km
+              {planWeekDistance(week, unit)} {unit}
             </div>
             {progress ? (
               <div className="text-[10px] sm:text-xs font-semibold text-slate-500 tabular-nums">
@@ -195,7 +198,7 @@ export function WeekCard({ week, isCurrent = false, defaultOpen, progress, idSuf
                       <div className="flex items-baseline gap-1.5 mb-1 font-display tabular-nums">
                         {workout.distanceKm !== undefined && workout.distanceKm > 0 && (
                           <span className="text-sm font-bold text-slate-800">
-                            {workout.distanceKm} km
+                            {formatPlanDistance(workout.distanceKm, unit)}
                           </span>
                         )}
                         {workout.paceZone && (

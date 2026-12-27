@@ -1,12 +1,15 @@
 import { useState } from "react";
 import dayjs from "dayjs";
+import { formatPlanPace } from "../utils/planUnits";
+import { usePreferredUnit } from "@/lib/distanceUnit";
+import { UnitToggle } from "./UnitToggle";
 import type { GoalRace, FitnessLevel, RunDay, PlanGeneratorInputs } from "../types";
 
 const GOAL_RACES: GoalRace[] = ["5K", "10K", "Half Marathon", "Marathon"];
-const FITNESS_LEVELS: { value: FitnessLevel; label: string; desc: string }[] = [
-  { value: "beginner", label: "Beginner", desc: "< 2 years running, < 30 km/week" },
-  { value: "intermediate", label: "Intermediate", desc: "2–5 years running, 40–60 km/week" },
-  { value: "advanced", label: "Advanced", desc: "5+ years running, > 70 km/week" },
+const FITNESS_LEVELS: { value: FitnessLevel; label: string; years: string; volume: { km: string; mi: string } }[] = [
+  { value: "beginner", label: "Beginner", years: "< 2 years", volume: { km: "< 30", mi: "< 20" } },
+  { value: "intermediate", label: "Intermediate", years: "2–5 years", volume: { km: "40–60", mi: "25–40" } },
+  { value: "advanced", label: "Advanced", years: "5+ years", volume: { km: "> 70", mi: "> 45" } },
 ];
 const ALL_DAYS: RunDay[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -39,6 +42,7 @@ export function PlanInputForm({
   prefillFitness,
   prefillDays,
 }: Props) {
+  const unit = usePreferredUnit();
   const [goalRace, setGoalRace] = useState<GoalRace>(prefillGoalRace ?? "Half Marathon");
   const [raceDate, setRaceDate] = useState(prefillRaceDate ?? "");
   const [fitness, setFitness] = useState<FitnessLevel>(prefillFitness ?? "intermediate");
@@ -81,7 +85,8 @@ export function PlanInputForm({
                 : "Paces imported from Pace Calculator."}
             </span>
             <span className="text-emerald-700 ml-1">
-              Easy {prefillPaces.easy}, tempo {prefillPaces.tempo}, interval {prefillPaces.interval} (min/km)
+              Easy {formatPlanPace(prefillPaces.easy, unit)}, tempo {formatPlanPace(prefillPaces.tempo, unit)}, interval{" "}
+              {formatPlanPace(prefillPaces.interval, unit)} (min/{unit})
             </span>
           </div>
         </div>
@@ -138,11 +143,14 @@ export function PlanInputForm({
 
       {/* Fitness Level */}
       <div>
-        <label className="block text-sm font-semibold text-slate-700 mb-3">
-          Current Fitness Level
-        </label>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <label className="block text-sm font-semibold text-slate-700">
+            Current Fitness Level
+          </label>
+          <UnitToggle />
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {FITNESS_LEVELS.map(({ value, label, desc }) => (
+          {FITNESS_LEVELS.map(({ value, label, years, volume }) => (
             <button
               key={value}
               type="button"
@@ -156,7 +164,9 @@ export function PlanInputForm({
               <div className={`text-sm font-bold mb-1 ${fitness === value ? "text-white" : "text-slate-800"}`}>
                 {label}
               </div>
-              <div className={`text-xs ${fitness === value ? "text-emerald-50" : "text-slate-500"}`}>{desc}</div>
+              <div className={`text-xs ${fitness === value ? "text-emerald-50" : "text-slate-500"}`}>
+                {years} running, {volume[unit]} {unit}/week
+              </div>
             </button>
           ))}
         </div>

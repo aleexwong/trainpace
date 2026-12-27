@@ -4,6 +4,7 @@ import { PlanCalendarGrid } from "./PlanCalendarGrid";
 import { WeekCard } from "./WeekCard";
 import type { PlanProgress } from "../hooks/usePlanProgress";
 import type { PlanEditor } from "../hooks/usePlanEditor";
+import { getPreferredUnit } from "@/lib/distanceUnit";
 import { exportPlanAsIcal } from "../utils/exportIcal";
 import { currentWeekNumber } from "../utils/planSchedule";
 
@@ -46,7 +47,7 @@ export function PlanCalendar({ plan, onSave, saving, savedId, progress, editor, 
   }, [isActive, currentWeekNum]);
 
   function handleExport() {
-    exportPlanAsIcal(plan);
+    exportPlanAsIcal(plan, getPreferredUnit());
     setExported(true);
     setTimeout(() => setExported(false), 3000);
   }

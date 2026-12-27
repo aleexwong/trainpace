@@ -34,6 +34,8 @@ import { PHASE_META, WORKOUT_META } from "../utils/planDisplay";
 import { todayNoon, workoutDate } from "../utils/planSchedule";
 import type { PlanProgress } from "../hooks/usePlanProgress";
 import type { PlanEditor } from "../hooks/usePlanEditor";
+import { formatPlanDistance, planWeekDistance } from "../utils/planUnits";
+import { usePreferredUnit } from "@/lib/distanceUnit";
 import { cn } from "@/lib/utils";
 
 const ALL_DAYS: RunDay[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -74,6 +76,7 @@ interface ChipProps {
 }
 
 function WorkoutChip({ workout, done = false, pending = false, onToggle, overlay = false, dragging = false }: ChipProps) {
+  const unit = usePreferredUnit();
   const colors = chipColors(workout);
   // Terse per-type name ("Easy", "Tempo", "Long") — calendar chips are
   // narrow; the full label + description live in the tooltip.
@@ -125,7 +128,7 @@ function WorkoutChip({ workout, done = false, pending = false, onToggle, overlay
           className="mt-0.5 text-[9px] sm:text-[10px] font-medium tabular-nums leading-tight opacity-75 truncate"
           style={{ color: colors.text }}
         >
-          {workout.distanceKm} km
+          {formatPlanDistance(workout.distanceKm, unit)}
         </div>
       )}
     </div>
@@ -228,6 +231,7 @@ interface WeekRowProps {
 }
 
 function WeekRow({ plan, week, isCurrent, isFirst, progress, editor, innerRef }: WeekRowProps) {
+  const unit = usePreferredUnit();
   const [activeDay, setActiveDay] = useState<RunDay | null>(null);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
@@ -320,7 +324,7 @@ function WeekRow({ plan, week, isCurrent, isFirst, progress, editor, innerRef }:
           </span>
         )}
         <span className="ml-auto font-semibold text-emerald-600 tabular-nums whitespace-nowrap">
-          {week.totalKm} km
+          {planWeekDistance(week, unit)} {unit}
         </span>
         {summary && summary.totalCount > 0 && (
           <span className="text-slate-400 tabular-nums whitespace-nowrap">
