@@ -169,7 +169,7 @@ export default function MainLayout() {
   // Dynamic header classes based on behavior
   const getHeaderClasses = () => {
     const baseClasses =
-      "flex justify-between items-center px-4 py-4 border-b border-gray-200 transition-all duration-300";
+      "flex justify-between items-center h-16 px-4 border-b border-gray-200 transition-all duration-300";
 
     switch (navBehavior) {
       case "static":
@@ -198,7 +198,7 @@ export default function MainLayout() {
   // Add padding to body when using fixed/auto-hide nav
   const getMainClasses = () => {
     if (navBehavior === "fixed" || navBehavior === "auto-hide") {
-      return "pt-[72px]"; // Adjust based on your header height
+      return "pt-16"; // Same as the header's h-16
     }
     return "";
   };
