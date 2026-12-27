@@ -31,7 +31,7 @@ export const STATIC_PAGE_TITLES = {
   "/simulate": "Marathon Race Simulator – Pacing by Elevation | TrainPace",
   "/fuel": "Marathon Fuel Calculator – How Many Gels? | TrainPace",
   "/elevation-finder": "GPX Elevation Profile Viewer & Analyzer | TrainPace",
-  "/race": "Race Prep Pages – Pacing, Fueling, Elevation | TrainPace",
+  "/race": "Race Prep Guides – Pacing, Fueling, Elevation | TrainPace",
   "/mcp": "MCP Server - TrainPace Tools for AI Agents",
   "/blog": "Running Blog – Training, Racing & Nutrition | TrainPace",
   "/about": "About TrainPace – Why a Runner Built It",

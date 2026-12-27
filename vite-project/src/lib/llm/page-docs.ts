@@ -1078,14 +1078,14 @@ function homeBlocks(): DocBlock[] {
 
 function raceIndexBlocks(): DocBlock[] {
   return [
-    { type: "heading", level: 1, text: "Race Prep Pages" },
+    { type: "heading", level: 1, text: "Race Prep Guides" },
     {
       type: "paragraph",
-      text: "Browse race-specific prep pages for pacing, fueling, and course strategy.",
+      text: "Browse race-specific prep guides for pacing, fueling, and course strategy.",
     },
     {
       type: "linkList",
-      label: "Race prep pages",
+      label: "Race prep guides",
       items: raceSeoPages.map((p) => ({
         href: p.path,
         label: p.h1 || p.title.replace(" | TrainPace", ""),
