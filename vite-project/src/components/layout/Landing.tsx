@@ -113,12 +113,6 @@ const Hero = () => {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
           {/* Copy */}
           <div className="max-w-2xl">
-            <div className="inline-flex items-center space-x-2 bg-white rounded-full px-4 py-1.5 shadow-sm border border-emerald-100 mb-6">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-500"></span>
-              <span className="text-sm font-semibold text-emerald-800">
-                Made for runners by a runner
-              </span>
-            </div>
             {/* font-bold, not extrabold: Space Grotesk tops out at 700 and
                 font-synthesis is off, so 800 silently renders as 700 anyway. */}
             <h1 className="text-4xl lg:text-6xl font-bold text-slate-900 tracking-tight leading-[1.1] mb-6">
