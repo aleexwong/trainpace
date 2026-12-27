@@ -4,7 +4,6 @@ import { HelmetProvider } from "react-helmet-async";
 import { Routes, Route } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import ScrollToTop from "./lib/ScrollToTop";
-import GoogleAnalytics from "./lib/GoogleAnalytics";
 import Clarity from "./lib/Clarity";
 // NOTE: RacePredictorOverlay (Riegel-formula race-time predictor) is parked for now.
 // The component still lives at ./pages/RacePredictorOverlay but is intentionally not
@@ -113,7 +112,6 @@ function App() {
             <Route path="*" element={<Landing />} />
           </Route>
         </Routes>
-        <GoogleAnalytics />
         <Clarity />
       </HelmetProvider>
       <Toaster />

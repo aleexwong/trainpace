@@ -1,16 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
-import marathonData from "@/data/marathon-data.json";
 
-// Use the actual marathon data
-const majorMarathonRoutes = Object.entries(marathonData).map(([slug, route]) => ({
-  ...route,
-  slug, // Use the key as the slug for routing
-}));
+type MarathonData = typeof import("@/data/marathon-data.json");
 
 export default function PreviewRoutesDropdown() {
   const [isOpen, setIsOpen] = useState(false);
+  const [marathonData, setMarathonData] = useState<MarathonData | null>(null);
   const location = useLocation();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -37,6 +33,13 @@ export default function PreviewRoutesDropdown() {
       }
     };
   }, []);
+
+  // The nav is on every page, so the course data (29 KB gzip) loads on first
+  // open instead of with the entry bundle.
+  useEffect(() => {
+    if (!isOpen || marathonData) return;
+    import("@/data/marathon-data.json").then((m) => setMarathonData(m.default));
+  }, [isOpen, marathonData]);
 
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
@@ -85,7 +88,7 @@ export default function PreviewRoutesDropdown() {
       </button>
 
       {/* Dropdown Menu */}
-      {isOpen && (
+      {isOpen && marathonData && (
         <div
           className="absolute top-full left-0 mt-2 w-72 border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto"
           style={{ backgroundColor: "#ffffff", borderColor: "#e5e7eb" }}
@@ -103,12 +106,12 @@ export default function PreviewRoutesDropdown() {
           </div>
 
           <div className="py-2">
-            {majorMarathonRoutes.map((route) => (
+            {Object.entries(marathonData).map(([slug, route]) => (
               <Link
                 key={route.id}
-                to={`/preview-route/${route.slug}`}
+                to={`/preview-route/${slug}`}
                 className={`block px-4 py-3 transition-colors border-b border-gray-50 last:border-b-0 ${
-                  location.pathname === `/preview-route/${route.slug}`
+                  location.pathname === `/preview-route/${slug}`
                     ? "bg-emerald-50 border-emerald-100"
                     : "hover:bg-gray-50"
                 }`}
@@ -118,7 +121,7 @@ export default function PreviewRoutesDropdown() {
                   <div className="flex-1 min-w-0">
                     <h4
                       className={`font-medium text-sm truncate ${
-                        location.pathname === `/preview-route/${route.slug}`
+                        location.pathname === `/preview-route/${slug}`
                           ? "text-emerald-700"
                           : "text-gray-900"
                       }`}
@@ -127,7 +130,7 @@ export default function PreviewRoutesDropdown() {
                     </h4>
                     <p
                       className={`text-xs truncate mt-0.5 ${
-                        location.pathname === `/preview-route/${route.slug}`
+                        location.pathname === `/preview-route/${slug}`
                           ? "text-emerald-600"
                           : "text-gray-500"
                       }`}

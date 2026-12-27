@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 import PreviewRoutesDropdown from "./PreviewRoutesDropdown";
 import Footer from "./Footer";
+import GoogleAnalytics from "@/lib/GoogleAnalytics";
 
 type NavBehavior = "static" | "sticky" | "fixed" | "auto-hide";
 interface NavLink {
@@ -424,7 +425,9 @@ export default function MainLayout() {
         </div>
       </div>
 
-      <main className={`${getMainClasses()} flex-grow`}>
+      {/* min-h-screen keeps the footer below the fold while a lazy page loads.
+          Without it the footer paints under the spinner, then jumps (CLS 0.5). */}
+      <main className={`${getMainClasses()} flex-grow min-h-screen`}>
         <Suspense
           fallback={
             <div className="flex items-center justify-center py-32">
@@ -437,6 +440,8 @@ export default function MainLayout() {
           }
         >
           <Outlet />
+          {/* Inside Suspense so it starts only once the page itself has rendered. */}
+          <GoogleAnalytics />
         </Suspense>
       </main>
       <Footer />

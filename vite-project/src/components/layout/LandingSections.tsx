@@ -1,0 +1,801 @@
+import {
+  Activity,
+  Map,
+  Zap,
+  ChevronDown,
+  X,
+  Clock,
+  TrendingUp,
+  Battery,
+  Check,
+  ShieldCheck,
+  ArrowRight,
+  Bot,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { calculatorLinks, comparisonLinks } from "@/features/seo-pages/seoPages";
+import bmoResults from "@/assets/about/bmo-half-marathon-2025.jpg";
+import { Button } from "./LandingButton";
+import { useInView } from "@/components/feature-shots/shared";
+import {
+  PaceLadderShot,
+  VdotDialShot,
+  ElevationShot,
+  FuelStationsShot,
+  AgentChatShot,
+  TrainingPlanShot,
+} from "@/components/feature-shots";
+
+// Animated, interactive product shots keyed by the FeatureSection badge.
+const FEATURE_SHOTS: Record<string, () => JSX.Element> = {
+  "Pace Calculator": PaceLadderShot,
+  "VDOT Calculator": VdotDialShot,
+  "Elevation Finder": ElevationShot,
+  "Fuel Planner": FuelStationsShot,
+  "Training Plan Generator": TrainingPlanShot,
+};
+
+// --- Sections ---
+
+const ValueProps = () => {
+  const props = [
+    {
+      icon: TrendingUp,
+      title: "Science-Backed Zones",
+      desc: "Get personalized Easy, Tempo, Speed, and Long Run paces from any race result. Stop guessing.",
+    },
+    {
+      icon: Map,
+      title: "Analyze Any Course",
+      desc: "Upload GPX files to visualize elevation and terrain difficulty. Intel for marathons & trails.",
+    },
+    {
+      icon: Battery,
+      title: "Never Bonk Again",
+      desc: "Calculate exactly how many gels and carbs needed based on your race duration and weight.",
+    },
+  ];
+
+  return (
+    <section className="py-16 bg-white border-b border-slate-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid md:grid-cols-3 gap-12">
+          {props.map((item, idx) => (
+            <div key={idx} className="flex flex-col items-start">
+              <div className="h-12 w-12 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 mb-4">
+                <item.icon className="w-6 h-6" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">
+                {item.title}
+              </h3>
+              <p className="text-slate-600 leading-relaxed">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const PainPoints = () => {
+  const pains = [
+    {
+      problem: "I train too hard on easy days and crash on hard days.",
+      solution: "Precision pace zones based on proven formulas.",
+    },
+    {
+      problem: "I don't know if my race course is hilly or runnable.",
+      solution: "Upload any GPX file, see elevation profiles in seconds.",
+    },
+    {
+      problem: "I hit the wall at mile 18 because I didn't fuel right.",
+      solution: "Personalized gel timing and carb calculations.",
+    },
+    {
+      problem: "I want to know what pace I should be going per km.",
+      solution: "Get your exact per-km pace zones from any recent race time.",
+    },
+  ];
+
+  return (
+    <section className="py-20 bg-slate-50">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-slate-900">
+            Self-Coached Doesn't Mean Going It Alone
+          </h2>
+          <p className="mt-4 text-lg text-slate-600">
+            You bring the grit. We provide the data.
+          </p>
+        </div>
+
+        <div className="grid gap-4">
+          {pains.map((item, idx) => (
+            <div
+              key={idx}
+              className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col sm:flex-row items-start sm:items-center gap-4 transition-transform hover:-translate-y-1"
+            >
+              <div className="flex-shrink-0">
+                <div className="h-8 w-8 rounded-full bg-red-100 flex items-center justify-center">
+                  <X className="w-4 h-4 text-red-600" />
+                </div>
+              </div>
+              <div className="flex-grow">
+                <p className="text-slate-500 line-through text-sm">
+                  {item.problem}
+                </p>
+                <p className="text-slate-900 font-medium text-lg flex items-center gap-2 mt-1">
+                  <ArrowRight className="w-4 h-4 text-emerald-500" />{" "}
+                  {item.solution}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+interface FeatureSectionProps {
+  title: string;
+  subtitle: string;
+  features: string[];
+  cta: string;
+  ctaRoute: string;
+  icon: LucideIcon;
+  imageSide?: "left" | "right";
+  badge: string;
+  links?: { href: string; label: string }[];
+}
+
+const FeatureSection = ({
+  title,
+  subtitle,
+  features,
+  cta,
+  ctaRoute,
+  icon: Icon,
+  imageSide = "right",
+  badge,
+  links,
+}: FeatureSectionProps) => {
+  const navigate = useNavigate();
+
+  return (
+    <div id="features" className="py-20 lg:py-28 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          className={`flex flex-col lg:flex-row items-center gap-12 lg:gap-20 ${
+            imageSide === "left" ? "lg:flex-row-reverse" : ""
+          }`}
+        >
+          <div className="flex-1">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700">
+                <Icon size={24} />
+              </div>
+              <span className="font-bold text-emerald-600 text-sm">
+                {badge}
+              </span>
+            </div>
+
+            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-4">
+              {title}
+            </h2>
+            <p className="text-lg text-slate-600 mb-8">{subtitle}</p>
+
+            <ul className="space-y-4 mb-8">
+              {features.map((feature: string, idx: number) => (
+                <li key={idx} className="flex items-start">
+                  <div className="flex-shrink-0 h-6 w-6 rounded-full bg-emerald-100 flex items-center justify-center mt-0.5">
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  </div>
+                  <span className="ml-3 text-slate-700">{feature}</span>
+                </li>
+              ))}
+            </ul>
+
+            <Button
+              variant="primary"
+              onClick={() => ctaRoute && navigate(ctaRoute)}
+            >
+              {cta}
+            </Button>
+
+            {links && (
+              <ul className="mt-6 space-y-2 text-sm text-left">
+                {links.map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      to={l.href}
+                      className="text-emerald-700 underline hover:text-emerald-900"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="flex-1 w-full min-w-0">
+            {(() => {
+              const Shot = FEATURE_SHOTS[badge];
+              return Shot ? <Shot /> : null;
+            })()}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// const FounderStory = () => {
+//   const navigate = useNavigate();
+
+//   return (
+//     <section
+//       id="story"
+//       className="py-20 bg-slate-900 text-white relative overflow-hidden"
+//     >
+//       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+//         <div className="grid lg:grid-cols-2 gap-12 items-center">
+//           <div>
+//             <h2 className="text-3xl font-bold mb-6">
+//               Built By a Runner Who Knows Your Struggle
+//             </h2>
+//             <div className="prose prose-invert prose-lg opacity-90">
+//               <p>
+//                 Meet <strong>Alex Wong</strong>, TrainPace founder. In 2023,
+//                 Alex ran his first half marathon in 3:01:00—undertrained,
+//                 overpacing, and hitting the wall hard.
+//               </p>
+//               <p>
+//                 Determined to improve, he built TrainPace to apply proper
+//                 training zones, analyze courses, and nail his fueling.
+//               </p>
+//               <p className="text-xl font-semibold text-emerald-400 my-4">
+//                 24 weeks later, he ran 2:06:00. A 55-minute improvement.
+//               </p>
+//               <p className="italic border-l-4 border-emerald-500 pl-4 text-slate-300">
+//                 "I built TrainPace because every runner deserves access to the
+//                 tools that elite athletes use. No paywalls. No BS. Just
+//                 science-backed training that works."
+//               </p>
+//             </div>
+//             <div className="mt-8">
+//               <Button variant="primary" onClick={() => navigate("/about")}>
+//                 Read Alex's Full Story
+//               </Button>
+//             </div>
+//           </div>
+
+//           <div className="relative">
+//             <div className="bg-slate-800 rounded-2xl p-8 border border-slate-700">
+//               <div className="flex justify-between items-end border-b border-slate-700 pb-4 mb-4">
+//                 <div>
+//                   <p className="text-sm text-slate-400">First Race</p>
+//                   <p className="text-3xl font-bold text-slate-200">3:01:00</p>
+//                 </div>
+//                 <span className="text-red-400 text-sm font-medium">
+//                   Bonked @ Mile 8
+//                 </span>
+//               </div>
+
+//               <div className="flex justify-between items-start pt-4">
+//                 <div>
+//                   <p className="text-sm text-slate-400">After TrainPace</p>
+//                   <p className="text-4xl font-bold text-emerald-400">2:06:00</p>
+//                 </div>
+//                 <span className="text-emerald-400 text-sm font-medium bg-emerald-400/10 px-2 py-1 rounded">
+//                   -55 Minutes
+//                 </span>
+//               </div>
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+//     </section>
+//   );
+// };
+const FounderStory = () => {
+  const navigate = useNavigate();
+
+  return (
+    <section
+      id="story"
+      className="py-24 bg-slate-900 text-white relative overflow-hidden"
+    >
+      {/* Background decorative glow */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-[100px]" />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          {/* LEFT COLUMN: Text Content */}
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold mb-6 leading-tight">
+              Built By a Runner Who <br />
+              <span className="text-emerald-400">Knows Your Struggle</span>
+            </h2>
+            <div className="prose prose-invert prose-lg opacity-90">
+              <p>
+                Meet <strong>Alex Wong</strong>, TrainPace founder. In 2024,
+                Alex ran his first half marathon in{" "}
+                <span className="text-white font-semibold">3:01:00</span>
+                —undertrained, overpacing, and hitting the wall hard.
+              </p>
+              <p>
+                Determined to improve, he built TrainPace to apply proper
+                training zones, analyze courses, and nail his fueling.
+              </p>
+
+              {/* Highlight Box */}
+              <div className="my-6 p-4 bg-emerald-500/5 rounded-lg not-prose">
+                <p className="text-xl font-bold text-emerald-400 mb-1">
+                  24 weeks later: 2:06:00
+                </p>
+                <p className="text-emerald-200/70 text-sm font-medium">
+                  A 55-minute improvement
+                </p>
+              </div>
+
+              <p className="italic text-slate-400 pl-4">
+                "I built TrainPace because every runner deserves access to the
+                tools that elite athletes use. No paywalls. No BS. Just
+                science-backed training that works."
+              </p>
+            </div>
+            <div className="mt-8">
+              <Button variant="primary" onClick={() => navigate("/about")}>
+                Read Alex's Full Story
+              </Button>
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: Visual Composition (Image + Floating Card) */}
+          <div className="relative lg:h-full flex items-center justify-center lg:justify-end mt-12 lg:mt-0">
+            {/* 1. The Runner Image (Anchors the design) */}
+            <div className="relative w-full max-w-md rounded-2xl overflow-hidden border border-slate-700/50 shadow-2xl rotate-2 hover:rotate-0 transition-all duration-500 group">
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent z-10 opacity-60" />
+              <img
+                src={bmoResults}
+                alt="Alex Wong after the 2025 BMO Vancouver Half Marathon, finish time 2:06:29"
+                loading="lazy"
+                className="w-full h-[450px] object-cover object-[70%_40%]"
+              />
+            </div>
+
+            {/* 2. The Stats Card (Floats on top) */}
+            <div className="absolute -bottom-6 -left-4 md:-left-12 w-[90%] max-w-xs bg-slate-800/95 backdrop-blur-md border border-slate-700 p-6 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] transform transition hover:-translate-y-2 duration-300 z-20">
+              {/* Before Stats */}
+              <div className="flex justify-between items-end border-b border-slate-700 pb-4 mb-4">
+                <div>
+                  <p className="text-xs text-slate-400 font-bold mb-1">
+                    First Race
+                  </p>
+                  <p className="text-3xl font-bold text-slate-500 line-through decoration-red-500/50 decoration-4">
+                    3:01:00
+                  </p>
+                </div>
+                <span className="text-red-400 text-[10px] font-bold bg-red-500/10 px-2 py-1 rounded self-center ml-2">
+                  Bonked
+                </span>
+              </div>
+
+              {/* After Stats */}
+              <div className="flex justify-between items-center">
+                <div>
+                  <p className="text-xs text-emerald-400 font-bold mb-1">
+                    After TrainPace
+                  </p>
+                  <p className="text-4xl font-bold text-white">2:06:00</p>
+                </div>
+                <div className="flex flex-col items-end text-emerald-400">
+                  <TrendingUp className="w-6 h-6 mb-1" />
+                  <span className="text-sm font-bold">-55 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+const Comparison = () => {
+  return (
+    <section className="py-20 bg-white">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-slate-900">
+            Why Runners Choose TrainPace
+          </h2>
+        </div>
+        <div className="overflow-hidden border border-slate-200 rounded-xl shadow-sm">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-slate-900 font-bold text-xs">
+              <tr>
+                <th className="p-4 border-b border-slate-200">Feature</th>
+                <th className="p-4 border-b border-slate-200 bg-emerald-50 text-emerald-800 border-l border-r border-emerald-100 w-1/3">
+                  TrainPace
+                </th>
+                <th className="p-4 border-b border-slate-200 w-1/3 text-slate-500">
+                  Typical Apps
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              <tr>
+                <td className="p-4 font-medium text-slate-900">Price</td>
+                <td className="p-4 bg-emerald-50/30 border-l border-r border-emerald-100 font-bold text-emerald-700">
+                  Free Forever
+                </td>
+                <td className="p-4 text-slate-500">$10-20/month</td>
+              </tr>
+              <tr>
+                <td className="p-4 font-medium text-slate-900">Pace Zones</td>
+                <td className="p-4 bg-emerald-50/30 border-l border-r border-emerald-100">
+                  <span className="flex items-center">
+                    <Check className="w-4 h-4 text-emerald-500 mr-2" />{" "}
+                    Science-backed
+                  </span>
+                </td>
+                <td className="p-4 text-slate-500">Generic / Basic</td>
+              </tr>
+              <tr>
+                <td className="p-4 font-medium text-slate-900">
+                  Course Analysis
+                </td>
+                <td className="p-4 bg-emerald-50/30 border-l border-r border-emerald-100">
+                  <span className="flex items-center">
+                    <Check className="w-4 h-4 text-emerald-500 mr-2" />{" "}
+                    Unlimited GPX
+                  </span>
+                </td>
+                <td className="p-4 text-slate-500">Premium Only</td>
+              </tr>
+              <tr>
+                <td className="p-4 font-medium text-slate-900">
+                  Fuel Planning
+                </td>
+                <td className="p-4 bg-emerald-50/30 border-l border-r border-emerald-100">
+                  <span className="flex items-center">
+                    <Check className="w-4 h-4 text-emerald-500 mr-2" />{" "}
+                    AI-Powered
+                  </span>
+                </td>
+                <td className="p-4 text-slate-500">Rarely included</td>
+              </tr>
+              <tr>
+                <td className="p-4 font-medium text-slate-900">
+                  Account Required?
+                </td>
+                <td className="p-4 bg-emerald-50/30 border-l border-r border-emerald-100">
+                  <span className="flex items-center">
+                    <X className="w-4 h-4 text-emerald-500 mr-2" /> No, use
+                    instantly
+                  </span>
+                </td>
+                <td className="p-4 text-slate-500">Yes, mandatory signup</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        {comparisonLinks.length > 0 && (
+          <div className="mt-8 text-center">
+            <p className="text-sm font-medium text-slate-500 mb-3">
+              See how TrainPace compares to the apps you know:
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {comparisonLinks.map((c) => (
+                <Link
+                  key={c.slug}
+                  to={c.path}
+                  className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-medium text-emerald-800 hover:bg-emerald-100 transition-colors"
+                >
+                  {c.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+const FAQ = () => {
+  const faqs = [
+    {
+      q: "Is TrainPace really free?",
+      a: "Yes. Core features (pace calculator, VDOT calculator, elevation analysis, fuel planning) are free forever. No credit card, no trials, no hidden fees.",
+    },
+    {
+      q: "Do I need an account?",
+      a: "No! You can use the Pace Calculator, VDOT Calculator, and ElevationFinder without signing up. Create an account (free) only if you want to save plans.",
+    },
+    {
+      q: "What is VDOT and how does it work?",
+      a: "VDOT is a running fitness metric from Jack Daniels' Running Formula. Enter any race time and our VDOT Calculator gives you a score plus training paces for Easy, Marathon, Threshold, Interval, and Repetition zones.",
+    },
+    {
+      q: "Where do the pace formulas come from?",
+      a: "We use proven exercise science formulas (Jack Daniels' VDOT and Riegel's formula) used by elite coaches.",
+    },
+    {
+      q: "How accurate is the fuel planning?",
+      a: "It's based on sports nutrition research recommending 30-60g carbs/hour, tailored to your body weight and goal time.",
+    },
+  ];
+
+  return (
+    <section className="py-20 bg-slate-50">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="text-3xl font-bold text-slate-900 text-center mb-12">
+          Common Questions
+        </h2>
+        <div className="space-y-4 text-left">
+          {faqs.map((faq, i) => (
+            <details
+              key={i}
+              className="group bg-white rounded-lg shadow-sm border border-slate-200 p-6 cursor-pointer"
+            >
+              <summary className="flex justify-between items-center font-medium text-slate-900 list-none">
+                <span>{faq.q}</span>
+                <ChevronDown className="transition-transform group-open:rotate-180 text-slate-400" />
+              </summary>
+              <p className="mt-4 text-slate-600 leading-relaxed">{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const AiAgentSection = () => {
+  const navigate = useNavigate();
+
+  return (
+    <section className="py-20 lg:py-28 bg-slate-50 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+          <div className="flex-1">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700">
+                <Bot size={24} />
+              </div>
+              <span className="font-bold text-emerald-600 text-sm">
+                Works with Claude & ChatGPT
+              </span>
+            </div>
+
+            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-4">
+              Just Ask Your Chatbot
+            </h2>
+            <p className="text-lg text-slate-600 mb-8">
+              TrainPace is a public MCP server. Connect it once and your
+              chatbot answers pace, plan, and fueling questions with our
+              actual formulas instead of made-up numbers.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Button variant="primary" onClick={() => navigate("/mcp")}>
+                Set It Up in a Minute
+              </Button>
+              <code className="text-sm text-slate-400 font-mono">
+                api.trainpace.com/api/mcp
+              </code>
+            </div>
+          </div>
+
+          <div className="flex-1 w-full min-w-0">
+            <AgentChatShot />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const CTA = () => {
+  const navigate = useNavigate();
+  // Don't fetch the 0.7 MB loop until the section is near; the poster covers until then
+  // and permanently for reduced-motion users.
+  const { ref, inView } = useInView<HTMLElement>(0.1);
+  const playVideo =
+    inView && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  return (
+    <section ref={ref} className="relative py-24 bg-emerald-600 overflow-hidden">
+      <img
+        src="/images/landing/cta-avenue-poster.jpg"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+      {playVideo && (
+        <video
+          src="/images/landing/cta-avenue.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      )}
+      <div className="absolute inset-0 bg-emerald-950/55" />
+      <div className="relative max-w-4xl mx-auto px-4 text-center">
+        <h2 className="text-3xl md:text-5xl font-bold text-white mb-6">
+          Ready to Train Smarter?
+        </h2>
+        <p className="text-emerald-100 text-lg mb-10 max-w-2xl mx-auto">
+          Join thousands of runners using TrainPace to achieve their goals—no
+          credit card, no commitment, no BS.
+        </p>
+        <div className="flex flex-col sm:flex-row justify-center gap-4">
+          <button
+            className="bg-white text-emerald-700 font-bold py-4 px-8 rounded-full hover:bg-emerald-50 transition shadow-xl"
+            onClick={() => navigate("/calculator")}
+          >
+            Get Started
+          </button>
+          <button
+            className="bg-emerald-700 text-white font-semibold py-4 px-8 rounded-full hover:bg-emerald-800 transition border border-emerald-500"
+            onClick={() => navigate("/elevation-finder")}
+          >
+            Analyze a Route
+          </button>
+        </div>
+        <p className="mt-8 text-sm text-emerald-200 flex items-center justify-center gap-2">
+          <ShieldCheck className="w-4 h-4" /> Your data is private. We never
+          sell your info.
+        </p>
+      </div>
+    </section>
+  );
+};
+
+// Footer is provided by MainLayout, so we don't need to define it here
+
+export default function LandingSections() {
+  return (
+    <>
+        <ValueProps />
+      <PainPoints />
+
+      <FeatureSection
+        badge="Pace Calculator"
+        title="Get Your Personal Training Zones in 30 Seconds"
+        subtitle="Enter any recent race time (5K to Marathon) and instantly get science-backed pace zones for all your training runs."
+        icon={Clock}
+        features={[
+          "Easy & Recovery paces to prevent burnout",
+          "Lactate Threshold & Tempo zones",
+          "VO2 Max & Interval targets",
+          "Save unlimited plans to dashboard",
+        ]}
+        cta="Calculate My Paces"
+        ctaRoute="/calculator"
+        imageSide="right"
+        links={calculatorLinks}
+      />
+
+      <FeatureSection
+        badge="VDOT Calculator"
+        title="Know Your VDOT Score & Race Predictions"
+        subtitle="Use the proven Daniels Running Formula to calculate your VDOT fitness score. Get equivalent race predictions from 800m to the marathon and training paces for all 5 Daniels zones."
+        icon={Activity}
+        features={[
+          "VDOT score with fitness level rating",
+          "Race time predictions across 9 distances",
+          "Easy, Marathon, Threshold, Interval & Repetition paces",
+          "Based on Jack Daniels' Running Formula",
+        ]}
+        cta="Calculate My VDOT"
+        ctaRoute="/vdot"
+        imageSide="left"
+      />
+
+      <FeatureSection
+        badge="Elevation Finder"
+        title="Know Every Hill Before Race Day"
+        subtitle="Upload GPX files from your watch or Strava to get instant elevation insights and terrain difficulty ratings. Then send the course back to your watch with gel stops on it."
+        icon={TrendingUp}
+        features={[
+          "Interactive elevation profiles",
+          "Terrain difficulty scoring (Flat vs Hilly)",
+          "Total gain/loss analysis",
+          "Download the course for Garmin, COROS, Suunto or Apple Watch",
+          "Gel stop alerts on Garmin watches, timed or before big climbs",
+        ]}
+        cta="Analyze a Route"
+        ctaRoute="/elevation-finder"
+        imageSide="left"
+      />
+
+      <FeatureSection
+        badge="Fuel Planner"
+        title="Never Hit the Wall Again"
+        subtitle="Get a personalized fueling strategy based on your specific race distance, goal time, and body weight."
+        icon={Zap}
+        features={[
+          "Exact gel count and timing",
+          "Carbohydrate targets per hour",
+          "AI-powered nutrition suggestions",
+          "Prevent energy crashes",
+        ]}
+        cta="Plan My Fueling"
+        ctaRoute="/fuel"
+        imageSide="right"
+      />
+
+      <FeatureSection
+        badge="Training Plan Generator"
+        title="A Full Training Plan in Seconds"
+        subtitle="Choose your goal race, pick your available days, and get a complete periodized training plan with the right paces for every session."
+        icon={TrendingUp}
+        features={[
+          "8–20 week plans for 5K to Marathon",
+          "Base, Development, Sharpening & Taper phases",
+          "Daily workouts with zone-specific paces",
+          "Export to Google Calendar or Apple Calendar",
+        ]}
+        cta="Build My Plan"
+        ctaRoute="/plan"
+        imageSide="left"
+      />
+
+      <FounderStory />
+      <AiAgentSection />
+      <Comparison />
+
+      {/* Use Cases Grid */}
+      <section className="py-20 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-slate-900">
+              Built for Every Runner
+            </h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                role: "First-Time Marathoner",
+                quote:
+                  "I analyzed the Boston course elevation and calculated my fueling needs. I finished strong without hitting the wall.",
+                color: "bg-blue-50 border-blue-100",
+              },
+              {
+                role: "Comeback Runner",
+                quote:
+                  "After 2 years off, I didn't know where to start. I plugged in my old 10K time, got my Easy pace, and built a base safely.",
+                color: "bg-orange-50 border-orange-100",
+              },
+              {
+                role: "Trail Runner",
+                quote:
+                  "I analyze trail GPX files before races—seeing grade percentages helps me plan walk breaks. The terrain difficulty score is spot-on.",
+                color: "bg-emerald-50 border-emerald-100",
+              },
+            ].map((card, i) => (
+              <div key={i} className={`p-6 rounded-xl border ${card.color}`}>
+                <div className="font-bold text-slate-900 mb-2">{card.role}</div>
+                <p className="text-slate-600 text-sm italic">"{card.quote}"</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <FAQ />
+      <CTA />
+    </>
+  );
+}

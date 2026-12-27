@@ -300,3 +300,15 @@ because it used inline styles.
 → **Rule:** position a Mapbox GL container with inline `style`, never utility
 classes, and give it a `ResizeObserver` → `map.resize()`: GL only tracks
 window resizes, not its card settling after mount.
+
+---
+
+## Session: Lighthouse performance (Dec 2026)
+
+**E2E ran against another worktree's code.** `playwright.config.ts` sets
+`reuseExistingServer: true` on port 5173, and a parallel session's dev server
+already held it. 65 tests "passed" against the wrong branch; two failures
+showed a nav menu this branch doesn't have.
+→ **Rule:** before `npm run test:e2e`, run `lsof -nP -iTCP:5173 -sTCP:LISTEN`.
+If another checkout owns the port, leave it running and use a temporary config
+on a different port with `reuseExistingServer: false`.

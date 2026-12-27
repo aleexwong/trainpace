@@ -17,10 +17,20 @@
          in index.css means dropping it leaves italic text rendering upright. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- preload + onload keeps this stylesheet from blocking first paint.
+         Change the URL in both places (link and noscript). -->
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Space+Grotesk:wght@400..700&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Space+Grotesk:wght@400..700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <!-- Prerendered page copy (prerender.jsx) is classless text for crawlers.
          Hide it so JS visitors don't see it flash before React replaces #root;
