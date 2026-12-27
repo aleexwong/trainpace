@@ -204,7 +204,7 @@ export function PaceResultsDisplay({
             <strong>Race:</strong> {raceDistance} in {raceTime}
             {terrainMode === "hilly" && (
               <span className="ml-2 px-2 py-0.5 bg-orange-200 text-orange-800 rounded text-xs font-semibold">
-                ⛰️ Hilly Terrain (+30s/{paceType.toLowerCase() === "km" ? "km" : "mi"})
+                ⛰️ Hilly Terrain ({isPaceKm ? "+19s/km" : "+30s/mi"})
               </span>
             )}
           </p>
