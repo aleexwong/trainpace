@@ -28,7 +28,7 @@ export const LandingHero = ({ backdrop = true }: { backdrop?: boolean }) => {
       <div className="absolute top-0 left-0 -ml-20 -mt-20 w-96 h-96 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center text-left">
           {/* Copy */}
           <div className="max-w-2xl">
             {/* font-bold, not extrabold: Space Grotesk tops out at 700 and
