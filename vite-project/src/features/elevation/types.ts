@@ -134,6 +134,7 @@ export const API_ENDPOINTS = {
 export const CACHE_SETTINGS = {
   EXPIRY_YEARS: 10,
   MIN_API_INTERVAL: 2000, // 2 seconds between API calls
+  API_TIMEOUT: 120_000, // long enough to send a 10 MB file on a slow phone
 };
 
 export const FILE_SETTINGS = {
