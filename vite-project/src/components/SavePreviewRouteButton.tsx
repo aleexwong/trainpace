@@ -8,6 +8,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
+import { nullIfDenied } from "../lib/nullIfDenied";
 import { useAuth } from "../features/auth/AuthContext";
 import { BookmarkPlus, BookmarkCheck, Loader2 } from "lucide-react";
 import { toast } from "../hooks/use-toast";
@@ -64,8 +65,9 @@ export function SavePreviewRouteButton({
       }
       try {
         const ref = doc(db, "user_bookmarks", docId!);
-        const snap = await getDoc(ref);
-        if (!cancelled) setIsSaved(snap.exists());
+        // The rules check the bookmark's owner, so one that doesn't exist is denied.
+        const snap = await nullIfDenied(getDoc(ref));
+        if (!cancelled) setIsSaved(snap?.exists() ?? false);
       } finally {
         if (!cancelled) setChecking(false);
       }
