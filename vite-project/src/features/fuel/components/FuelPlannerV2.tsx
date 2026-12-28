@@ -47,11 +47,13 @@ export function FuelPlannerV2({
   usePendingSave("fuel");
 
   // Track page view
-  ReactGA.event({
-    category: "Fuel Planner",
-    action: "Page View",
-    label: "User opened the Fuel Planner V2",
-  });
+  useEffect(() => {
+    ReactGA.event({
+      category: "Fuel Planner",
+      action: "Page View",
+      label: "User opened the Fuel Planner V2",
+    });
+  }, []);
 
   // Form state
   const [raceType, setRaceType] = useState<RaceType>(

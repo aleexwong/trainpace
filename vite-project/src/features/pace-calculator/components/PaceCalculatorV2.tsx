@@ -132,11 +132,13 @@ export function PaceCalculatorV2({
   }, []);
 
   // Track page view
-  ReactGA.event({
-    category: "Pace Calculator",
-    action: "Page View",
-    label: "User opened the Pace Calculator",
-  });
+  useEffect(() => {
+    ReactGA.event({
+      category: "Pace Calculator",
+      action: "Page View",
+      label: "User opened the Pace Calculator",
+    });
+  }, []);
 
   // ── Handlers ────────────────────────────────────────────────────────────────
 
