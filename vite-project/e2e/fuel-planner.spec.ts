@@ -87,4 +87,13 @@ test.describe("Fuel Planner", () => {
       page.getByRole("heading", { name: /Fuel Planner/i })
     ).toBeVisible();
   });
+
+  test("should keep its canonical link after the app loads", async ({ page }) => {
+    const fuel = new FuelPlannerPage(page);
+    await fuel.goto();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://trainpace.com/fuel"
+    );
+  });
 });

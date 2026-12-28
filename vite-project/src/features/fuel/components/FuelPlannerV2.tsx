@@ -292,6 +292,7 @@ export function FuelPlannerV2({
             name="description"
             content="Optimize your running fuel strategy with AI-powered personalized recommendations."
           />
+          <link rel="canonical" href="https://trainpace.com/fuel" />
         </Helmet>
       )}
 
