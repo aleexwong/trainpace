@@ -1,5 +1,6 @@
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { StaticRouter } from "react-router-dom";
 
 import blogData from "./src/data/blog-posts.json";
 import {
@@ -19,6 +20,8 @@ import {
 import { markdownPathForRoute } from "./src/lib/llm/markdown";
 import { BASE_URL } from "./src/lib/seo/types";
 import { generateSchemaGraph } from "./src/lib/seo/schema-generators";
+import SiteHeader from "./src/components/layout/SiteHeader";
+import { LandingHero } from "./src/components/layout/LandingHero";
 
 // Page content lives in src/lib/llm/page-docs.ts as a structured block model,
 // shared with the Markdown generator (scripts/generateMarkdown.ts) so the
@@ -117,6 +120,31 @@ function renderDoc(doc) {
     { "data-prerender": true },
     doc.blocks.map((block) => renderBlock(block))
   );
+}
+
+/**
+ * The home page's real header and hero, visible before the app boots. React
+ * replaces them with the same components, so the wrapper classes must match
+ * MainLayout and Landing. The h1 is in the hero, so the doc's own is dropped.
+ */
+function renderHome(doc) {
+  const hero = (
+    <StaticRouter location="/">
+      <div className="bg-white text-gray-900 min-h-screen flex flex-col">
+        <SiteHeader
+          accountLinks={[{ href: "/login", label: "Login" }]}
+          isActive={() => false}
+        />
+        <main className="pt-16 flex-grow min-h-screen">
+          <div className="font-sans text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+            <LandingHero backdrop={false} />
+          </div>
+        </main>
+      </div>
+    </StaticRouter>
+  );
+  const blocks = doc.blocks.filter((b) => !(b.type === "heading" && b.level === 1));
+  return renderToString(hero) + renderToString(renderDoc({ ...doc, blocks }));
 }
 
 // ── Structured data ────────────────────────────────────────────────────────
@@ -433,7 +461,8 @@ export async function prerender(data) {
 
   // Errors are not caught: a page that fails to render must fail the build,
   // not ship as an empty "Loading..." shell that crawlers then index.
-  const html = renderToString(renderDoc(getPageDoc(url)));
+  const doc = getPageDoc(url);
+  const html = url === "/" ? renderHome(doc) : renderToString(renderDoc(doc));
 
   // Blog posts are articles, not the site app — reflect that in OG tags.
   const blogPost = getBlogPost(url);
