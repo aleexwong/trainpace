@@ -1,6 +1,8 @@
 import dayjs from "dayjs";
 import type { TrainingPlan } from "../types";
 import { weeksUntilRace } from "../plan-math";
+import { planWeekDistance } from "../utils/planUnits";
+import { usePreferredUnit } from "@/lib/distanceUnit";
 import { PHASE_META, phaseSegments, parsePlanGoalTime } from "../utils/planDisplay";
 
 interface Props {
@@ -14,8 +16,10 @@ interface Props {
  * + legend) live in PlanStats now — see PlanStats.tsx.
  */
 export function PlanOverview({ plan }: Props) {
-  const totalKm = Math.round(plan.weeks.reduce((s, w) => s + w.totalKm, 0));
-  const peakKm = Math.max(...plan.weeks.map((w) => w.totalKm));
+  const unit = usePreferredUnit();
+  const weekDistances = plan.weeks.map((w) => planWeekDistance(w, unit));
+  const totalDistance = Math.round(weekDistances.reduce((sum, d) => sum + d, 0));
+  const peakDistance = Math.max(...weekDistances);
   const segments = phaseSegments(plan.weeks);
   const goalTime = parsePlanGoalTime(plan.name);
   const weeksLeft = weeksUntilRace(plan.raceDate);
@@ -67,8 +71,8 @@ export function PlanOverview({ plan }: Props) {
         <div className="mt-4 sm:mt-6 grid grid-cols-3 gap-2 sm:gap-3">
           {[
             { label: "Total Weeks", value: `${plan.totalWeeks}` },
-            { label: "Total Volume", value: `${totalKm}`, unit: "km" },
-            { label: "Peak Week", value: `${peakKm}`, unit: "km" },
+            { label: "Total Volume", value: `${totalDistance}`, unit },
+            { label: "Peak Week", value: `${peakDistance}`, unit },
           ].map(({ label, value, unit }) => (
             <div
               key={label}

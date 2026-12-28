@@ -83,10 +83,12 @@ describe("race-anchored training schedules", () => {
     });
     const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
     try {
-      exportPlanAsIcal(generateTrainingPlan(inputs, now));
+      exportPlanAsIcal(generateTrainingPlan(inputs, now), "mi");
       const text = await exported!.text();
       expect(text.match(/CATEGORIES:Race,Running/g)).toHaveLength(1);
       expect(text).not.toContain("Race Day! 🎉");
+      expect(text).toMatch(/SUMMARY:Easy Run \(\d+(\.\d)? mi\)/);
+      expect(text).not.toMatch(/\d ?km\)/);
       expect(text).toContain("DTSTART;VALUE=DATE:20261222");
       expect(text).toContain("DTEND;VALUE=DATE:20261223");
     } finally {

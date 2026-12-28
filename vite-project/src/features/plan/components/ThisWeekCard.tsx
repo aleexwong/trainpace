@@ -19,6 +19,8 @@ import {
   type ScheduledWorkout,
 } from "../utils/planSchedule";
 import type { ProgressSummary } from "../hooks/usePlanProgress";
+import { formatPlanDistance } from "../utils/planUnits";
+import { usePreferredUnit } from "@/lib/distanceUnit";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -46,6 +48,7 @@ export function ThisWeekCard({
   onToggle,
   isPending,
 }: Props) {
+  const unit = usePreferredUnit();
   const today = todayNoon();
   const week1Monday = weekStartMonday(plan.raceDate, 1, plan.totalWeeks);
   const race = raceDateNoon(plan.raceDate);
@@ -146,7 +149,7 @@ export function ThisWeekCard({
                 <div className="flex items-baseline gap-1.5 font-display tabular-nums">
                   {highlighted.workout.distanceKm !== undefined && highlighted.workout.distanceKm > 0 && (
                     <span className="text-base font-bold text-slate-900">
-                      {highlighted.workout.distanceKm} km
+                      {formatPlanDistance(highlighted.workout.distanceKm, unit)}
                     </span>
                   )}
                   {highlighted.workout.paceZone && (
@@ -228,7 +231,7 @@ export function ThisWeekCard({
                 </span>
                 {workout.distanceKm !== undefined && workout.distanceKm > 0 && (
                   <span className="text-xs font-semibold text-slate-500 tabular-nums ml-auto flex-shrink-0">
-                    {workout.distanceKm} km
+                    {formatPlanDistance(workout.distanceKm, unit)}
                   </span>
                 )}
               </div>

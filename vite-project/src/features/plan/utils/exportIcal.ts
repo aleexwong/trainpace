@@ -8,7 +8,9 @@
 
 import dayjs, { type Dayjs } from "dayjs";
 import utc from "dayjs/plugin/utc";
+import type { DistanceUnitPreference } from "@/lib/distanceUnit";
 import type { TrainingPlan, TrainingDay, TrainingWeek } from "../types";
+import { formatPlanDistance } from "./planUnits";
 import { DAY_OFFSET, mondayOffsetFromDayOfWeek } from "./planSchedule";
 
 dayjs.extend(utc);
@@ -48,7 +50,8 @@ function buildEvent(
   weekMonday: Dayjs,
   week: TrainingWeek,
   planId: string,
-  planName: string
+  planName: string,
+  unit: DistanceUnitPreference
 ): string {
   const offset = DAY_OFFSET[day.day] ?? 0;
   // Default workout time: 7:00 AM UTC (reasonable morning run time)
@@ -56,7 +59,7 @@ function buildEvent(
   const endDate = eventDate.add(day.workout.durationMin || 60, "minute");
 
   const distPart = day.workout.distanceKm
-    ? ` (${day.workout.distanceKm}km)`
+    ? ` (${formatPlanDistance(day.workout.distanceKm, unit)})`
     : "";
   const summary = `${day.workout.label}${distPart} — ${week.phase}`;
 
@@ -83,7 +86,7 @@ function buildEvent(
   ].join("\r\n");
 }
 
-export function exportPlanAsIcal(plan: TrainingPlan): void {
+export function exportPlanAsIcal(plan: TrainingPlan, unit: DistanceUnitPreference): void {
   const planId = plan.id ?? `plan-${Date.now()}`;
   const raceDate = dayjs.utc(`${plan.raceDate}T12:00:00Z`);
 
@@ -102,7 +105,7 @@ export function exportPlanAsIcal(plan: TrainingPlan): void {
 
     for (const day of week.days) {
       if (day.workout.type === "rest" || day.workout.type === "race") continue;
-      lines.push(buildEvent(day, weekMonday, week, planId, plan.name));
+      lines.push(buildEvent(day, weekMonday, week, planId, plan.name, unit));
     }
   }
 

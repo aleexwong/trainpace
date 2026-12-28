@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 import { CalculatorPage } from "./pages/CalculatorPage";
 
@@ -39,6 +40,38 @@ test.describe("Pace units for a US runner", () => {
     await calc.goto();
     await calculateFourHourMarathon(calc);
     await expect(page.getByText(EASY_KM).first()).toBeVisible();
+  });
+
+  test("should keep miles from the calculator through the plan and its calendar file", async ({ page }) => {
+    const calc = new CalculatorPage(page);
+    await calc.goto();
+    await calculateFourHourMarathon(calc);
+    await page.getByRole("link", { name: /Build plan/i }).click();
+
+    await expect(page.getByText(/Easy 10:58–11:53, .*\(min\/mi\)/)).toBeVisible();
+    await expect(page.getByText("25–40 mi/week")).toBeVisible();
+
+    const raceDate = new Date();
+    raceDate.setDate(raceDate.getDate() + 70);
+    await page.locator('input[type="date"]').fill(raceDate.toISOString().split("T")[0]);
+    await page.getByRole("button", { name: /Generate My Plan/i }).click();
+
+    // The plan was just built from these paces, so there is nothing to choose between.
+    await expect(page.getByText(/You brought new paces/)).toHaveCount(0);
+
+    const week1 = page.locator('[data-week="1"]');
+    await expect(week1.getByText(/^[\d.]+ mi$/).first()).toBeVisible();
+    await expect(page.getByText(/\d ?km\b/)).toHaveCount(0);
+
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: /Export to Calendar/i }).click();
+    const ics = await readFile(await (await download).path(), "utf8");
+    expect(ics).toMatch(/SUMMARY:Easy Run \([\d.]+ mi\)/);
+
+    await page.getByRole("button", { name: "km", exact: true }).click();
+    await expect(week1.getByText(/^[\d.]+ km$/).first()).toBeVisible();
+    await page.reload();
+    await expect(week1.getByText(/^[\d.]+ km$/).first()).toBeVisible();
   });
 
   test("should start the VDOT calculator in miles", async ({ page }) => {

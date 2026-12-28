@@ -4,6 +4,9 @@ import { Trash2, ChevronDown, ChevronUp, Calendar, Flag, Download } from "lucide
 import type { TrainingPlan } from "../../plan/types";
 import { phaseColor, weeksUntilRace } from "../../plan/plan-math";
 import { exportPlanAsIcal } from "../../plan/utils/exportIcal";
+import { displayPlanPaces } from "../../plan/utils/planUnits";
+import { UnitToggle } from "../../plan/components/UnitToggle";
+import { usePreferredUnit } from "@/lib/distanceUnit";
 import { WeekCard } from "../../plan/components/WeekCard";
 import { usePlanProgress } from "../../plan/hooks/usePlanProgress";
 
@@ -14,6 +17,7 @@ interface Props {
 }
 
 export function TrainingPlanCard({ plan, onDelete, userId }: Props) {
+  const unit = usePreferredUnit();
   const [expanded, setExpanded] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const progress = usePlanProgress({ plan, planId: plan.id, userId });
@@ -90,7 +94,7 @@ export function TrainingPlanCard({ plan, onDelete, userId }: Props) {
           ) : (
             <>
               <button
-                onClick={() => exportPlanAsIcal(plan)}
+                onClick={() => exportPlanAsIcal(plan, unit)}
                 className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
                 title="Export to Calendar (.ics)"
               >
@@ -140,11 +144,14 @@ export function TrainingPlanCard({ plan, onDelete, userId }: Props) {
 
           {/* Paces */}
           <div>
-            <div className="text-xs font-semibold text-slate-500 mb-2">
-              Training Paces (min/km)
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <div className="text-xs font-semibold text-slate-500">
+                Training Paces (min/{unit})
+              </div>
+              <UnitToggle />
             </div>
             <div className="flex flex-wrap gap-2">
-              {(Object.entries(plan.paces) as [string, string][]).map(([zone, pace]) => (
+              {(Object.entries(displayPlanPaces(plan.paces, unit)) as [string, string][]).map(([zone, pace]) => (
                 <div key={zone} className="bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-1.5 text-center">
                   <div className="text-sm font-bold text-emerald-700 font-mono">{pace}</div>
                   <div className="text-xs text-slate-500 capitalize">{zone}</div>

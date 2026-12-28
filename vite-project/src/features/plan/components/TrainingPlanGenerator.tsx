@@ -10,6 +10,9 @@ import { PlanStats } from "./PlanStats";
 import { PlanCalendar } from "./PlanCalendar";
 import { ThisWeekCard } from "./ThisWeekCard";
 import { WeekCard } from "./WeekCard";
+import { formatPlanPace } from "../utils/planUnits";
+import { usePreferredUnit } from "@/lib/distanceUnit";
+import { UnitToggle } from "./UnitToggle";
 import { cn } from "@/lib/utils";
 import { useRevealOnShow } from "@/hooks/useRevealOnShow";
 import {
@@ -137,12 +140,18 @@ function TrainingPlanSession({
   onDismissIncoming: () => void;
   onStartOver: () => void;
 }) {
+  const unit = usePreferredUnit();
   const { user, loading: authLoading } = useAuth();
   const { plan, error, generate, updatePlan, reset } = usePlanGenerator();
   const planTopRef = useRevealOnShow<HTMLDivElement>(!!plan);
   // Arriving from VDOT/Calculator with new paces while a draft plan exists used
   // to reopen the old plan silently. Ask instead; "Keep" just hides this.
-  const showIncoming = !!prefillPaces && !!plan && !incomingDismissed;
+  // A plan already built from these paces has nothing to ask about.
+  const showIncoming =
+    !!prefillPaces &&
+    !!plan &&
+    !incomingDismissed &&
+    (["easy", "tempo", "interval"] as const).some((zone) => prefillPaces[zone] !== plan.paces[zone]);
   const { save, saving, savedId, error: saveError } = useSavePlan();
   // Before save, planId is undefined and progress lives in guest localStorage
   // (even for signed-in users viewing an unsaved plan) — those ticks ride
@@ -284,16 +293,18 @@ function TrainingPlanSession({
         </div>
       ) : (
         <div className="space-y-4 sm:space-y-6">
-          {/* Back button */}
-          <button
-            onClick={startOver}
-            className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-            Start over
-          </button>
+          <div className="flex items-center justify-between gap-3">
+            <button
+              onClick={startOver}
+              className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              Start over
+            </button>
+            <UnitToggle />
+          </div>
 
           {showIncoming && prefillPaces && (
             <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -301,7 +312,8 @@ function TrainingPlanSession({
                 You brought new paces from the {prefillSource === "vdot" ? "VDOT calculator" : "pace calculator"}.
               </p>
               <p className="mt-1">
-                Easy {prefillPaces.easy}, tempo {prefillPaces.tempo}, interval {prefillPaces.interval} (min/km).
+                Easy {formatPlanPace(prefillPaces.easy, unit)}, tempo {formatPlanPace(prefillPaces.tempo, unit)}, interval{" "}
+                {formatPlanPace(prefillPaces.interval, unit)} (min/{unit}).
                 The plan below still uses your earlier paces.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">

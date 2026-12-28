@@ -1,8 +1,11 @@
 import type { TrainingPlan, TrainingWeek } from "../types";
 import { PHASE_META, PACE_ZONE_ORDER, phaseSegments } from "../utils/planDisplay";
+import { displayPlanPaces, planWeekDistance } from "../utils/planUnits";
+import { usePreferredUnit } from "@/lib/distanceUnit";
 import { cn } from "@/lib/utils";
 
 function VolumeChart({ weeks }: { weeks: TrainingWeek[] }) {
+  const unit = usePreferredUnit();
   const maxKm = Math.max(...weeks.map((w) => w.totalKm), 1);
   const peakIdx = weeks.reduce((best, w, i) => (w.totalKm > weeks[best].totalKm ? i : best), 0);
 
@@ -34,7 +37,7 @@ function VolumeChart({ weeks }: { weeks: TrainingWeek[] }) {
                     isPeak && "ring-2 ring-emerald-400"
                   )}
                   style={{ height: `${pct}%`, backgroundColor: meta.bg }}
-                  title={`Week ${w.weekNumber}: ${w.totalKm} km, ${w.phase}`}
+                  title={`Week ${w.weekNumber}: ${planWeekDistance(w, unit)} ${unit}, ${w.phase}`}
                 />
               </div>
             );
@@ -59,6 +62,8 @@ interface Props {
  * full phase timeline (inline labels on sm+, compact legend on mobile).
  */
 export function PlanStats({ plan }: Props) {
+  const unit = usePreferredUnit();
+  const paces = displayPlanPaces(plan.paces, unit);
   const segments = phaseSegments(plan.weeks);
 
   return (
@@ -147,9 +152,9 @@ export function PlanStats({ plan }: Props) {
                   className="text-sm sm:text-base font-bold font-mono tabular-nums"
                   style={{ color: text }}
                 >
-                  {plan.paces[key]}
+                  {paces[key]}
                   <span className="ml-0.5 text-[10px] font-semibold text-slate-400">
-                    /km
+                    /{unit}
                   </span>
                 </div>
                 <div className="mt-0.5 text-[10px] sm:text-xs font-semibold text-slate-500">
