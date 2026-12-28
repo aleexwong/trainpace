@@ -218,6 +218,16 @@ Verify font changes by measuring rendered metrics in a browser, not by reading t
 - `src/App.css` still carries the Vite template's `#root { text-align: center }`. It cascades into every page, so left-aligned layouts need an explicit `text-left` on their container.
 - shadcn `Slider` wraps Radix: the *thumb* is what receives focus and carries `role="slider"`. An `aria-label` on the root leaves it announced as unnamed — pass `thumbLabel` instead.
 
+## Merging and Shipping
+
+When you merge to `main` (which deploys to production), verify the result yourself before reporting back. Do not hand verification to Alex.
+
+1. Before merging: all PR checks pass (e2e, Vercel preview) and the PR is mergeable.
+2. After merging: wait for the Vercel production deployment to reach `success` for the merge commit.
+3. Check production itself, not the build output: fetch the changed URLs on `https://trainpace.com` and confirm status 200, the expected `<title>`, canonical, `dateModified`, no `noindex`, and the changed content in the **raw prerendered HTML** (what crawlers see), not only the JS-rendered page.
+4. For visual changes, look at the live page in a browser (see `verify-in-browser`).
+5. Do any follow-up the change needs (for example Search Console "Request indexing" for changed SEO pages), then report what you verified and what you found.
+
 ## Past Mistakes
 
 `.claude/LESSONS.md` records concrete mistakes from previous sessions (false-negative
