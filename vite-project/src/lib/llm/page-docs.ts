@@ -232,14 +232,15 @@ export function stripInlineMarkdown(text: string): string {
 
 /**
  * Convert a markdown string into doc blocks. Handles the subset used by the
- * blog: headings, lists, blockquotes, and paragraphs. Table rows are skipped —
- * the source posts use them for decoration, not data.
+ * blog: headings, lists, blockquotes, tables, and paragraphs. GFM tables become
+ * table blocks so prerendered HTML and Markdown mirrors keep the data.
  */
 export function markdownToBlocks(markdown: string): DocBlock[] {
   const lines = markdown.split("\n");
   const blocks: DocBlock[] = [];
   let paragraph: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
+  let tableRows: string[][] = [];
 
   const flushParagraph = () => {
     if (paragraph.length) {
@@ -260,17 +261,32 @@ export function markdownToBlocks(markdown: string): DocBlock[] {
       list = null;
     }
   };
+  const flushTable = () => {
+    if (tableRows.length) {
+      const [headers, ...rows] = tableRows;
+      blocks.push({ type: "table", headers, rows });
+      tableRows = [];
+    }
+  };
 
   for (const raw of lines) {
     const trimmed = raw.trimEnd().trim();
 
-    if (trimmed === "") {
+    if (/^\|.*\|$/.test(trimmed)) {
       flushParagraph();
       flushList();
+      // Skip the header separator row (e.g. |---|:---:|).
+      if (/^\|[\s:|-]+\|$/.test(trimmed)) continue;
+      tableRows.push(
+        trimmed
+          .slice(1, -1)
+          .split("|")
+          .map((cell) => stripInlineMarkdown(cell.trim()))
+      );
       continue;
     }
-    // Skip table rows / separators
-    if (/^\|.*\|$/.test(trimmed)) {
+    flushTable();
+    if (trimmed === "") {
       flushParagraph();
       flushList();
       continue;
@@ -314,6 +330,7 @@ export function markdownToBlocks(markdown: string): DocBlock[] {
   }
   flushParagraph();
   flushList();
+  flushTable();
   return blocks;
 }
 
