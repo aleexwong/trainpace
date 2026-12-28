@@ -1,88 +1,63 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { useSearchParams } from "react-router-dom";
+import { ChevronRight, Search } from "lucide-react";
+
+import RouteSketch from "@/components/utils/RouteSketch";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import raceIndex from "@/data/race-index.json";
+import {
+  FEATURED_RACES,
+  MONTHS,
+  TERRAINS,
+  filterRaces,
+  groupByMonth,
+  type Race,
+} from "@/features/seo-pages/raceIndex";
 import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
-import { Search } from "lucide-react";
-import { doc, getDoc } from "firebase/firestore";
 
-import { raceSeoPages } from "@/features/seo-pages/seoPages";
-import marathonData from "@/data/marathon-data.json";
-import { db } from "@/lib/firebase";
-import { resolveRaceOverride } from "@/config/routes";
+const RACES: Race[] = Object.entries(raceIndex.races).map(([slug, facts]) => ({ slug, ...facts }));
 
-type MarathonPreviewRoute = {
-  name: string;
-  city: string;
-  country: string;
-  distance: number;
-  elevationGain: number;
-  elevationLoss: number;
-  raceDate: string;
-  description: string;
-  website: string;
-  slug: string;
-  thumbnailPoints?: Array<{
-    lat: number;
-    lng: number;
-    ele?: number;
-    dist?: number;
-  }>;
-};
+const tracks: Record<string, number[][]> = raceIndex.tracks;
+const FEATURED = FEATURED_RACES.map((slug) => ({
+  race: RACES.find((race) => race.slug === slug)!,
+  points: tracks[slug].map(([lat, lng]) => ({ lat, lng })),
+}));
 
-const marathonRoutesData = marathonData as Record<string, MarathonPreviewRoute>;
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-type FeaturedRouteLink = {
-  previewKey: string;
-  path: string;
-  order: number;
-};
-
-type FeaturedRaceDoc = {
-  staticRouteData?: {
-    routeName?: string;
-    totalDistance?: number;
-    totalElevationGain?: number;
-    totalElevationLoss?: number;
-    raceDate?: string;
-    city?: string;
-    country?: string;
-    description?: string;
-    website?: string;
-    elevationProfile?: Array<{ elevation: number }>;
-  };
-  metadata?: {
-    routeName?: string;
-    totalDistance?: number;
-    elevationGain?: number;
-    elevationLoss?: number;
-  };
-  thumbnailPoints?: Array<{ lat: number; lng: number; ele?: number; dist?: number }>;
-  displayPoints?: Array<{ lat: number; lng: number; ele?: number; dist?: number }>;
-  raceDate?: string;
-  city?: string;
-  country?: string;
-  description?: string;
-  website?: string;
-};
-
-const defaultFeaturedRoutes: FeaturedRouteLink[] = [
-  { previewKey: "boston", path: "/race/boston-marathon", order: 1 },
-  { previewKey: "nyc", path: "/race/nyc-marathon", order: 2 },
-  { previewKey: "chicago", path: "/race/chicago-marathon", order: 3 },
-  { previewKey: "berlin", path: "/race/berlin-marathon", order: 4 },
-  { previewKey: "london", path: "/race/london-marathon", order: 5 },
-  { previewKey: "tokyo", path: "/race/tokyo-marathon", order: 6 },
-  { previewKey: "sydney", path: "/race/sydney-marathon", order: 7 },
+const FILTERS = [
+  {
+    key: "distance",
+    label: "Distance",
+    options: [
+      { value: "marathon", label: "Marathon" },
+      { value: "half", label: "Half marathon" },
+    ],
+  },
+  {
+    key: "month",
+    label: "Month",
+    options: MONTHS.map((month) => ({ value: month, label: month })),
+  },
+  {
+    key: "terrain",
+    label: "Terrain",
+    options: TERRAINS.map((terrain) => ({ value: terrain, label: capitalize(terrain) })),
+  },
 ];
 
+/** Whole months are shown until the list reaches this many races. */
+const INITIAL_RACES = 20;
+
+const focusRing =
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2";
+
 export default function RaceIndex() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [featuredSource, setFeaturedSource] = useState<"fallback" | "firebase">(
-    "fallback"
-  );
-  const [featuredError, setFeaturedError] = useState<string | null>(null);
-  const [featuredOverrides, setFeaturedOverrides] = useState<
-    Record<string, Partial<MarathonPreviewRoute>>
-  >({});
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [showAll, setShowAll] = useState(false);
   const widgetContainerRef = useRef<HTMLDivElement>(null);
 
   // Inject the Sally widget script on mount, clean it up on unmount.
@@ -101,102 +76,49 @@ export default function RaceIndex() {
     };
   }, []);
 
-  const formatWholeNumber = (value: unknown) => {
-    const num = Number(value);
-    if (!Number.isFinite(num)) return "0";
-    return String(Math.round(num));
+  const get = (key: string) => searchParams.get(key) ?? "";
+  const filters = {
+    q: get("q"),
+    distance: get("distance"),
+    month: get("month"),
+    terrain: get("terrain"),
   };
+  const isFiltering = Object.values(filters).some((value) => value.trim());
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-  const isSearching = normalizedQuery.length > 0;
+  const setFilter = (key: string, value: string) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true }
+    );
 
-  useEffect(() => {
-    let cancelled = false;
+  const clearFilters = () =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        Object.keys(filters).forEach((key) => next.delete(key));
+        return next;
+      },
+      { replace: true }
+    );
 
-    const loadFeaturedRoutes = async () => {
-      try {
-        setFeaturedError(null);
-        const results = await Promise.all(
-          defaultFeaturedRoutes.map(async ({ previewKey }) => {
-            const baseRoute = marathonRoutesData[previewKey];
-            if (!baseRoute?.slug) return null;
-
-            const { docId: resolvedId, raceDate } = await resolveRaceOverride(previewKey, baseRoute.slug);
-            const ref = doc(db, "gpx_uploads", resolvedId);
-            const snap = await getDoc(ref);
-            if (!snap.exists()) return null;
-
-            const data = snap.data() as FeaturedRaceDoc;
-            const staticData = data.staticRouteData;
-            const meta = data.metadata;
-
-            const overrides: Partial<MarathonPreviewRoute> = {
-              distance: staticData?.totalDistance ?? meta?.totalDistance,
-              elevationGain:
-                staticData?.totalElevationGain ?? meta?.elevationGain,
-              elevationLoss:
-                staticData?.totalElevationLoss ?? meta?.elevationLoss,
-              raceDate: raceDate ?? data.raceDate ?? staticData?.raceDate,
-              description: data.description ?? staticData?.description,
-              website: data.website ?? staticData?.website,
-              thumbnailPoints:
-                data.thumbnailPoints?.length
-                  ? data.thumbnailPoints
-                  : data.displayPoints?.length
-                    ? data.displayPoints
-                    : undefined,
-            };
-
-            return { previewKey, overrides };
-          })
-        );
-
-        if (cancelled) return;
-
-        const nextOverrides: Record<string, Partial<MarathonPreviewRoute>> = {};
-        let successCount = 0;
-
-        results.forEach((result) => {
-          if (!result) return;
-          nextOverrides[result.previewKey] = result.overrides;
-          successCount += 1;
-        });
-
-        if (successCount > 0) {
-          setFeaturedOverrides(nextOverrides);
-          setFeaturedSource("firebase");
-        } else {
-          setFeaturedSource("fallback");
-        }
-      } catch (err) {
-        console.error("Failed to load featured races from Firestore:", err);
-        if (!cancelled) {
-          setFeaturedSource("fallback");
-          setFeaturedError(err instanceof Error ? err.message : "Unknown error");
-        }
-      }
-    };
-
-    loadFeaturedRoutes();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const displayedRaces = useMemo(() => {
-    if (!normalizedQuery) {
-      return raceSeoPages.slice(0, 36);
-    }
-
-    return raceSeoPages.filter((page) => {
-      const haystacks = [page.h1, page.slug, page.description];
-      return haystacks.some((value) => value.toLowerCase().includes(normalizedQuery));
-    });
-  }, [normalizedQuery]);
+  const matches = filterRaces(RACES, filters);
+  const groups = groupByMonth(matches, new Date().getMonth());
+  let shown = 0;
+  const visibleGroups = showAll
+    ? groups
+    : groups.filter((group) => {
+        const visible = shown < INITIAL_RACES;
+        shown += group.races.length;
+        return visible;
+      });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-stone-50 via-white to-orange-50 px-4 sm:px-6 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-8 text-left sm:px-6 lg:py-10">
       <Helmet>
         <title>{STATIC_PAGE_TITLES["/race"]}</title>
         <meta
@@ -206,170 +128,165 @@ export default function RaceIndex() {
         <link rel="canonical" href="https://trainpace.com/race" />
       </Helmet>
 
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900">
-          Race Prep Pages
-        </h1>
-        <p className="mt-4 text-lg text-gray-700">
-          Pick a race to get a simple plan: pacing, fueling, and course strategy.
-        </p>
+      <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+        Race Prep Guides
+      </h1>
 
-        {/* Sally widget embed */}
-        <div ref={widgetContainerRef} className="mt-8" />
-
-        {/* Search */}
-        <div className="mt-8 rounded-2xl border border-orange-100 bg-white/80 p-4 sm:p-5">
-          <label
-            htmlFor="race-search"
-            className="block text-sm font-semibold text-gray-900 mb-2"
+      <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
+        <aside>
+          <form
+            role="search"
+            aria-label="Races"
+            onSubmit={(e) => e.preventDefault()}
+            className="grid grid-cols-3 gap-x-2 gap-y-4 lg:sticky lg:top-24 lg:grid-cols-1 lg:gap-y-5"
           >
-            Search Races
-          </label>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              id="race-search"
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Try: Boston, half marathon, Chicago..."
-              className="w-full pl-10 pr-4 py-3 border border-orange-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 outline-none bg-white"
-            />
-          </div>
-          {isSearching && (
-            <p className="mt-2 text-xs text-gray-600">
-              {displayedRaces.length} result{displayedRaces.length === 1 ? "" : "s"}
-            </p>
-          )}
-        </div>
-
-        {!isSearching && (
-          <div className="mt-8 rounded-3xl border border-orange-100 bg-white/70 p-6">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-              Featured Course Data
-            </h2>
-            <p className="mt-2 text-gray-700">
-              These races include real course coordinates, elevation stats, and pacing/fueling notes.
-            </p>
-            <p className="mt-2 text-xs text-gray-500">
-              Featured source: {featuredSource === "firebase" ? "Firebase" : "Local fallback"}
-              {featuredError ? " (Firebase read failed)" : ""}
-            </p>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {defaultFeaturedRoutes.map(({ previewKey, path }) => {
-                const baseRoute = marathonRoutesData[previewKey];
-                if (!baseRoute) return null;
-                const route = featuredOverrides[previewKey]
-                  ? { ...baseRoute, ...featuredOverrides[previewKey] }
-                  : baseRoute;
-
-                return (
-                  <a
-                    key={previewKey}
-                    href={path}
-                    className="rounded-2xl border border-orange-100 bg-white p-5 hover:bg-orange-50 transition-colors"
-                  >
-                    <div className="text-sm font-semibold text-orange-800">Course-backed</div>
-                    <div className="mt-1 text-lg font-bold text-gray-900">{route.name}</div>
-                    <div className="mt-2 text-sm text-gray-700">
-                      {route.city}, {route.country}
-                    </div>
-                    <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
-                      <div className="rounded-lg bg-orange-50 border border-orange-100 px-3 py-2">
-                        <div className="text-xs font-semibold text-gray-500">Km</div>
-                        <div className="font-bold text-gray-900">
-                          {formatWholeNumber(route.distance)}
-                        </div>
-                      </div>
-                      <div className="rounded-lg bg-orange-50 border border-orange-100 px-3 py-2">
-                        <div className="text-xs font-semibold text-gray-500">Gain</div>
-                        <div className="font-bold text-gray-900">
-                          {formatWholeNumber(route.elevationGain)}m
-                        </div>
-                      </div>
-                      <div className="rounded-lg bg-orange-50 border border-orange-100 px-3 py-2">
-                        <div className="text-xs font-semibold text-gray-500">Loss</div>
-                        <div className="font-bold text-gray-900">
-                          {formatWholeNumber(route.elevationLoss)}m
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                );
-              })}
+            <div className="col-span-3 lg:col-span-1">
+              <Label htmlFor="race-search">Search</Label>
+              <div className="relative mt-1.5">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
+                />
+                <Input
+                  id="race-search"
+                  type="search"
+                  value={filters.q}
+                  onChange={(e) => setFilter("q", e.target.value)}
+                  placeholder="Race or city"
+                  className="h-10 border-gray-300 bg-white pl-9 shadow-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                />
+              </div>
             </div>
-          </div>
-        )}
 
-        <div className="mt-8 flex items-baseline justify-between gap-3">
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-            {isSearching ? "Search Results" : "Popular Race Prep Pages"}
-          </h2>
-          <div className="text-xs text-gray-600">
-            {displayedRaces.length} page{displayedRaces.length === 1 ? "" : "s"}
-          </div>
-        </div>
-
-        {displayedRaces.length > 0 ? (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {displayedRaces.map((p) => (
-              <a
-                key={p.slug}
-                href={p.path}
-                className="rounded-2xl border border-orange-100 bg-white/70 p-5 hover:bg-white transition-colors"
-              >
-                <div className="text-sm font-semibold text-orange-800">Race Prep</div>
-                <div className="mt-1 text-lg font-bold text-gray-900">{p.h1}</div>
-                <div className="mt-2 text-sm text-gray-700 line-clamp-2">
-                  {p.description}
-                </div>
-              </a>
+            {FILTERS.map(({ key, label, options }) => (
+              <div key={key} className="min-w-0">
+                <Label htmlFor={`race-${key}`}>{label}</Label>
+                <select
+                  id={`race-${key}`}
+                  value={get(key)}
+                  onChange={(e) => setFilter(key, e.target.value)}
+                  className="mt-1.5 h-10 w-full rounded-md border border-gray-300 bg-white px-2 text-base focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 md:text-sm"
+                >
+                  <option value="">Any</option>
+                  {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             ))}
-          </div>
-        ) : (
-          <div className="mt-4 rounded-2xl border border-orange-100 bg-white/80 p-6 text-center">
-            <div className="text-lg font-semibold text-gray-900">No races found</div>
-            <p className="mt-1 text-sm text-gray-600">
-              Try a city name, distance, or a major marathon.
-            </p>
-          </div>
-        )}
 
-        <div className="mt-10 rounded-2xl border border-orange-100 bg-white/70 p-6">
-          <h2 className="text-xl font-bold text-gray-900">Want a specific race?</h2>
-          <p className="mt-2 text-gray-700">
-            If you don't see it here, try the core tools and upload a GPX for
-            course analysis.
+            {isFiltering && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={clearFilters}
+                className="col-span-3 lg:col-span-1"
+              >
+                Clear filters
+              </Button>
+            )}
+          </form>
+        </aside>
+
+        <div className="min-w-0">
+          <p className="sr-only" aria-live="polite">
+            {isFiltering ? `${matches.length} ${matches.length === 1 ? "race" : "races"} found` : ""}
           </p>
-          <div className="mt-4 flex flex-col sm:flex-row gap-3 flex-wrap">
-            <a
-              href="/calculator"
-              className="inline-flex justify-center rounded-lg bg-emerald-700 px-5 py-3 text-white font-semibold hover:bg-emerald-800 transition-colors"
-            >
-              Pace Calculator
-            </a>
-            <a
-              href="/plan"
-              className="inline-flex justify-center rounded-lg bg-emerald-600 px-5 py-3 text-white font-semibold hover:bg-emerald-700 transition-colors"
-            >
-              Training Plan
-            </a>
-            <a
-              href="/fuel"
-              className="inline-flex justify-center rounded-lg bg-amber-700 px-5 py-3 text-white font-semibold hover:bg-amber-800 transition-colors"
-            >
-              Fuel Planner
-            </a>
+
+          {!isFiltering && (
+            <ul className="mb-12 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4">
+              {FEATURED.map(({ race, points }) => (
+                <li key={race.slug}>
+                  <a href={`/race/${race.slug}`} className={`group block rounded-lg ${focusRing}`}>
+                    <div className="aspect-[4/3] overflow-hidden rounded-lg">
+                      <RouteSketch
+                        routePoints={points}
+                        routeName={race.name}
+                        lineColor="#059669"
+                        lineWidth={5}
+                        showStartEnd={false}
+                        className="bg-stone-100 p-2 transition-colors group-hover:bg-emerald-50"
+                      />
+                    </div>
+                    <div className="mt-2 font-semibold leading-snug text-gray-900">{race.name}</div>
+                    <div className="text-sm text-gray-600">{race.month}</div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {visibleGroups.map((group) => (
+            <section key={group.month} className="mb-8">
+              <h2 className="mb-1 text-xl font-bold text-gray-900">{group.month}</h2>
+              <ul>
+                {group.races.map((race) => (
+                  <li key={race.slug}>
+                    <a
+                      href={`/race/${race.slug}`}
+                      className={`-mx-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 rounded-md px-3 py-2.5 transition-colors hover:bg-stone-100 sm:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_7rem_auto] ${focusRing}`}
+                    >
+                      <span className="font-medium text-gray-900">{race.name}</span>
+                      <span className="col-start-1 text-sm text-gray-600 sm:col-start-auto">
+                        {race.place}
+                      </span>
+                      <span className="hidden text-sm text-gray-600 sm:block">
+                        {capitalize(race.terrain)}
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="col-start-2 row-span-2 row-start-1 h-4 w-4 text-gray-400 sm:col-start-auto sm:row-span-1 sm:row-start-auto"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+
+          {visibleGroups.length < groups.length && (
+            <Button type="button" variant="outline" onClick={() => setShowAll(true)}>
+              Show all {matches.length} races
+            </Button>
+          )}
+
+          {matches.length === 0 && (
+            <p className="text-lg font-semibold text-gray-900">No races found</p>
+          )}
+
+          <p className="mt-8 text-gray-700">
+            Race not listed?{" "}
             <a
               href="/elevation-finder"
-              className="inline-flex justify-center rounded-lg bg-emerald-700 px-5 py-3 text-white font-semibold hover:bg-emerald-800 transition-colors"
+              className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
             >
-              Elevation Finder
-            </a>
-          </div>
+              Upload its GPX file
+            </a>{" "}
+            to see the hills, or read the guides for a{" "}
+            {[
+              ["5k", "5K"],
+              ["10k", "10K"],
+              ["half-marathon", "half marathon"],
+              ["marathon", "marathon"],
+            ].map(([slug, label], i) => (
+              <span key={slug}>
+                {i > 0 && (i === 3 ? " or " : ", ")}
+                <a
+                  href={`/race/${slug}`}
+                  className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+                >
+                  {label}
+                </a>
+              </span>
+            ))}
+            .
+          </p>
         </div>
       </div>
+
+      <div ref={widgetContainerRef} />
     </div>
   );
 }
