@@ -109,11 +109,18 @@ type Load = {
 };
 
 export function useRaceCourse(raceKey: string | undefined) {
-  const bundled = raceKey ? COURSES[raceKey] : undefined;
+  // hasOwn: a slug like "constructor" must not find Object.prototype.
+  const bundled =
+    raceKey && Object.prototype.hasOwnProperty.call(COURSES, raceKey)
+      ? COURSES[raceKey]
+      : undefined;
   const [state, setState] = useState<Load | null>(null);
 
   useEffect(() => {
-    if (!raceKey || !bundled) return;
+    if (!raceKey || !bundled) {
+      setState(null);
+      return;
+    }
     let cancelled = false;
     const update = (patch: Partial<Load>) => {
       if (!cancelled) setState((prev) => ({ ...(prev as Load), ...patch }));

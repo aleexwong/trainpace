@@ -18,7 +18,7 @@ import { previewRouteTitle } from "@/lib/seo/titles";
 import { SavePreviewRouteButton } from "../components/SavePreviewRouteButton";
 import { BASE_URL } from "@/lib/seo/types";
 import { isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
-import { formatKm, formatMeters } from "@/features/elevation/courseFormat";
+import { courseDescription, formatKm, formatMeters } from "@/features/elevation/courseFormat";
 import { useRaceCourse, type RaceCourse } from "@/features/elevation/hooks/useRaceCourse";
 
 type FAQItem = NonNullable<RaceCourse["faq"]>[number];
@@ -132,12 +132,7 @@ export default function PreviewRoute() {
     ],
   };
 
-  // Generate SEO-optimized description
-  const seoDescription = `${route.name} elevation profile and course analysis. ${formatMeters(
-    route.elevationGain
-  )} elevation gain, ${formatKm(route.distance)} distance. Get pace strategy, fueling tips, and race day advice for ${
-    route.city
-  }.`;
+  const seoDescription = courseDescription(route);
 
   return (
     <div className="max-w-6xl mx-auto p-6">

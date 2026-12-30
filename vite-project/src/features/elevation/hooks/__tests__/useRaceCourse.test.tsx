@@ -20,8 +20,11 @@ vi.mock("firebase/firestore", () => ({
 const { boston, chicago } = marathonData;
 
 let result: ReturnType<typeof useRaceCourse>;
+// Every render, because act() hides the ones before effects run.
+let renders: Array<{ raceKey?: string; name?: string; distance?: number }>;
 function Probe({ raceKey }: { raceKey?: string }) {
   result = useRaceCourse(raceKey);
+  renders.push({ raceKey, name: result.course?.name, distance: result.course?.distance });
   return null;
 }
 
@@ -49,6 +52,7 @@ const point = (ele: number) => ({ lat: 1, lng: 2, ele });
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   mocks.docs = {};
+  renders = [];
   vi.spyOn(console, "error").mockImplementation(() => {});
   container = document.createElement("div");
   root = createRoot(container);
@@ -149,6 +153,48 @@ describe("useRaceCourse", () => {
     expect(result.pointsPending).toBe(false);
   });
 
+  it("never renders one race's data under another race", async () => {
+    mocks.docs[`gpx_uploads/${boston.slug}`] = { metadata: { totalDistance: 1 } };
+    await render("boston");
+    expect(result.course?.distance).toBe(1);
+    await render("chicago");
+    const chicagoRenders = renders.filter((r) => r.raceKey === "chicago");
+    expect(chicagoRenders.length).toBeGreaterThan(0);
+    for (const r of chicagoRenders) {
+      expect(r).toMatchObject({ name: chicago.name, distance: chicago.distance });
+    }
+  });
+
+  it("starts again from the bundled course after a page without one", async () => {
+    mocks.docs[`gpx_uploads/${chicago.slug}`] = { metadata: { totalDistance: 1 } };
+    await render("chicago");
+    await render(undefined);
+    renders = [];
+    await render("chicago");
+    expect(renders[0].distance).toBe(chicago.distance);
+  });
+
+  it("applies the date override when the route doc is missing", async () => {
+    mocks.docs["race_routes/chicago"] = { raceDate: "2027-10-10" };
+    await render("chicago");
+    expect(result.course).toEqual({ ...chicago, raceDate: "2027-10-10" });
+  });
+
+  it("measures a swapped-in doc's own profile for a measured course", async () => {
+    mocks.docs["race_routes/boston"] = { docId: "newDoc" };
+    mocks.docs["gpx_uploads/newDoc"] = {
+      staticRouteData: {
+        elevationProfile: [
+          { distanceKm: 0, elevation: 0 },
+          { distanceKm: 20, elevation: 50 },
+          { distanceKm: 42, elevation: 20 },
+        ],
+      },
+    };
+    await render("boston");
+    expect(result.course).toMatchObject({ elevationGain: 50, elevationLoss: 30 });
+  });
+
   it("reports a failed read and settles", async () => {
     const failed = Promise.reject(new Error("denied"));
     failed.catch(() => {});
@@ -160,8 +206,10 @@ describe("useRaceCourse", () => {
   });
 
   it("does nothing without a known race key", async () => {
-    await render("nowhere");
-    expect(result.course).toBeUndefined();
-    expect(result.pointsPending).toBe(false);
+    for (const key of ["nowhere", "constructor", undefined]) {
+      await render(key);
+      expect(result.course).toBeUndefined();
+      expect(result.pointsPending).toBe(false);
+    }
   });
 });
