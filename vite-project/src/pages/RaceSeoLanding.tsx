@@ -1,38 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, useParams } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
 
 import { getSeoUrl, raceSeoPageMap } from "@/features/seo-pages/seoPages";
-import marathonData from "@/data/marathon-data.json";
 import StaticRouteMap from "@/components/utils/StaticRouteMap";
-import { db } from "@/lib/firebase";
-import { resolveRaceOverride } from "@/config/routes";
 import { raceGuideDescription } from "@/features/seo-pages/raceGuides";
 import { useRaceGuide } from "@/features/seo-pages/hooks/useRaceGuide";
 import { RaceGuideSection } from "@/features/seo-pages/components/RaceGuideSection";
-import { courseGainLoss, isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
-
-type MarathonPreviewRoute = {
-  name: string;
-  city: string;
-  country: string;
-  distance: number;
-  elevationGain: number;
-  elevationLoss: number;
-  startElevation: number;
-  endElevation: number;
-  description: string;
-  raceDate: string;
-  website: string;
-  tips: string[];
-  fuelingNotes?: string;
-  faq?: Array<{ question: string; answer: string }>;
-  slug: string;
-  thumbnailPoints: Array<{ lat: number; lng: number; ele?: number; dist?: number }>;
-};
-
-const marathonRoutesData = marathonData as Record<string, MarathonPreviewRoute>;
+import { isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
+import { formatKm, formatMeters } from "@/features/elevation/courseFormat";
+import { useRaceCourse } from "@/features/elevation/hooks/useRaceCourse";
 
 function buildBreadcrumbJsonLd(path: string, label: string) {
   return {
@@ -63,111 +40,13 @@ function buildBreadcrumbJsonLd(path: string, label: string) {
 
 export default function RaceSeoLanding() {
   const { raceSlug } = useParams();
-  const [routeOverrides, setRouteOverrides] =
-    useState<Partial<MarathonPreviewRoute> | null>(null);
-  // Firestore may replace the bundled thumbnail points with the fuller track.
-  // The map waits for that to settle so the page buys one static image, not
-  // one per geometry.
-  const [pointsPending, setPointsPending] = useState(true);
-
   const page = raceSlug ? raceSeoPageMap.get(raceSlug) : undefined;
 
-  const basePreviewRoute = page?.previewRouteKey
-    ? marathonRoutesData[page.previewRouteKey]
-    : undefined;
+  const { course: previewRoute, pointsPending } = useRaceCourse(page?.previewRouteKey);
 
   // Races without GPX course data get a researched guide instead.
-  const guide = useRaceGuide(page?.slug, Boolean(page) && !basePreviewRoute);
+  const guide = useRaceGuide(page?.slug, Boolean(page) && !previewRoute);
   const description = guide ? raceGuideDescription(guide) : page?.description ?? "";
-
-  useEffect(() => {
-    if (!page) return;
-    let cancelled = false;
-
-    const loadFromFirestore = async () => {
-      if (!page.previewRouteKey || !basePreviewRoute?.slug) {
-        setRouteOverrides(null);
-        setPointsPending(false);
-        return;
-      }
-
-      try {
-        const { docId: resolvedId, raceDate } = await resolveRaceOverride(page.previewRouteKey, basePreviewRoute.slug);
-        const ref = doc(db, "gpx_uploads", resolvedId);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) return;
-
-        type FirestoreRouteDoc = {
-          staticRouteData?: { elevationProfile?: Array<{ elevation: number }>; totalDistance?: number; totalElevationGain?: number; totalElevationLoss?: number };
-          metadata?: { totalDistance?: number; elevationGain?: number; elevationLoss?: number; startElevation?: number; endElevation?: number };
-          thumbnailPoints?: Array<{ lat: number; lng: number; ele?: number; dist?: number }>;
-          displayPoints?: Array<{ lat: number; lng: number; ele?: number; dist?: number }>;
-        };
-        const data = snap.data() as FirestoreRouteDoc;
-        const staticData = data?.staticRouteData;
-        const meta = data?.metadata;
-        const points: Array<{ lat: number; lng: number; ele?: number; dist?: number }> =
-          data?.thumbnailPoints || data?.displayPoints || [];
-
-        const profile: Array<{ elevation: number }> = staticData?.elevationProfile || [];
-        const startElevation =
-          profile.length > 0 ? Math.round(profile[0].elevation) : undefined;
-        const endElevation =
-          profile.length > 0
-            ? Math.round(profile[profile.length - 1].elevation)
-            : undefined;
-
-        const overrides: Partial<MarathonPreviewRoute> = {};
-
-        const distance = staticData?.totalDistance ?? meta?.totalDistance;
-        if (Number.isFinite(distance)) overrides.distance = distance;
-
-        // Measured courses use the shared figure (same profile, same method
-        // as the preview, picker and Elevation Finder); the rest keep the
-        // stored route totals.
-        const measured = courseGainLoss(
-          page.previewRouteKey,
-          resolvedId,
-          staticData?.elevationProfile as Array<{ distanceKm: number; elevation: number }> | undefined
-        );
-        const elevationGain =
-          measured?.gain ?? staticData?.totalElevationGain ?? meta?.elevationGain;
-        if (Number.isFinite(elevationGain)) overrides.elevationGain = elevationGain;
-
-        const elevationLoss =
-          measured?.loss ?? staticData?.totalElevationLoss ?? meta?.elevationLoss;
-        if (Number.isFinite(elevationLoss)) overrides.elevationLoss = elevationLoss;
-
-        const start = startElevation ?? meta?.startElevation;
-        if (Number.isFinite(start)) overrides.startElevation = start;
-
-        const end = endElevation ?? meta?.endElevation;
-        if (Number.isFinite(end)) overrides.endElevation = end;
-
-        if (points.length > 0) overrides.thumbnailPoints = points;
-        if (raceDate) overrides.raceDate = raceDate;
-
-        if (!cancelled) {
-          setRouteOverrides(overrides);
-        }
-      } catch (err) {
-        console.error("Failed to load race route from Firestore:", err);
-      } finally {
-        if (!cancelled) setPointsPending(false);
-      }
-    };
-
-    loadFromFirestore();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [page?.previewRouteKey, basePreviewRoute?.slug]);
-
-  const previewRoute = useMemo(() => {
-    if (!basePreviewRoute) return undefined;
-    return routeOverrides ? { ...basePreviewRoute, ...routeOverrides } : basePreviewRoute;
-  }, [basePreviewRoute, routeOverrides]);
 
   const jsonLd = useMemo(() => {
     if (!page) return {};
@@ -323,25 +202,25 @@ export default function RaceSeoLanding() {
                   <div className="rounded-2xl border border-orange-100 bg-white p-4">
                     <div className="text-xs font-semibold text-gray-500">Distance</div>
                     <div className="mt-1 text-lg font-bold text-gray-900">
-                      {previewRoute.distance.toFixed(2)} km
+                      {formatKm(previewRoute.distance)}
                     </div>
                   </div>
                   <div className="rounded-2xl border border-orange-100 bg-white p-4">
                     <div className="text-xs font-semibold text-gray-500">Elevation Gain</div>
                     <div className="mt-1 text-lg font-bold text-gray-900">
-                      {Math.round(previewRoute.elevationGain)} m
+                      {formatMeters(previewRoute.elevationGain)}
                     </div>
                   </div>
                   <div className="rounded-2xl border border-orange-100 bg-white p-4">
                     <div className="text-xs font-semibold text-gray-500">Elevation Loss</div>
                     <div className="mt-1 text-lg font-bold text-gray-900">
-                      {Math.round(previewRoute.elevationLoss)} m
+                      {formatMeters(previewRoute.elevationLoss)}
                     </div>
                   </div>
                   <div className="rounded-2xl border border-orange-100 bg-white p-4">
                     <div className="text-xs font-semibold text-gray-500">Start / Finish</div>
                     <div className="mt-1 text-lg font-bold text-gray-900">
-                      {Math.round(previewRoute.startElevation)}m - {Math.round(previewRoute.endElevation)}m
+                      {formatMeters(previewRoute.startElevation)} / {formatMeters(previewRoute.endElevation)}
                     </div>
                   </div>
                 </div>
