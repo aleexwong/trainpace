@@ -5,7 +5,11 @@ import { z } from "zod";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { Link, useLocation } from "react-router-dom";
 import { auth } from "@/lib/firebase";
-import { getAuthErrorMessage, INVALID_EMAIL_MESSAGE } from "@/features/auth/authErrors";
+import {
+  EXISTING_EMAIL_PATTERN,
+  getAuthErrorMessage,
+  INVALID_EMAIL_MESSAGE,
+} from "@/features/auth/authErrors";
 
 import {
   Form,
@@ -19,7 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 const resetSchema = z.object({
-  email: z.string().email(INVALID_EMAIL_MESSAGE),
+  email: z.string().regex(EXISTING_EMAIL_PATTERN, INVALID_EMAIL_MESSAGE),
 });
 
 // Errors that would tell a visitor whether an account exists. They get the same
@@ -67,12 +71,17 @@ export default function ResetPassword() {
     <div data-testid="reset-password-page" className="flex flex-col items-center justify-center min-h-[70vh] px-4 py-8 w-full">
       <h1 className="text-2xl font-bold mb-6">Reset Password</h1>
 
-      {sent ? (
-        <div role="status" className="w-full max-w-sm space-y-2 text-center">
-          <p>If an account uses this email, we sent a reset link.</p>
-          <p className="text-sm text-gray-600">Check your inbox and spam folder.</p>
-        </div>
-      ) : (
+      {/* Always mounted: screen readers skip a status that appears with its text. */}
+      <div role="status" className="w-full max-w-sm text-center">
+        {sent && (
+          <div className="space-y-2">
+            <p>If an account uses this email, we sent a reset link.</p>
+            <p className="text-sm text-gray-600">Check your inbox and spam folder.</p>
+          </div>
+        )}
+      </div>
+
+      {!sent && (
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
@@ -91,7 +100,7 @@ export default function ResetPassword() {
                       type="email"
                       autoComplete="email"
                       placeholder="you@example.com"
-                      disabled={isSubmitting}
+                      readOnly={isSubmitting}
                       {...field}
                     />
                   </FormControl>

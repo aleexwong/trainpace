@@ -1,6 +1,11 @@
 // Firebase Auth error copy shared by the sign-in, register and reset screens.
 
 export const MIN_PASSWORD_LENGTH = 12;
+/**
+ * For signing in or resetting only. Zod's email() rejects some real addresses
+ * (a&b@example.com), which would lock out an account that already exists.
+ */
+export const EXISTING_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 export const INVALID_EMAIL_MESSAGE = "Enter a valid email address.";
 
 const SHARED_MESSAGES: Record<string, string> = {

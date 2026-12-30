@@ -21,10 +21,9 @@ export function LoginButton() {
       // Handle redirect after login
       const returnTo = searchParams.get("returnTo");
 
-      if (returnTo && isValidRedirect(returnTo)) {
-        navigate(returnTo);
-      }
-      // Otherwise stay on current page
+      navigate(returnTo && isValidRedirect(returnTo) ? returnTo : "/dashboard", {
+        replace: true,
+      });
     } catch (error) {
       console.error("Google sign in failed:", error);
       const code = (error as { code?: string })?.code;

@@ -6,10 +6,17 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Validate a redirect path to prevent open redirect attacks.
- * Only allows relative paths starting with "/" and blocks protocol-relative URLs.
+ * Validate a redirect path to prevent open redirect attacks. Browsers read
+ * "/\evil.com" and "/<tab>/evil.com" as another host, so resolve the path the
+ * way a browser does instead of looking only at how it starts.
  */
 export function isValidRedirect(path: string): boolean {
-  if (!path || path.startsWith("//") || path.startsWith("http")) return false;
-  return path.startsWith("/");
+  if (!path.startsWith("/")) return false;
+  try {
+    const base = "https://redirect.invalid";
+    const url = new URL(path, base);
+    return url.origin === base && !url.pathname.includes("//");
+  } catch {
+    return false;
+  }
 }

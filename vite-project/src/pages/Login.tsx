@@ -5,7 +5,11 @@ import { z } from "zod";
 import { useAuth } from "@/features/auth/AuthContext";
 import { LoginButton } from "@/features/auth/LoginButton";
 import { AuthDivider } from "@/features/auth/AuthDivider";
-import { getAuthErrorMessage, INVALID_EMAIL_MESSAGE } from "@/features/auth/authErrors";
+import {
+  EXISTING_EMAIL_PATTERN,
+  getAuthErrorMessage,
+  INVALID_EMAIL_MESSAGE,
+} from "@/features/auth/authErrors";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -25,7 +29,7 @@ import { Button } from "@/components/ui/button";
 
 // No minimum length here: it applies to new passwords, not existing ones.
 const loginSchema = z.object({
-  email: z.string().email(INVALID_EMAIL_MESSAGE),
+  email: z.string().regex(EXISTING_EMAIL_PATTERN, INVALID_EMAIL_MESSAGE),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -107,7 +111,7 @@ export default function Login() {
                     autoComplete="email"
                     data-testid="login-email"
                     placeholder="you@example.com"
-                    disabled={isSubmitting}
+                    readOnly={isSubmitting}
                     {...field}
                   />
                 </FormControl>
@@ -128,7 +132,7 @@ export default function Login() {
                     autoComplete="current-password"
                     data-testid="login-password"
                     placeholder="••••••••"
-                    disabled={isSubmitting}
+                    readOnly={isSubmitting}
                     {...field}
                   />
                 </FormControl>

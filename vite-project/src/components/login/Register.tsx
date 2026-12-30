@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -49,6 +50,9 @@ export default function Register() {
     },
   });
 
+  // Stays true during the short wait before the redirect.
+  const [created, setCreated] = useState(false);
+
   const passwordMeetsMinimum = form.watch("password").length >= MIN_PASSWORD_LENGTH;
 
   const onSubmit = async (data: z.infer<typeof registerSchema>) => {
@@ -60,6 +64,7 @@ export default function Register() {
         email,
         password
       );
+      setCreated(true);
       await updateProfile(userCred.user, { displayName: name });
 
       toast({
@@ -177,7 +182,7 @@ export default function Register() {
             )}
           />
 
-          <Button type="submit" data-testid="register-submit" className="w-full">
+          <Button type="submit" data-testid="register-submit" className="w-full" disabled={form.formState.isSubmitting || created}>
             Create account
           </Button>
         </form>
