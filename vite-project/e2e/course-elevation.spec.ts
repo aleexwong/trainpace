@@ -20,7 +20,7 @@ test.describe("Boston shows one elevation figure everywhere", () => {
       await expect(page.getByText(NOTE).first()).toBeVisible();
 
       await page.goto("/preview-route/boston");
-      await expect(page.getByText("Elevation Gain", { exact: true }).locator("../..")).toContainText(`${gainM}m`);
+      await expect(page.getByText("Elevation Gain", { exact: true }).locator("../..")).toContainText(`${gainM} m`);
       await expect(page.getByText(NOTE).first()).toBeVisible();
       await expect(page.getByText(new RegExp(`${gainM}m \\(\\d+ft\\) of elevation gain`)).first()).toBeAttached();
 
