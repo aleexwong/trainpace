@@ -74,7 +74,7 @@ export type {
 } from './types';
 
 // Utility exports from types
-export { BASE_URL, withBaseUrl, normalizeSlug, generatePageId } from './types';
+export { BASE_URL, withBaseUrl, generatePageId } from './types';
 
 // =============================================================================
 // Schema Generator Exports

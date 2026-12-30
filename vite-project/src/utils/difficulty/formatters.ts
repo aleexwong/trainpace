@@ -3,6 +3,8 @@
  * Supports metric/imperial units and locale-aware number formatting
  */
 
+import { KM_PER_MILE } from "@/lib/units";
+
 export type UnitSystem = "metric" | "imperial";
 
 interface FormatOptions {
@@ -10,7 +12,6 @@ interface FormatOptions {
   locale?: string;
 }
 
-const KM_TO_MILES = 0.621371;
 const M_TO_FEET = 3.28084;
 
 /**
@@ -44,7 +45,7 @@ export function formatPace(
   const adjustedPace = basePace * multiplier;
   
   // Convert to minutes per mile if imperial
-  const pace = units === "imperial" ? adjustedPace / KM_TO_MILES : adjustedPace;
+  const pace = units === "imperial" ? adjustedPace * KM_PER_MILE : adjustedPace;
   
   let minutes = Math.floor(pace);
   let seconds = Math.round((pace - minutes) * 60);
@@ -70,7 +71,7 @@ export function formatDistance(
 ): string {
   const { units = "metric", locale = "en-US" } = options;
   
-  const distance = units === "imperial" ? distanceKm * KM_TO_MILES : distanceKm;
+  const distance = units === "imperial" ? distanceKm / KM_PER_MILE : distanceKm;
   const formatter = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
@@ -136,8 +137,8 @@ export function formatDistanceRange(
 ): string {
   const { units = "metric", locale = "en-US" } = options;
   
-  const start = units === "imperial" ? startKm * KM_TO_MILES : startKm;
-  const end = units === "imperial" ? endKm * KM_TO_MILES : endKm;
+  const start = units === "imperial" ? startKm / KM_PER_MILE : startKm;
+  const end = units === "imperial" ? endKm / KM_PER_MILE : endKm;
   
   const formatter = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,

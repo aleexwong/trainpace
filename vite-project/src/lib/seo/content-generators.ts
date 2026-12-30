@@ -18,6 +18,7 @@ import type {
   SeoCta,
 } from './types';
 import { generatePageId } from './types';
+import { KM_PER_MILE } from "../units";
 
 // =============================================================================
 // Template Interpolation
@@ -151,7 +152,7 @@ export function generateDistancePageConfig(
     displayName: distance.name,
     distance: distance.displayDistance,
     distanceKm: distance.km,
-    distanceMiles: distance.km / 1.60934,
+    distanceMiles: distance.km / KM_PER_MILE,
   };
 
   // Select variations

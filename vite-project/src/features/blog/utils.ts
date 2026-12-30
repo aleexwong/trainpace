@@ -20,21 +20,9 @@ export function getPostBySlug(slug: string): BlogPost | undefined {
   return posts.find((post) => post.slug === slug);
 }
 
-// Get posts by category
-export function getPostsByCategory(category: BlogCategory): BlogPost[] {
-  return getAllPosts().filter((post) => post.category === category);
-}
-
 // Get featured posts
 export function getFeaturedPosts(): BlogPost[] {
   return getAllPosts().filter((post) => post.featured);
-}
-
-// Get posts by tag
-export function getPostsByTag(tag: string): BlogPost[] {
-  return getAllPosts().filter((post) =>
-    post.tags.some((t) => t.toLowerCase() === tag.toLowerCase())
-  );
 }
 
 // Get all unique tags
@@ -98,21 +86,6 @@ export function getRelatedPosts(
     })
     .slice(0, limit)
     .map((item) => item.post);
-}
-
-// Get all post slugs (useful for prerendering)
-export function getAllPostSlugs(): string[] {
-  return posts.map((post) => post.slug);
-}
-
-// Get the most recent posts (optionally excluding one slug)
-export function getRecentPosts(
-  limit: number = 5,
-  excludeSlug?: string
-): BlogPost[] {
-  return getAllPosts()
-    .filter((post) => post.slug !== excludeSlug)
-    .slice(0, limit);
 }
 
 // Get "popular" posts — featured first, then newest (optionally excluding one slug)

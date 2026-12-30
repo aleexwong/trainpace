@@ -59,7 +59,6 @@ import {
 
 // ── Shared copy ────────────────────────────────────────────────────────────
 
-export const BLOG_LIST_TITLE = STATIC_PAGE_TITLES["/blog"];
 export const BLOG_LIST_DESCRIPTION =
   "Expert running advice for marathoners and distance runners. Training tips, race strategy guides, nutrition planning, and more from TrainPace.";
 

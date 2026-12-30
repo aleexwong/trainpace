@@ -10,7 +10,7 @@ import {
   AlertTriangle,
   Link2,
 } from "lucide-react";
-import { Timestamp } from "firebase/firestore";
+import { formatCreatedAt } from "../formatDate";
 import { RouteMetadata } from "../types";
 import { slugify, buildRouteSlugPath } from "../../../lib/routeSlug";
 import StaticRouteMap from "../../../components/utils/StaticRouteMap";
@@ -30,15 +30,6 @@ export function RouteCard({ route, onDelete, onEditSlug }: RouteCardProps) {
   const isBookmarked = route.type === "bookmarked";
   const needsMigration =
     isBookmarked && (!route.routeKey || (route.schemaVersion || 1) < 2);
-
-  const formatDate = (timestamp: Timestamp | null | undefined) => {
-    if (!timestamp) return "Unknown";
-    try {
-      return timestamp.toDate().toLocaleDateString();
-    } catch {
-      return "Unknown";
-    }
-  };
 
   const getRouteLink = () => {
     if (route.type === "uploaded") {
@@ -122,7 +113,7 @@ export function RouteCard({ route, onDelete, onEditSlug }: RouteCardProps) {
               </div>
               <p className="text-sm text-gray-500">
                 {isBookmarked ? "Bookmarked" : "Uploaded"}{" "}
-                {formatDate(route.uploadedAt || route.savedAt)}
+                {formatCreatedAt(route.uploadedAt || route.savedAt)}
               </p>
               {isBookmarked && route.previewData && (
                 <p className="text-xs text-gray-400 mt-1">

@@ -1,7 +1,6 @@
 /**
  * RouteDashboard
- * Stats-forward dashboard for a loaded/shared route. Replaces the old
- * RouteResults + ElevationInsights + standalone map composition: surfaces the
+ * Stats-forward dashboard for a loaded/shared route. Surfaces the
  * key metrics, both charts, the map, settings, and a full per-segment splits
  * table all at once instead of behind login gates and nested accordions.
  *

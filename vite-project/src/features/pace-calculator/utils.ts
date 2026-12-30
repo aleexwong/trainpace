@@ -5,6 +5,7 @@
 
 import { calculateTrainingZones, calculateVdot, isPlausibleRaceResult } from "@/features/vdot-calculator/vdot-math";
 import type { PaceResults, PaceResultsBase, DistanceUnit, PaceUnit, HeartRateZones, PaceAdjustments } from "./types";
+import { KM_PER_MILE, MARATHON_KM, METERS_PER_MILE } from "@/lib/units";
 
 /**
  * Convert time inputs to total seconds
@@ -43,8 +44,8 @@ export function convertPace(
   if (fromUnit === targetUnit) return paceInSeconds;
 
   return fromUnit === "miles"
-    ? paceInSeconds * 0.621371 // sec per mile -> sec per km
-    : paceInSeconds / 0.621371; // sec per km -> sec per mile
+    ? paceInSeconds / KM_PER_MILE // sec per mile -> sec per km
+    : paceInSeconds * KM_PER_MILE; // sec per km -> sec per mile
 }
 
 /**
@@ -67,8 +68,8 @@ export function convertDistance(
   if (fromUnit === toUnit) return distance;
 
   // Convert the distance
-  const conversionFactor = fromUnit === "km" ? 0.621371 : 1.60934;
-  const converted = distance * conversionFactor;
+  const converted =
+    fromUnit === "km" ? distance / KM_PER_MILE : distance * KM_PER_MILE;
 
   // Get common races for target unit
   const commonRaces = toUnit === "km" ? COMMON_RACES.km : COMMON_RACES.miles;
@@ -100,7 +101,7 @@ export function calculateTrainingPaces(
     temperature?: number;
   }
 ): PaceResults {
-  const raceDistanceKm = raceDistance * (units === "km" ? 1 : 1.60934);
+  const raceDistanceKm = raceDistance * (units === "km" ? 1 : KM_PER_MILE);
 
   // Calculate base pace per mile/km
   const basePaceSeconds = raceTimeSeconds / raceDistance;
@@ -131,8 +132,7 @@ export function calculateTrainingPaces(
   // Calculate Yasso 800s
   const raceTimeMinutes = raceTimeSeconds / 60;
   const pacePerKm = raceTimeMinutes / raceDistanceKm;
-  const marathonDistance = 42.195;
-  const projectedMarathonTime = pacePerKm * marathonDistance;
+  const projectedMarathonTime = pacePerKm * MARATHON_KM;
 
   // Yasso 800 pace with range
   const yassoLowerBound = projectedMarathonTime;
@@ -209,7 +209,7 @@ export function validatePaceInputs(
 
   // Same VDOT 10–90 band the VDOT page enforces. Without it, 5K in 2:00
   // produced 0:28/km easy runs and handed them to the plan builder.
-  const meters = parseFloat(distance) * (units === "miles" ? 1609.344 : 1000);
+  const meters = parseFloat(distance) * (units === "miles" ? METERS_PER_MILE : 1000);
   const total = h * 3600 + m * 60 + s;
   if (!errors.time && !errors.distance && !isPlausibleRaceResult(meters, total)) {
     errors.time =
@@ -273,53 +273,6 @@ export function adjustPaceForTerrain(
   const adjustedMax = maxPaceSeconds + adjustmentSeconds;
 
   return `${secondsToTimeString(adjustedMin)}-${secondsToTimeString(adjustedMax)}${suffix}`;
-}
-
-/**
- * Calculate elevation adjustments for pace
- * Adds approximately 30 seconds per mile on hilly terrain for easy pace
- */
-export function calculateElevationAdjustment(
-  easyPace: string,
-  elevation: "flat" | "hilly",
-  paceUnit: PaceUnit
-): PaceAdjustments["elevation"] {
-  if (elevation === "flat") {
-    return {
-      type: "flat",
-      message: "Your flat-ground easy pace is optimal for this terrain.",
-    };
-  }
-
-  // Parse the easy pace range (e.g., "9:00-9:30 min/mi")
-  const paceMatch = easyPace.match(/(\d+):(\d+)-(\d+):(\d+)/);
-  if (!paceMatch) {
-    return {
-      type: "hilly",
-      message: "On hills, aim for a slower easy pace (add ~30 seconds per mile).",
-    };
-  }
-
-  const [, minMin, minSec, maxMin, maxSec] = paceMatch;
-  const minPaceSeconds = parseInt(minMin) * 60 + parseInt(minSec);
-  const maxPaceSeconds = parseInt(maxMin) * 60 + parseInt(maxSec);
-
-  // Add 30 seconds per mile (or ~19 seconds per km)
-  const adjustmentSeconds = paceUnit.toLowerCase() === "miles" ? 30 : 19;
-  const adjustedMin = minPaceSeconds + adjustmentSeconds;
-  const adjustedMax = maxPaceSeconds + adjustmentSeconds;
-
-  const unit = paceUnit.toLowerCase();
-  const adjustedPace = `${secondsToTimeString(adjustedMin)}-${secondsToTimeString(adjustedMax)} min/${unit}`;
-
-  const flatPaceExample = `${minMin}:${minSec}`;
-  const hillyPaceExample = secondsToTimeString(adjustedMin);
-
-  return {
-    type: "hilly",
-    adjustedEasyPace: adjustedPace,
-    message: `Your flat-ground easy pace is ${flatPaceExample}/${unit}, but on hills aim for ${hillyPaceExample}/${unit}.`,
-  };
 }
 
 /**

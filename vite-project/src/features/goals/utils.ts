@@ -11,6 +11,7 @@ import type { RaceType } from "@/features/fuel/types";
 import type { GoalRace } from "@/features/plan/types";
 import { secondsToTimeString } from "@/features/pace-calculator/utils";
 import type { RaceEntry } from "./types";
+import { KM_PER_MILE } from "@/lib/units";
 
 /** Decompose total seconds into HH / MM / SS field strings. */
 export function secondsToFields(totalSeconds: number): {
@@ -29,8 +30,6 @@ export function secondsToFields(totalSeconds: number): {
   };
 }
 
-const KM_PER_MILE = 0.621371;
-
 /**
  * Convert a saved race into Pace Calculator inputs. `units` is kept consistent
  * with the distance value (and with the user's pace preference): a miles user
@@ -45,7 +44,7 @@ export function goalToPaceInputs(
   const distanceKm = entry.distanceMeters / 1000;
   const useMiles = paceUnit === "Miles";
   return {
-    distance: (useMiles ? distanceKm * KM_PER_MILE : distanceKm).toString(),
+    distance: (useMiles ? distanceKm / KM_PER_MILE : distanceKm).toString(),
     units: useMiles ? "miles" : "km",
     hours,
     minutes,
