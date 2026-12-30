@@ -89,7 +89,7 @@ React 18 + TypeScript 5.6, Vite 5 (prerender plugin), React Router 7, Tailwind C
 - **New page**: component in `src/pages/` → route in `src/App.tsx` → nav links in `src/components/layout/MainLayout.tsx` → if it needs static generation, add the path to `getAllDocPaths()` in `src/lib/llm/page-docs.ts` (`vite.config.ts` reads that list) and give it a case in `getContentBlocks()` so it prerenders real content instead of the generic fallback.
 - **New feature**: folder in `src/features/[name]/` with barrel `index.ts`.
 - **Protect a route**: wrap with `<AuthGuard>` in `App.tsx`.
-- **New SEO page**: add config to `src/features/seo-pages/seoPages.ts` (helpers/validators in `src/lib/seo/` — `generatePageId`, `validateAllPages`). Routing, prerendering, the sitemap, and llms.txt all pick it up automatically.
+- **New SEO page**: add config to `src/features/seo-pages/seoPages.ts` (give it an id from `generatePageId`; `__tests__/seoPageIds.test.ts` checks for duplicate ids and paths and for broken `relatedPageIds`). Routing, prerendering, the sitemap, and llms.txt all pick it up automatically.
 - **Blog post**: append to `src/data/blog-posts.json`.
 - **Prerendered page copy**: edit `src/lib/llm/page-docs.ts`, not `prerender.jsx`. One block model feeds the static HTML, the `.md` mirror, and `llms-full.txt`.
 - **llms.txt**: the prose intro is `scripts/llms-intro.txt`; the link sections are generated (`src/lib/llm/indexes.ts`). There is no `public/llms.txt` or `public/sitemap.xml` — both are build output.
