@@ -12,6 +12,7 @@ import MainLayout from "./components/layout/MainLayout";
 // Not lazy: prerender.jsx puts the hero in the HTML, and a Suspense fallback
 // would replace it with a spinner. Its heavy sections are lazy inside.
 import Landing from "./components/layout/Landing";
+import { RemountOnParam } from "./components/layout/RemountOnParam";
 import AuthGuard from "./features/auth/AuthGuard";
 
 // Route components are lazy-loaded so each page ships its own JS chunk instead of
@@ -66,26 +67,26 @@ function App() {
           <Route path="/calculator" element={<TrainingPaceCalculator />} />
           <Route
             path="/calculator/:seoSlug"
-            element={<CalculatorSeoLanding />}
+            element={<RemountOnParam name="seoSlug"><CalculatorSeoLanding /></RemountOnParam>}
           />
           <Route path="/fuel" element={<FuelPlannerPage />} />
-          <Route path="/fuel/:seoSlug" element={<FuelSeoLanding />} />
+          <Route path="/fuel/:seoSlug" element={<RemountOnParam name="seoSlug"><FuelSeoLanding /></RemountOnParam>} />
           <Route path="/vdot" element={<VdotCalculatorPage />} />
           <Route path="/plan" element={<TrainingPlanPage />} />
           <Route path="/simulate" element={<RaceSimPage />} />
-          <Route path="/plan/:seoSlug" element={<PlanSeoLanding />} />
+          <Route path="/plan/:seoSlug" element={<RemountOnParam name="seoSlug"><PlanSeoLanding /></RemountOnParam>} />
           <Route path="/race" element={<RaceIndex />} />
-          <Route path="/race/:raceSlug" element={<RaceSeoLanding />} />
+          <Route path="/race/:raceSlug" element={<RemountOnParam name="raceSlug"><RaceSeoLanding /></RemountOnParam>} />
           <Route path="/elevation-finder" element={<ElevationPage />} />
           <Route
             path="/elevation-finder/:docId"
-            element={<ElevationPage />}
+            element={<RemountOnParam name="docId"><ElevationPage /></RemountOnParam>}
           />
           <Route
             path="/elevation-finder/guides/:seoSlug"
             element={<ElevationGuidesSeoLanding />}
           />
-          <Route path="/elevationfinder/:docId" element={<ElevationPage />} />
+          <Route path="/elevationfinder/:docId" element={<RemountOnParam name="docId"><ElevationPage /></RemountOnParam>} />
           <Route
             path="/elevationfinder/guides/:seoSlug"
             element={<ElevationGuidesSeoLanding />}
@@ -106,10 +107,10 @@ function App() {
             <Route path="/terms" element={<Terms />} />
             <Route path="/about" element={<About />} />
             <Route path="/mcp" element={<McpDocs />} />
-            <Route path="/preview-route/:slug" element={<PreviewRoute />} />
+            <Route path="/preview-route/:slug" element={<RemountOnParam name="slug"><PreviewRoute /></RemountOnParam>} />
             {/* Blog routes */}
             <Route path="/blog" element={<BlogList />} />
-            <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/blog/:slug" element={<RemountOnParam name="slug"><BlogPost /></RemountOnParam>} />
             {/* Wildcard route should be last */}
             <Route path="*" element={<Landing />} />
           </Route>
