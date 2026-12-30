@@ -13,6 +13,7 @@ import MainLayout from "./components/layout/MainLayout";
 // would replace it with a spinner. Its heavy sections are lazy inside.
 import Landing from "./components/layout/Landing";
 import { RemountOnParam } from "./components/layout/RemountOnParam";
+import { RemountOnVisit } from "./components/layout/RemountOnVisit";
 import AuthGuard from "./features/auth/AuthGuard";
 
 // Route components are lazy-loaded so each page ships its own JS chunk instead of
@@ -77,7 +78,7 @@ function App() {
           <Route path="/plan/:seoSlug" element={<RemountOnParam name="seoSlug"><PlanSeoLanding /></RemountOnParam>} />
           <Route path="/race" element={<RaceIndex />} />
           <Route path="/race/:raceSlug" element={<RemountOnParam name="raceSlug"><RaceSeoLanding /></RemountOnParam>} />
-          <Route path="/elevation-finder" element={<ElevationPage />} />
+          <Route path="/elevation-finder" element={<RemountOnVisit><ElevationPage /></RemountOnVisit>} />
           <Route
             path="/elevation-finder/:docId"
             element={<RemountOnParam name="docId"><ElevationPage /></RemountOnParam>}
@@ -91,7 +92,7 @@ function App() {
             path="/elevationfinder/guides/:seoSlug"
             element={<ElevationGuidesSeoLanding />}
           />
-          <Route path="/elevationfinder" element={<ElevationPage />} />
+          <Route path="/elevationfinder" element={<RemountOnVisit><ElevationPage /></RemountOnVisit>} />
           <Route path="/dashboard" element={<AuthGuard><DashboardV2 /></AuthGuard>} />
           <Route path="/onboarding" element={<AuthGuard><Onboarding /></AuthGuard>} />
             <Route path="/ethos" element={<About />} />
