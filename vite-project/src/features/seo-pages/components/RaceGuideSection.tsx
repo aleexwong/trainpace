@@ -4,6 +4,8 @@ import {
   elevationLabel,
   type RaceGuide,
 } from "../raceGuides";
+import type { SeoFaqItem } from "../types";
+import { RaceFaq, RaceFuelingNote, RacePacing, RaceTips } from "./RacePrepBlocks";
 
 interface FactProps {
   label: string;
@@ -21,6 +23,8 @@ function Fact({ label, value }: FactProps) {
 
 interface RaceGuideSectionProps {
   guide: RaceGuide;
+  /** The page's one FAQ, which the FAQPage JSON-LD also uses. */
+  faq?: SeoFaqItem[];
 }
 
 /**
@@ -29,7 +33,7 @@ interface RaceGuideSectionProps {
  * Mirrors `raceGuideBlocks` in `src/lib/llm/page-docs.ts`, which renders the
  * same data into the prerendered HTML and Markdown.
  */
-export function RaceGuideSection({ guide }: RaceGuideSectionProps) {
+export function RaceGuideSection({ guide, faq }: RaceGuideSectionProps) {
   const gain = elevationLabel(guide.elevationGainM);
   const loss = elevationLabel(guide.elevationLossM);
 
@@ -86,64 +90,14 @@ export function RaceGuideSection({ guide }: RaceGuideSectionProps) {
           )}
         </div>
 
-        <div className="rounded-3xl border border-orange-100 bg-white/70 p-6 sm:p-8">
-          <h2 className="text-2xl font-bold text-gray-900">Pacing Strategy</h2>
-          <p className="mt-3 text-gray-700 leading-relaxed">{guide.paceStrategy.summary}</p>
-          <div className="mt-5 space-y-3">
-            {guide.paceStrategy.segments.map((seg) => (
-              <div
-                key={seg.section}
-                className="rounded-2xl border border-orange-100 bg-white p-4 sm:flex sm:gap-4"
-              >
-                <div className="sm:w-40 shrink-0">
-                  <div className="font-bold text-gray-900">{seg.section}</div>
-                  <div className="text-sm text-orange-800">{seg.terrain}</div>
-                </div>
-                <p className="mt-1 sm:mt-0 text-gray-700">{seg.advice}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+        <RacePacing strategy={guide.paceStrategy} />
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-orange-100 bg-white p-6">
-            <h3 className="text-lg font-bold text-gray-900">Race-Day Tips</h3>
-            <ul className="mt-3 space-y-2 list-disc pl-5 text-gray-700">
-              {guide.tips.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-2xl border border-orange-100 bg-white p-6">
-            <h3 className="text-lg font-bold text-gray-900">Fueling Note</h3>
-            <p className="mt-3 text-gray-700 leading-relaxed">{guide.fuelingNotes}</p>
-            <a
-              href="/fuel"
-              className="mt-4 inline-flex items-center rounded-lg bg-amber-700 px-4 py-2 text-white font-semibold hover:bg-amber-800 transition-colors"
-            >
-              Build a Fuel Plan
-            </a>
-          </div>
+          <RaceTips tips={guide.tips} />
+          <RaceFuelingNote note={guide.fuelingNotes} />
         </div>
 
-        {guide.faq.length > 0 && (
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
-              Frequently Asked Questions
-            </h2>
-            <div className="space-y-3">
-              {guide.faq.map((item) => (
-                <div
-                  key={item.question}
-                  className="rounded-xl bg-white/80 border border-orange-100 p-5"
-                >
-                  <h3 className="font-semibold text-gray-900">{item.question}</h3>
-                  <p className="mt-2 text-gray-700">{item.answer}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {!!faq?.length && <RaceFaq items={faq} />}
 
         <p className="text-sm text-gray-500">
           Facts checked {guide.checked}. Race details change from year to year, so confirm

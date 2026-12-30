@@ -3,13 +3,21 @@ import { Helmet } from "react-helmet-async";
 import { Navigate, useParams } from "react-router-dom";
 import { doc, getDoc } from "firebase/firestore";
 
-import { getSeoUrl, raceSeoPageMap } from "@/features/seo-pages/seoPages";
+import { getRelatedLinks, getSeoUrl, raceSeoPageMap } from "@/features/seo-pages/seoPages";
 import marathonData from "@/data/marathon-data.json";
 import StaticRouteMap from "@/components/utils/StaticRouteMap";
 import { db } from "@/lib/firebase";
 import { resolveRaceOverride } from "@/config/routes";
 import { raceGuideDescription } from "@/features/seo-pages/raceGuides";
 import { useRaceGuide } from "@/features/seo-pages/hooks/useRaceGuide";
+import {
+  RaceFaq,
+  RaceFuelingNote,
+  RaceHowTo,
+  RacePacing,
+  RaceTips,
+} from "@/features/seo-pages/components/RacePrepBlocks";
+import { SeoLinkList } from "@/components/seo/SeoLinkList";
 import { RaceGuideSection } from "@/features/seo-pages/components/RaceGuideSection";
 import { courseGainLoss, isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
 
@@ -28,11 +36,20 @@ type MarathonPreviewRoute = {
   tips: string[];
   fuelingNotes?: string;
   faq?: Array<{ question: string; answer: string }>;
+  paceStrategy?: {
+    summary: string;
+    segments: Array<{ miles: string; terrain: string; advice: string }>;
+  };
   slug: string;
   thumbnailPoints: Array<{ lat: number; lng: number; ele?: number; dist?: number }>;
 };
 
 const marathonRoutesData = marathonData as Record<string, MarathonPreviewRoute>;
+
+/** "1-5" → "Miles 1-5", "26" → "Mile 26". */
+function milesLabel(miles: string) {
+  return `${/^\d+$/.test(miles) ? "Mile" : "Miles"} ${miles}`;
+}
 
 function buildBreadcrumbJsonLd(path: string, label: string) {
   return {
@@ -169,6 +186,10 @@ export default function RaceSeoLanding() {
     return routeOverrides ? { ...basePreviewRoute, ...routeOverrides } : basePreviewRoute;
   }, [basePreviewRoute, routeOverrides]);
 
+  // The one FAQ for this page: the visible list and the FAQPage JSON-LD both use
+  // it. Same precedence as `seoPageBlocks` in page-docs.ts.
+  const faqItems = [page?.faq, previewRoute?.faq, guide?.faq].find((f) => f?.length);
+
   const jsonLd = useMemo(() => {
     if (!page) return {};
     const graph: unknown[] = [
@@ -207,15 +228,6 @@ export default function RaceSeoLanding() {
       });
     }
 
-    const faqItems =
-      page.faq?.length
-        ? page.faq
-        : previewRoute?.faq?.length
-          ? previewRoute.faq
-          : guide?.faq?.length
-            ? guide.faq
-            : undefined;
-
     if (faqItems?.length) {
       graph.push({
         "@context": "https://schema.org",
@@ -235,9 +247,11 @@ export default function RaceSeoLanding() {
       "@context": "https://schema.org",
       "@graph": graph,
     };
-  }, [page, previewRoute, guide, description]);
+  }, [page, faqItems, description]);
 
   if (!page) return <Navigate to="/" replace />;
+
+  const relatedLinks = getRelatedLinks(page);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-stone-50 via-white to-orange-50">
@@ -362,48 +376,46 @@ export default function RaceSeoLanding() {
                   alt={`${previewRoute.name} course map — ${previewRoute.city}, ${previewRoute.country}`}
                 />
               </div>
+            </div>
+
+            <div className="mt-6 space-y-6">
+              {previewRoute.paceStrategy && (
+                <RacePacing
+                  strategy={{
+                    summary: previewRoute.paceStrategy.summary,
+                    segments: previewRoute.paceStrategy.segments.map((seg) => ({
+                      section: milesLabel(seg.miles),
+                      terrain: seg.terrain,
+                      advice: seg.advice,
+                    })),
+                  }}
+                />
+              )}
 
               {(previewRoute.tips?.length || previewRoute.fuelingNotes) && (
-                <div className="p-6 sm:p-8 border-t border-orange-100">
-                  <div className="grid gap-6 lg:grid-cols-2">
-                    {previewRoute.tips?.length ? (
-                      <div className="rounded-2xl border border-orange-100 bg-white p-6">
-                        <h3 className="text-lg font-bold text-gray-900">Quick Tips</h3>
-                        <div className="mt-3 space-y-2">
-                          {previewRoute.tips.slice(0, 6).map((t) => (
-                            <div key={t} className="text-gray-700">
-                              {t}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {previewRoute.fuelingNotes ? (
-                      <div className="rounded-2xl border border-orange-100 bg-white p-6">
-                        <h3 className="text-lg font-bold text-gray-900">Fueling Note</h3>
-                        <p className="mt-3 text-gray-700 leading-relaxed">
-                          {previewRoute.fuelingNotes}
-                        </p>
-                        <div className="mt-4">
-                          <a
-                            href="/fuel"
-                            className="inline-flex items-center rounded-lg bg-amber-700 px-4 py-2 text-white font-semibold hover:bg-amber-800 transition-colors"
-                          >
-                            Build a Fuel Plan
-                          </a>
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
+                <div className="grid gap-6 lg:grid-cols-2">
+                  {previewRoute.tips?.length ? <RaceTips tips={previewRoute.tips} /> : null}
+                  {previewRoute.fuelingNotes ? (
+                    <RaceFuelingNote note={previewRoute.fuelingNotes} />
+                  ) : null}
                 </div>
               )}
+
+              {faqItems && <RaceFaq items={faqItems} />}
             </div>
           </div>
         </section>
       )}
 
-      {!previewRoute && guide && <RaceGuideSection guide={guide} />}
+      {!previewRoute && guide && <RaceGuideSection guide={guide} faq={faqItems} />}
+
+      {!previewRoute && !guide && faqItems && (
+        <section className="px-4 sm:px-6 pb-10">
+          <div className="max-w-5xl mx-auto">
+            <RaceFaq items={faqItems} />
+          </div>
+        </section>
+      )}
 
       {page?.previewRouteKey && (
         <section className="px-4 sm:px-6 pb-6">
@@ -425,6 +437,14 @@ export default function RaceSeoLanding() {
                 <path d="M5 12h14M12 5l7 7-7 7"/>
               </svg>
             </a>
+          </div>
+        </section>
+      )}
+
+      {page.howTo && (
+        <section className="px-4 sm:px-6 pt-4 pb-8">
+          <div className="max-w-5xl mx-auto">
+            <RaceHowTo howTo={page.howTo} />
           </div>
         </section>
       )}
@@ -484,6 +504,14 @@ export default function RaceSeoLanding() {
           </a>
         </div>
       </section>
+
+      {relatedLinks.length > 0 && (
+        <section className="px-4 sm:px-6 pb-16">
+          <div className="max-w-5xl mx-auto">
+            <SeoLinkList title="Related" links={relatedLinks} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }
