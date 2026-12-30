@@ -90,11 +90,11 @@ export function RaceGuideSection({ guide, faq }: RaceGuideSectionProps) {
           )}
         </div>
 
-        <RacePacing strategy={guide.paceStrategy} />
+        <RacePacing name={guide.name} strategy={guide.paceStrategy} />
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <RaceTips tips={guide.tips} />
           <RaceFuelingNote note={guide.fuelingNotes} />
+          <RaceTips tips={guide.tips} />
         </div>
 
         {!!faq?.length && <RaceFaq items={faq} />}

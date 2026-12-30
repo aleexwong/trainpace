@@ -1,15 +1,21 @@
 /**
  * Content blocks shared by every /race/* page, whether the race has GPX course
  * data or a researched guide. `src/lib/llm/page-docs.ts` renders the same data
- * into the prerendered HTML and Markdown.
+ * into the prerendered HTML and Markdown: keep the titles and order the same.
  */
 import type { SeoFaqItem, SeoPageConfig } from "../types";
 import type { RaceGuide } from "../raceGuides";
 
-export function RacePacing({ strategy }: { strategy: RaceGuide["paceStrategy"] }) {
+export function RacePacing({
+  name,
+  strategy,
+}: {
+  name: string;
+  strategy: RaceGuide["paceStrategy"];
+}) {
   return (
     <div className="rounded-3xl border border-orange-100 bg-white/70 p-6 sm:p-8 text-left">
-      <h2 className="text-2xl font-bold text-gray-900">Pacing Strategy</h2>
+      <h2 className="text-2xl font-bold text-gray-900">{name} pacing strategy</h2>
       <p className="mt-3 text-gray-700 leading-relaxed">{strategy.summary}</p>
       <ul className="mt-6 space-y-5">
         {strategy.segments.map((seg) => (
@@ -29,7 +35,7 @@ export function RacePacing({ strategy }: { strategy: RaceGuide["paceStrategy"] }
 export function RaceTips({ tips }: { tips: string[] }) {
   return (
     <div className="rounded-2xl border border-orange-100 bg-white p-6 text-left">
-      <h3 className="text-lg font-bold text-gray-900">Race-Day Tips</h3>
+      <h2 className="text-lg font-bold text-gray-900">Race-day tips</h2>
       <ul className="mt-3 space-y-2 list-disc pl-5 text-gray-700">
         {tips.map((t) => (
           <li key={t}>{t}</li>
@@ -42,7 +48,7 @@ export function RaceTips({ tips }: { tips: string[] }) {
 export function RaceFuelingNote({ note }: { note: string }) {
   return (
     <div className="rounded-2xl border border-orange-100 bg-white p-6 text-left">
-      <h3 className="text-lg font-bold text-gray-900">Fueling Note</h3>
+      <h2 className="text-lg font-bold text-gray-900">Fueling notes</h2>
       <p className="mt-3 text-gray-700 leading-relaxed">{note}</p>
       <a
         href="/fuel"
@@ -58,7 +64,7 @@ export function RaceFaq({ items }: { items: SeoFaqItem[] }) {
   return (
     <section aria-labelledby="race-faq" className="text-left">
       <h2 id="race-faq" className="text-2xl font-bold text-gray-900 mb-4">
-        Frequently Asked Questions
+        Frequently asked questions
       </h2>
       <div className="space-y-3">
         {items.map((item) => (

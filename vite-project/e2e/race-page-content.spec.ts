@@ -12,9 +12,9 @@ const races = [
     faq: boston.faq,
     pacing: {
       summary: boston.paceStrategy.summary,
-      sections: boston.paceStrategy.segments.map((s) => `Miles ${s.miles}`),
-      advice: boston.paceStrategy.segments.map((s) => s.advice),
+      rows: boston.paceStrategy.segments.map((s) => `Miles ${s.miles}${s.terrain}${s.advice}`),
     },
+    fueling: boston.fuelingNotes,
     tips: boston.tips,
   },
   {
@@ -23,12 +23,12 @@ const races = [
     faq: barcelona.faq,
     pacing: {
       summary: barcelona.paceStrategy.summary,
-      sections: barcelona.paceStrategy.segments.map((s) => s.section),
-      advice: barcelona.paceStrategy.segments.map((s) => s.advice),
+      rows: barcelona.paceStrategy.segments.map((s) => `${s.section}${s.terrain}${s.advice}`),
     },
+    fueling: barcelona.fuelingNotes,
     tips: barcelona.tips,
   },
-  { kind: "neither", slug: "5k", faq: [], pacing: undefined, tips: [] },
+  { kind: "neither", slug: "5k", faq: [], pacing: undefined, fueling: "", tips: [] },
 ];
 
 const viewports = [
@@ -50,7 +50,8 @@ test.describe("Race page content", () => {
           await expect(racePage.pacingHeading).toBeVisible();
           await expect(racePage.pacingHeading).toHaveCount(1);
           await expect(page.getByText(race.pacing.summary, { exact: true })).toBeVisible();
-          for (const text of [...race.pacing.sections, ...race.pacing.advice, ...race.tips]) {
+          await expect(racePage.pacingRows).toHaveText(race.pacing.rows);
+          for (const text of [race.fueling, ...race.tips]) {
             await expect(page.getByText(text, { exact: true })).toBeVisible();
           }
         } else {

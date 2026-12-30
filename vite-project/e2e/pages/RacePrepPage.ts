@@ -10,6 +10,7 @@ export class RacePrepPage {
   readonly page: Page;
   readonly heading: Locator;
   readonly pacingHeading: Locator;
+  readonly pacingRows: Locator;
   readonly faq: Locator;
   readonly faqQuestions: Locator;
   readonly howTo: Locator;
@@ -18,8 +19,9 @@ export class RacePrepPage {
   constructor(page: Page) {
     this.page = page;
     this.heading = page.getByRole("heading", { level: 1 });
-    this.pacingHeading = page.getByRole("heading", { name: "Pacing Strategy", exact: true });
-    this.faq = page.getByRole("region", { name: "Frequently Asked Questions" });
+    this.pacingHeading = page.getByRole("heading", { name: /pacing strategy$/ });
+    this.pacingRows = this.pacingHeading.locator("..").getByRole("listitem");
+    this.faq = page.getByRole("region", { name: "Frequently asked questions" });
     this.faqQuestions = this.faq.getByRole("heading", { level: 3 });
     this.howTo = page.getByRole("region", { name: /^How to prepare for/ });
     this.howToSteps = this.howTo.getByRole("listitem");

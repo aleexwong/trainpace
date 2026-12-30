@@ -1,29 +1,30 @@
 import { useEffect, useState } from "react";
 
-import { loadRaceGuide, type RaceGuide } from "../raceGuides";
+import { hasRaceGuide, loadRaceGuide, type RaceGuide } from "../raceGuides";
 
 /**
  * The researched guide for a race page, loaded on demand (one small chunk per
- * race). Undefined while loading, when disabled, or when the race has none.
+ * race). `guide` is undefined while loading, when disabled, or when the race has
+ * none; `loading` lets the page hold its place until the guide arrives.
  */
 export function useRaceGuide(slug: string | undefined, enabled: boolean) {
-  const [guide, setGuide] = useState<RaceGuide | undefined>(undefined);
+  const [result, setResult] = useState<{ slug: string; guide?: RaceGuide }>();
+  const wanted = slug && enabled && hasRaceGuide(slug) ? slug : undefined;
 
   useEffect(() => {
-    setGuide(undefined);
-    if (!slug || !enabled) return;
+    if (!wanted) return;
     let cancelled = false;
-    loadRaceGuide(slug)
-      .then((g) => {
-        if (!cancelled) setGuide(g);
-      })
-      .catch(() => {
-        // A missing guide only means the page shows less; never break it.
+    // A guide that fails to load only means the page shows less; never break it.
+    loadRaceGuide(wanted)
+      .catch(() => undefined)
+      .then((guide) => {
+        if (!cancelled) setResult({ slug: wanted, guide });
       });
     return () => {
       cancelled = true;
     };
-  }, [slug, enabled]);
+  }, [wanted]);
 
-  return guide;
+  const current = result?.slug === wanted ? result : undefined;
+  return { guide: current?.guide, loading: Boolean(wanted) && !current };
 }

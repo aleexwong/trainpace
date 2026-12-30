@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, useParams } from "react-router-dom";
 
-import { getRelatedLinks, getSeoUrl, raceSeoPageMap } from "@/features/seo-pages/seoPages";
+import { getSeoUrl, raceSeoPageMap } from "@/features/seo-pages/seoPages";
 import StaticRouteMap from "@/components/utils/StaticRouteMap";
 import { raceGuideDescription } from "@/features/seo-pages/raceGuides";
 import { useRaceGuide } from "@/features/seo-pages/hooks/useRaceGuide";
@@ -13,7 +13,6 @@ import {
   RacePacing,
   RaceTips,
 } from "@/features/seo-pages/components/RacePrepBlocks";
-import { SeoLinkList } from "@/components/seo/SeoLinkList";
 import { RaceGuideSection } from "@/features/seo-pages/components/RaceGuideSection";
 import { isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
 import { formatKm, formatMeters } from "@/features/elevation/courseFormat";
@@ -58,7 +57,7 @@ export default function RaceSeoLanding() {
   const { course: previewRoute, pointsPending } = useRaceCourse(page?.previewRouteKey);
 
   // Races without GPX course data get a researched guide instead.
-  const guide = useRaceGuide(page?.slug, Boolean(page) && !previewRoute);
+  const { guide, loading: guideLoading } = useRaceGuide(page?.slug, Boolean(page) && !previewRoute);
   const description = guide ? raceGuideDescription(guide) : page?.description ?? "";
 
   // The one FAQ for this page: the visible list and the FAQPage JSON-LD both use
@@ -126,10 +125,8 @@ export default function RaceSeoLanding() {
 
   if (!page) return <Navigate to="/" replace />;
 
-  const relatedLinks = getRelatedLinks(page);
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-stone-50 via-white to-orange-50">
+    <div className="min-h-screen text-left bg-gradient-to-br from-stone-50 via-white to-orange-50">
       <Helmet>
         <title>{page.title}</title>
         <meta name="description" content={description} />
@@ -256,6 +253,7 @@ export default function RaceSeoLanding() {
             <div className="mt-6 space-y-6">
               {previewRoute.paceStrategy && (
                 <RacePacing
+                  name={previewRoute.name}
                   strategy={{
                     summary: previewRoute.paceStrategy.summary,
                     segments: previewRoute.paceStrategy.segments.map((seg) => ({
@@ -269,10 +267,10 @@ export default function RaceSeoLanding() {
 
               {(previewRoute.tips?.length || previewRoute.fuelingNotes) && (
                 <div className="grid gap-6 lg:grid-cols-2">
-                  {previewRoute.tips?.length ? <RaceTips tips={previewRoute.tips} /> : null}
                   {previewRoute.fuelingNotes ? (
                     <RaceFuelingNote note={previewRoute.fuelingNotes} />
                   ) : null}
+                  {previewRoute.tips?.length ? <RaceTips tips={previewRoute.tips} /> : null}
                 </div>
               )}
 
@@ -281,6 +279,9 @@ export default function RaceSeoLanding() {
           </div>
         </section>
       )}
+
+      {/* Keeps what follows below the screen, so it does not jump when the guide loads. */}
+      {guideLoading && <div className="min-h-screen" aria-busy="true" />}
 
       {!previewRoute && guide && <RaceGuideSection guide={guide} faq={faqItems} />}
 
@@ -380,13 +381,6 @@ export default function RaceSeoLanding() {
         </div>
       </section>
 
-      {relatedLinks.length > 0 && (
-        <section className="px-4 sm:px-6 pb-16">
-          <div className="max-w-5xl mx-auto">
-            <SeoLinkList title="Related" links={relatedLinks} />
-          </div>
-        </section>
-      )}
     </div>
   );
 }
