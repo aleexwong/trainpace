@@ -22,29 +22,11 @@ import {
   getMoreFromCategory,
   getPopularPosts,
   extractHeadings,
-  slugifyHeading,
   stripLeadingH1,
 } from "../utils";
+import { headingComponents } from "../headingComponents";
 import BlogCard from "./BlogCard";
 import { Button } from "@/components/ui/button";
-
-// Flatten React markdown children into a plain string for heading anchors.
-function nodeToText(children: React.ReactNode): string {
-  if (children == null) return "";
-  if (typeof children === "string" || typeof children === "number")
-    return String(children);
-  if (Array.isArray(children)) return children.map(nodeToText).join("");
-  if (
-    typeof children === "object" &&
-    "props" in (children as { props?: { children?: React.ReactNode } }) &&
-    (children as { props?: { children?: React.ReactNode } }).props
-  ) {
-    return nodeToText(
-      (children as { props: { children?: React.ReactNode } }).props.children
-    );
-  }
-  return "";
-}
 
 // Self-contained reading-progress bar. Owns its own scroll listener and state so
 // scrolling never re-renders the (expensive) article/markdown tree.
@@ -91,7 +73,7 @@ export default function BlogPost() {
   }, [slug]);
 
   const headings = useMemo(
-    () => (post ? extractHeadings(post.content) : []),
+    () => (post ? extractHeadings(stripLeadingH1(post.content)) : []),
     [post]
   );
 
@@ -121,20 +103,11 @@ export default function BlogPost() {
   // Render the markdown once per post — not on every scroll/interaction.
   const renderedContent = useMemo(() => {
     if (!post) return null;
-    const headingSeen = new Map<string, number>();
-    const makeHeadingId = (children: React.ReactNode): string => {
-      let id = slugifyHeading(nodeToText(children));
-      const count = headingSeen.get(id) || 0;
-      headingSeen.set(id, count + 1);
-      if (count > 0) id = `${id}-${count}`;
-      return id;
-    };
     return (
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          h2: ({ children }) => <h2 id={makeHeadingId(children)}>{children}</h2>,
-          h3: ({ children }) => <h3 id={makeHeadingId(children)}>{children}</h3>,
+          ...headingComponents(headings),
           a: ({ href, children }) => {
             const h = href || "";
             // Internal route → client-side link.
@@ -213,7 +186,7 @@ export default function BlogPost() {
         {stripLeadingH1(post.content)}
       </ReactMarkdown>
     );
-  }, [post]);
+  }, [post, headings]);
 
   if (!post) {
     return (

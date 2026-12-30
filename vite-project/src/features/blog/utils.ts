@@ -146,9 +146,38 @@ export interface TocHeading {
   id: string;
   text: string;
   level: number;
+  /** 1-based line of the heading in the markdown passed to extractHeadings. */
+  line: number;
 }
 
-// Slugify heading text into an anchor id (mirrors what we set on rendered headings)
+// What a heading's inline markdown reads as once rendered: "Run _fast_" -> "Run fast".
+function plainHeadingText(markdown: string): string {
+  // Code spans and escaped characters are literal, so set them aside first.
+  const literals: string[] = [];
+  let text = markdown.replace(
+    /`([^`]+)`|\\([!-/:-@[-`{-~])/g,
+    (_, code?: string, escaped?: string) =>
+      `\u0000${literals.push(code ?? escaped ?? "") - 1}\u0000`
+  );
+  text = text
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  let previous: string;
+  do {
+    previous = text;
+    text = text
+      .replace(/(\*{1,3}|~~)(\S|\S.*?\S)\1/g, "$2")
+      // Underscores inside a word (snake_case) are not emphasis.
+      .replace(
+        /(^|[^\p{L}\p{N}])(_{1,3})(\S|\S.*?\S)\2(?![\p{L}\p{N}])/gu,
+        "$1$3"
+      );
+  } while (text !== previous);
+  // eslint-disable-next-line no-control-regex
+  return text.replace(/\u0000(\d+)\u0000/g, (_, i) => literals[Number(i)]);
+}
+
+// Slugify heading text into an anchor id
 export function slugifyHeading(text: string): string {
   return text
     .toLowerCase()
@@ -164,7 +193,7 @@ export function extractHeadings(content: string): TocHeading[] {
   const seen = new Map<string, number>();
   // Only match top-level markdown headings, skip fenced code blocks
   let inCodeBlock = false;
-  content.split("\n").forEach((line) => {
+  content.split("\n").forEach((line, index) => {
     if (line.trim().startsWith("```")) {
       inCodeBlock = !inCodeBlock;
       return;
@@ -173,13 +202,13 @@ export function extractHeadings(content: string): TocHeading[] {
     const match = /^(#{2,3})\s+(.+?)\s*#*$/.exec(line);
     if (!match) return;
     const level = match[1].length;
-    const text = match[2].trim();
+    const text = plainHeadingText(match[2].trim());
     let id = slugifyHeading(text);
     // Ensure unique ids for duplicate headings
     const count = seen.get(id) || 0;
     seen.set(id, count + 1);
     if (count > 0) id = `${id}-${count}`;
-    headings.push({ id, text, level });
+    headings.push({ id, text, level, line: index + 1 });
   });
   return headings;
 }

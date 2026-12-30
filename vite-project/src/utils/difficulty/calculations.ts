@@ -1,21 +1,4 @@
-import { Segment, ChallengeRating } from "@/types/elevation";
-import { SegmentCluster } from "./clusterSegments";
-
-export interface DifficultyGroupData {
-  rating: ChallengeRating;
-  clusters: SegmentCluster[];
-  totalTime: number;
-  totalElevationGain: number;
-  percentOfTotalTime: number;
-  percentOfTotalDifficulty: number;
-  label: string;
-  color: {
-    bg: string;
-    text: string;
-    accent: string;
-    header: string;
-  };
-}
+import { Segment } from "@/types/elevation";
 
 /**
  * Computes the total time for an array of segments
@@ -49,22 +32,4 @@ export function computeDifficultyWeight(
     const overhead = Math.max(0, seg.estimatedTimeMultiplier - 1);
     return sum + seg.length * basePaceMinPerKm * overhead;
   }, 0);
-}
-
-/**
- * Computes the length-weighted time multiplier for a cluster
- * @param cluster - Segment cluster
- * @returns Weighted average time multiplier
- */
-export function computeWeightedMultiplier(cluster: SegmentCluster): number {
-  const totalLen = cluster.segments.reduce((len, s) => len + s.length, 0);
-  
-  if (totalLen === 0) return 0;
-  
-  return (
-    cluster.segments.reduce(
-      (sum, s) => sum + s.estimatedTimeMultiplier * s.length,
-      0
-    ) / totalLen
-  );
 }

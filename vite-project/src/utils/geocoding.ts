@@ -4,8 +4,7 @@
  */
 
 import { consumeMapboxBudget } from "@/lib/mapbox";
-
-type GpxPoint = { lat: number; lng: number; ele?: number };
+import type { GpxPoint } from "@/lib/gpxMetaData";
 
 interface GeocodeResult {
   city: string | null;

@@ -1,6 +1,3 @@
-export { clusterSegments, buildCluster } from "./clusterSegments";
-export type { SegmentCluster } from "./clusterSegments";
-
 export {
   formatTime,
   formatPace,
@@ -14,6 +11,6 @@ export type { UnitSystem } from "./formatters";
 export {
   computeTotalTime,
   computeDifficultyWeight,
-  computeWeightedMultiplier,
 } from "./calculations";
-export type { DifficultyGroupData } from "./calculations";
+
+export { DIFFICULTY_ORDER, DIFFICULTY_STYLES } from "./ratings";

@@ -23,15 +23,13 @@ import { TerrainBreakdown } from "./TerrainBreakdown";
 import { RaceComparison } from "./RaceComparison";
 import { SettingsPanel } from "./SettingsPanel";
 import { profileGainLoss } from "../utils";
-
-const BASE_PACE_KEY = "trainpace:elevationBasePace";
+import { BASE_PACE_KEY, isBasePace, readSavedBasePace } from "@/lib/basePace";
 
 function savedBasePace(): number | null {
   // A shared link's ?pace= (the sender's setting) wins over this browser's own.
   const fromLink = Number(new URLSearchParams(window.location.search).get("pace"));
-  if (fromLink >= 3 && fromLink <= 10) return fromLink;
-  const v = Number(localStorage.getItem(BASE_PACE_KEY));
-  return v >= 3 && v <= 10 ? v : null;
+  if (isBasePace(fromLink)) return fromLink;
+  return readSavedBasePace();
 }
 
 interface DisplayPoint {
