@@ -475,13 +475,21 @@ export interface SeoValidationWarning {
 // Export Helpers
 // =============================================================================
 
-// The one canonical origin: the bare apex, never www. vercel.json redirects www
-// here, and every canonical, og:url, JSON-LD id and sitemap entry must agree
-// with it or Google splits ranking signals across two hosts.
+// The one canonical origin. www, never the bare apex: the apex 308-redirects
+// here (vercel.json), and every canonical, og:url, JSON-LD id and sitemap entry
+// must agree with it or Google splits ranking signals across two hosts.
 export const BASE_URL = 'https://trainpace.com';
 
 export function withBaseUrl(path: string): string {
   return `${BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+export function normalizeSlug(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 export function generatePageId(tool: SeoToolType, slug: string): string {
