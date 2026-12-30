@@ -152,3 +152,33 @@ test.describe("Log Out", () => {
     await expect(page.getByTestId("login-submit")).toBeVisible();
   });
 });
+
+test.describe("Reset Password", () => {
+  const NEUTRAL = "If an account uses this email, we sent a reset link.";
+
+  for (const [account, response] of [
+    ["an existing account", { status: 200, json: { email: "runner@example.test" } }],
+    ["an unknown email", { status: 400, json: { error: { code: 400, message: "EMAIL_NOT_FOUND" } } }],
+  ] as const) {
+    test(`should show the same confirmation for ${account}`, async ({ page }) => {
+      await page.route(/^https:\/\/identitytoolkit\.googleapis\.com\//, (route) =>
+        route.fulfill(response)
+      );
+      await page.goto("/reset-password");
+
+      await page.getByLabel("Email").fill("runner@example.test");
+      await page.getByRole("button", { name: "Send reset link" }).click();
+
+      await expect(page.getByRole("status").filter({ hasText: NEUTRAL })).toBeVisible();
+    });
+  }
+
+  test("should keep the return path on the way back to sign in", async ({ page }) => {
+    await page.goto("/reset-password?returnTo=%2Fcalculator");
+
+    await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute(
+      "href",
+      "/login?returnTo=%2Fcalculator"
+    );
+  });
+});

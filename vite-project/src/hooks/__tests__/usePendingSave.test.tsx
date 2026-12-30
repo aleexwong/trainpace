@@ -105,6 +105,15 @@ async function click(name: string) {
   await act(async () => { node.click(); });
 }
 
+async function type(testId: string, value: string) {
+  const input = container.querySelector<HTMLInputElement>(`[data-testid="${testId}"]`)!;
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  await act(async () => {
+    set.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
 function deferred() {
   let resolve!: () => void;
   let reject!: (reason: unknown) => void;
@@ -167,6 +176,8 @@ describe.each([
     await click("Save");
     await click("Sign in");
     expect(where).toMatch(/^\/login\?returnTo=/);
+    await type("login-email", "runner@example.test");
+    await type("login-password", "long-enough-password");
     await act(async () => {
       container.querySelector("form")!
         .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
