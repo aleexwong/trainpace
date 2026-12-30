@@ -56,7 +56,7 @@ A free, public, no-auth remote MCP server is exactly what the claude.ai connecto
 Agents doing web search for "running pace calculator API", "marathon training plan MCP", etc. should land on TrainPace.
 
 - [ ] Blog post announcing the MCP server ("Ask your AI assistant for real training paces") — append to `vite-project/src/data/blog-posts.json`.
-- [ ] PSEO landing(s) targeting "MCP server for runners", "AI running coach tools" in `vite-project/src/features/seo-pages/seoPages.ts`; run `validateAllPages()` and `npm run generate-sitemap`.
+- [ ] PSEO landing(s) targeting "MCP server for runners", "AI running coach tools" in `vite-project/src/features/seo-pages/seoPages.ts`; run `npm run build` (it writes the sitemap and runs `verify-seo`) and `npm run test:unit`.
 - [ ] Show HN / r/AdvancedRunning / r/mcp launch posts linking `/mcp`.
 
 ### 6. Later / optional

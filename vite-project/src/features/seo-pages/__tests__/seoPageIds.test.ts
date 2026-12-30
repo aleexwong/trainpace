@@ -1,23 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { generatePageId } from "@/lib/seo";
-import {
-  calculatorSeoPages,
-  elevationGuideSeoPages,
-  fuelSeoPages,
-  planSeoPages,
-  raceSeoPages,
-} from "../seoPages";
+import { getAllSeoPages } from "../seoPages";
 
 // The slug and id lookups keep only the last duplicate, and getRelatedLinks
 // drops unknown ids, so these mistakes ship without any error. verify-seo reads
 // the built pages and cannot see them either.
-const pages = [
-  ...calculatorSeoPages,
-  ...fuelSeoPages,
-  ...elevationGuideSeoPages,
-  ...raceSeoPages,
-  ...planSeoPages,
-];
+const pages = getAllSeoPages();
 
 const duplicates = (values: string[]) => values.filter((v, i) => values.indexOf(v) !== i);
 
