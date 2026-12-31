@@ -1,74 +1,20 @@
-import { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, useParams } from "react-router-dom";
 
 import { TrainingPlanGenerator } from "@/features/plan";
 import { calculatorLinks, planSeoPages, planGuideLinks, getRelatedLinks, getSeoUrl } from "@/features/seo-pages/seoPages";
+import { landingJsonLd } from "@/features/seo-pages/landingJsonLd";
 import { SeoLinkList } from "@/components/seo/SeoLinkList";
 
 const planSeoPageMap = new Map(planSeoPages.map((p) => [p.slug, p]));
-
-function buildBreadcrumbJsonLd(path: string, label: string) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "TrainPace", item: "https://trainpace.com/" },
-      { "@type": "ListItem", position: 2, name: "Training Plan", item: "https://trainpace.com/plan" },
-      { "@type": "ListItem", position: 3, name: label, item: getSeoUrl(path) },
-    ],
-  };
-}
 
 export default function PlanSeoLanding() {
   const { seoSlug } = useParams();
   const page = seoSlug ? planSeoPageMap.get(seoSlug) : undefined;
 
-  const jsonLd = useMemo(() => {
-    if (!page) return {};
-    const graph: unknown[] = [
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: page.title,
-        description: page.description,
-        url: getSeoUrl(page.path),
-        isPartOf: { "@type": "WebSite", name: "TrainPace", url: "https://trainpace.com/" },
-      },
-      buildBreadcrumbJsonLd(page.path, page.h1),
-    ];
-
-    if (page.faq?.length) {
-      graph.push({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: page.faq.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: { "@type": "Answer", text: item.answer },
-        })),
-      });
-    }
-
-    if (page.howTo) {
-      graph.push({
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        name: page.howTo.name,
-        description: page.howTo.description,
-        step: page.howTo.steps.map((step, i) => ({
-          "@type": "HowToStep",
-          position: i + 1,
-          name: step.name,
-          text: step.text,
-        })),
-      });
-    }
-
-    return { "@context": "https://schema.org", "@graph": graph };
-  }, [page]);
-
   if (!page) return <Navigate to="/plan" replace />;
+
+  const jsonLd = landingJsonLd(page, { name: "Training Plan", path: "/plan" });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">

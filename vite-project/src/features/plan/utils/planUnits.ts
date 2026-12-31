@@ -5,8 +5,7 @@
 import type { DistanceUnitPreference } from "@/lib/distanceUnit";
 import { importedPaceToKm } from "../plan-math";
 import type { PlanPaces, TrainingWeek } from "../types";
-
-const KM_PER_MILE = 1.609344;
+import { KM_PER_MILE } from "@/lib/units";
 
 /** A plan distance in the runner's unit, without the unit name. */
 export function planDistance(km: number, unit: DistanceUnitPreference): number {

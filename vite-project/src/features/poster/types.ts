@@ -2,28 +2,9 @@
  * Poster Feature - Core Types & Constants
  */
 
-// Types matching GPX structure
-export interface GpxPoint {
-  lat: number;
-  lng: number;
-  ele?: number;
-}
+import type { GpxPoint, GPXMetadata } from "@/lib/gpxMetaData";
 
-export interface GPXMetadata {
-  routeName: string;
-  totalDistance: number;
-  elevationGain: number;
-  maxElevation: number | null;
-  minElevation: number | null;
-  pointCount: number;
-  bounds: {
-    minLat: number;
-    maxLat: number;
-    minLng: number;
-    maxLng: number;
-  };
-  hasElevationData: boolean;
-}
+export type { GpxPoint, GPXMetadata };
 
 export interface PosterData {
   city: string;

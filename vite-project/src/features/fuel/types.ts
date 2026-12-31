@@ -140,5 +140,4 @@ export const AI_COOLDOWN_SECONDS = 30;
 export const LBS_TO_KG = 0.453592; // Conversion factor
 
 // Fuel stop timing constants
-export const FUEL_INTERVAL_MINUTES = 20; // Take fuel every 20 minutes
 export const MIN_RACE_TIME_FOR_FUELING = 60; // Only generate stops for races > 1 hour

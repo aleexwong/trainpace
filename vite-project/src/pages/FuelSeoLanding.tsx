@@ -1,102 +1,18 @@
-import { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, useParams } from "react-router-dom";
 
 import { FuelPlannerV2 } from "@/features/fuel";
 import { fuelSeoPageMap, getSeoUrl } from "@/features/seo-pages/seoPages";
-
-function buildBreadcrumbJsonLd(path: string, label: string) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "TrainPace",
-        item: "https://trainpace.com/",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Fuel Planner",
-        item: "https://trainpace.com/fuel",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: label,
-        item: getSeoUrl(path),
-      },
-    ],
-  };
-}
+import { landingJsonLd } from "@/features/seo-pages/landingJsonLd";
 
 export default function FuelSeoLanding() {
   const { seoSlug } = useParams();
 
   const page = seoSlug ? fuelSeoPageMap.get(seoSlug) : undefined;
 
-  const jsonLd = useMemo(() => {
-    if (!page) return {};
-    const graph: unknown[] = [
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: page.title,
-        description: page.description,
-        url: getSeoUrl(page.path),
-        isPartOf: {
-          "@type": "WebSite",
-          name: "TrainPace",
-          url: "https://trainpace.com/",
-        },
-      },
-      buildBreadcrumbJsonLd(page.path, page.h1),
-    ];
-
-    if (page.howTo) {
-      graph.push({
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        name: page.howTo.name,
-        description: page.howTo.description,
-        totalTime: "PT1M",
-        tool: {
-          "@type": "HowToTool",
-          name: "TrainPace Fuel Planner",
-        },
-        step: page.howTo.steps.map((s, idx) => ({
-          "@type": "HowToStep",
-          position: idx + 1,
-          name: s.name,
-          text: s.text,
-        })),
-      });
-    }
-
-    if (page.faq?.length) {
-      graph.push({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: page.faq.map((q) => ({
-          "@type": "Question",
-          name: q.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: q.answer,
-          },
-        })),
-      });
-    }
-
-    return {
-      "@context": "https://schema.org",
-      "@graph": graph,
-    };
-  }, [page]);
-
   if (!page) return <Navigate to="/fuel" replace />;
+
+  const jsonLd = landingJsonLd(page, { name: "Fuel Planner", path: "/fuel", howToTool: "TrainPace Fuel Planner" });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-rose-50">

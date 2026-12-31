@@ -8,7 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import { Timestamp } from "firebase/firestore";
+import { formatCreatedAt } from "../formatDate";
 import { PacePlan } from "../types";
 
 interface PacePlanCardProps {
@@ -30,15 +30,6 @@ export function PacePlanCard({
   ).padStart(2, "0")}`;
   const paceUnit = plan.paceType === "km" ? "min/km" : "min/mi";
 
-  const formatDate = (timestamp: Timestamp | null | undefined) => {
-    if (!timestamp) return "Unknown";
-    try {
-      return timestamp.toDate().toLocaleDateString();
-    } catch {
-      return "Unknown";
-    }
-  };
-
   const formatRaceDate = (dateStr?: string) => {
     if (!dateStr) return null;
     const date = dayjs(dateStr);
@@ -57,7 +48,7 @@ export function PacePlanCard({
             {plan.planName || `${plan.distance}${plan.units} Race`}
           </h3>
           <p className="flex flex-wrap gap-x-4 text-sm text-gray-500">
-            <span>{formatDate(plan.createdAt)}</span>
+            <span>{formatCreatedAt(plan.createdAt)}</span>
             <span>{raceTime}</span>
           </p>
           {raceDate && (

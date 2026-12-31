@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { PacePlan, FuelPlan, RouteMetadata } from "../types";
 import type { TrainingPlan } from "../../plan/types";
+import { KM_PER_MILE } from "@/lib/units";
 
 interface UseSearchProps {
   searchQuery: string;
@@ -45,7 +46,7 @@ export function useSearch({
       if (isDistanceSearch) {
         // Convert plan distance to km if needed
         const planDistanceKm = plan.units === "miles" 
-          ? plan.distance * 1.60934 
+          ? plan.distance * KM_PER_MILE
           : plan.distance;
         
         const tolerance = 1.0; // ±1km

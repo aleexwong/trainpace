@@ -8,6 +8,7 @@ import marathonData from "@/data/marathon-data.json";
 import { COURSE_ELEVATION_NOTE, isMeasuredCourse } from "@/features/elevation/courseElevation";
 import { STATIC_PAGE_TITLES, SIMULATE_DESCRIPTION } from "@/lib/seo/titles";
 import { BASE_URL } from "@/lib/seo/types";
+import { HALF_MARATHON_KM, KM_PER_MILE, MARATHON_KM } from "@/lib/units";
 
 const COURSES: RaceCourse[] = Object.entries(
   marathonData as unknown as Record<string, Omit<RaceCourse, "key">>
@@ -123,8 +124,8 @@ function feasibilityLabel(vdotFlatSecs: number, goalSecs: number): {
 }
 
 const RACE_DISTANCES = [
-  { label: "Marathon", km: 42.195, defaultGoal: "3:59:59", minSec: 5400, maxSec: 36000 },
-  { label: "Half Marathon", km: 21.0975, defaultGoal: "1:59:59", minSec: 2400, maxSec: 18000 },
+  { label: "Marathon", km: MARATHON_KM, defaultGoal: "3:59:59", minSec: 5400, maxSec: 36000 },
+  { label: "Half Marathon", km: HALF_MARATHON_KM, defaultGoal: "1:59:59", minSec: 2400, maxSec: 18000 },
 ];
 
 const HALF_PRESETS = [
@@ -254,17 +255,14 @@ export default function RaceSimulator() {
 
   const presets = raceDist.km < 30 ? HALF_PRESETS : PRESET_GOALS;
 
-  const KM_TO_MI = 0.621371;
-  const MI_PACE_FACTOR = 1.60934;
-
   function displayDist(km: number, decimals = 1): string {
-    if (units === "mi") return `${(km * KM_TO_MI).toFixed(decimals)} mi`;
+    if (units === "mi") return `${(km / KM_PER_MILE).toFixed(decimals)} mi`;
     return `${km.toFixed(decimals)} km`;
   }
 
   function displayPace(secPerKm: number): string {
     if (units === "mi") {
-      const rounded = Math.round(secPerKm * MI_PACE_FACTOR);
+      const rounded = Math.round(secPerKm * KM_PER_MILE);
       const m = Math.floor(rounded / 60);
       const s = rounded % 60;
       return `${m}:${String(s).padStart(2, "0")} /mi`;
@@ -615,7 +613,7 @@ export default function RaceSimulator() {
               {result.segments.map((seg) => (
                 <div key={`${seg.startKm}-${seg.endKm}`} className="flex items-center gap-3 text-xs">
                   <span className="text-muted-foreground w-24 shrink-0 font-mono">
-                    {displayDist(seg.startKm)}–{units === "mi" ? `${(seg.endKm * KM_TO_MI).toFixed(1)}` : `${seg.endKm.toFixed(1)}`} {units}
+                    {displayDist(seg.startKm)}–{units === "mi" ? `${(seg.endKm / KM_PER_MILE).toFixed(1)}` : `${seg.endKm.toFixed(1)}`} {units}
                   </span>
                   <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
                     <div
@@ -684,14 +682,14 @@ export default function RaceSimulator() {
                 <div>
                   <div className="text-muted-foreground">Slowest stretch</div>
                   <div className="font-medium mt-0.5">
-                    {displayDist(hardestSeg.startKm)}–{units === "mi" ? `${(hardestSeg.endKm * KM_TO_MI).toFixed(1)} mi` : `${hardestSeg.endKm.toFixed(1)} km`}
+                    {displayDist(hardestSeg.startKm)}–{units === "mi" ? `${(hardestSeg.endKm / KM_PER_MILE).toFixed(1)} mi` : `${hardestSeg.endKm.toFixed(1)} km`}
                   </div>
                   <div className="font-mono text-red-400">{displayPace(hardestSeg.predictedPaceSecPerKm)}</div>
                 </div>
                 <div>
                   <div className="text-muted-foreground">Fastest stretch</div>
                   <div className="font-medium mt-0.5">
-                    {displayDist(result.segments[result.fastestSegmentIndex].startKm)}–{units === "mi" ? `${(result.segments[result.fastestSegmentIndex].endKm * KM_TO_MI).toFixed(1)} mi` : `${result.segments[result.fastestSegmentIndex].endKm.toFixed(1)} km`}
+                    {displayDist(result.segments[result.fastestSegmentIndex].startKm)}–{units === "mi" ? `${(result.segments[result.fastestSegmentIndex].endKm / KM_PER_MILE).toFixed(1)} mi` : `${result.segments[result.fastestSegmentIndex].endKm.toFixed(1)} km`}
                   </div>
                   <div className="font-mono text-emerald-400">{displayPace(result.segments[result.fastestSegmentIndex].predictedPaceSecPerKm)}</div>
                 </div>

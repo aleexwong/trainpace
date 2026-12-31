@@ -12,24 +12,16 @@ import { Fragment, useState } from "react";
 import { TrendingUp, TrendingDown, Minus, ChevronDown } from "lucide-react";
 import type {
   Segment,
-  ChallengeRating,
   EnergyRating,
   RacePosition,
 } from "@/types/elevation";
-import { formatTime, formatPace } from "@/utils/difficulty";
+import { formatTime, formatPace, DIFFICULTY_STYLES } from "@/utils/difficulty";
 import { formatSplitKm } from "../utils";
 
 interface SplitsTableProps {
   segments: Segment[];
   basePaceMinPerKm: number;
 }
-
-const DIFFICULTY_BADGE: Record<ChallengeRating, string> = {
-  brutal: "bg-red-100 text-red-800",
-  hard: "bg-orange-100 text-orange-800",
-  moderate: "bg-yellow-100 text-yellow-800",
-  easy: "bg-green-100 text-green-800",
-};
 
 const ENERGY_BADGE: Record<EnergyRating, string> = {
   high: "bg-red-50 text-red-700 border border-red-200",
@@ -135,7 +127,7 @@ export function SplitsTable({ segments, basePaceMinPerKm }: SplitsTableProps) {
                       {segmentTime(seg, basePaceMinPerKm)}
                     </td>
                     <td className="px-4 py-2">
-                      <Badge className={DIFFICULTY_BADGE[seg.challengeRating]}>
+                      <Badge className={DIFFICULTY_STYLES[seg.challengeRating].badge}>
                         {seg.challengeRating}
                       </Badge>
                     </td>
@@ -197,7 +189,7 @@ export function SplitsTable({ segments, basePaceMinPerKm }: SplitsTableProps) {
               <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
                 <span>{seg.grade.toFixed(1)}%</span>
                 <span>{elevDelta(seg)}</span>
-                <Badge className={DIFFICULTY_BADGE[seg.challengeRating]}>
+                <Badge className={DIFFICULTY_STYLES[seg.challengeRating].badge}>
                   {seg.challengeRating}
                 </Badge>
                 <Badge className={ENERGY_BADGE[seg.energyRating]}>

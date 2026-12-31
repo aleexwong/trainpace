@@ -30,6 +30,7 @@ import {
   todayNoon,
   weekStartMonday,
 } from "./utils/planSchedule";
+import { KM_PER_MILE } from "../../lib/units";
 
 // ── Plan length by race & fitness ──────────────────────────────────────────
 
@@ -572,7 +573,7 @@ export function importedPaceToKm(raw: string): string | null {
   const perMile = /\/\s*mi/i.test(raw);
   const secs = [...raw.matchAll(/(\d+):(\d{2})/g)].map((m) => {
     const sec = Number(m[1]) * 60 + Number(m[2]);
-    return Math.round(perMile ? sec / 1.609344 : sec);
+    return Math.round(perMile ? sec / KM_PER_MILE : sec);
   });
   // 1:40–20:00/km: faster is a typo, slower is walking pace off any VDOT 10+ zone.
   if (!secs.length || secs.some((s) => s < 100 || s > 1200)) return null;

@@ -136,3 +136,10 @@ describe("formatDistanceRange", () => {
     expect(result).toContain("10,5");
   });
 });
+
+describe("formatTime rounding", () => {
+  it("carries a rounded 60 minutes into the hour", () => {
+    expect(formatTime(179.7)).toBe("3h");
+    expect(formatTime(59.6)).toBe("1h");
+  });
+});
