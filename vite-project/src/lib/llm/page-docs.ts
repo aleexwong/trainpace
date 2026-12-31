@@ -40,6 +40,7 @@ import blogData from "../../data/blog-posts.json";
 import faqData from "../../data/faq-data.json";
 import marathonData from "../../data/marathon-data.json";
 import { stripLeadingH1 } from "../../features/blog/utils";
+import { courseDescription, formatKm, formatMeters } from "../../features/elevation/courseFormat";
 import {
   equivalentRaceTimeTable,
   fuelReferenceTable,
@@ -401,7 +402,7 @@ export function getPageDescription(url: string): string {
         const slug = url.split("/").pop()!;
         const course = getCourse(slug);
         if (course) {
-          return `${course.name} elevation profile: ${course.elevationGain} m gain and ${course.elevationLoss} m loss over ${course.distance} km, with segment pacing, fueling notes, and race tips.`;
+          return courseDescription(course);
         }
         const marathon = marathonSeoData[slug];
         if (marathon) {
@@ -637,10 +638,10 @@ function courseBlocks(course: MarathonCourse, opts: { faq: boolean }): DocBlock[
       headers: ["Metric", "Value"],
       rows: [
         ["Location", `${course.city}, ${course.country}`],
-        ["Distance", `${course.distance} km`],
-        ["Elevation gain", `${course.elevationGain} m (${ft(course.elevationGain)} ft)`],
-        ["Elevation loss", `${course.elevationLoss} m (${ft(course.elevationLoss)} ft)`],
-        ["Start / finish elevation", `${course.startElevation} m / ${course.endElevation} m`],
+        ["Distance", formatKm(course.distance)],
+        ["Elevation gain", `${formatMeters(course.elevationGain)} (${ft(course.elevationGain)} ft)`],
+        ["Elevation loss", `${formatMeters(course.elevationLoss)} (${ft(course.elevationLoss)} ft)`],
+        ["Start / finish elevation", `${formatMeters(course.startElevation)} / ${formatMeters(course.endElevation)}`],
         ["Official site", course.website],
       ],
     },

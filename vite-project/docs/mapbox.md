@@ -51,7 +51,7 @@ the fuller Firestore track. Left alone that is *two* images per page view — th
 fingerprint changes, so the second geometry misses the cache.
 
 Pass `awaitingPoints` while the better geometry is still in flight
-(`PreviewRoute` uses its `loadingPoints`, `RaceSeoLanding` its `pointsPending`).
+(`PreviewRoute` and `RaceSeoLanding` use `pointsPending` from `useRaceCourse`).
 The request is held until the geometry settles; `RouteSketch` covers the wait,
 so nothing looks empty. Any new call site that swaps its points after mount
 needs this, or it quietly doubles its own cost.

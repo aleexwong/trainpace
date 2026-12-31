@@ -1,6 +1,6 @@
 // src/pages/PreviewRoute.tsx
 import { useParams, Navigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   MapPin,
   Activity,
@@ -16,56 +16,12 @@ import StaticRouteMap from "../components/utils/StaticRouteMap";
 import { Helmet } from "react-helmet-async";
 import { previewRouteTitle } from "@/lib/seo/titles";
 import { SavePreviewRouteButton } from "../components/SavePreviewRouteButton";
-import { db } from "../lib/firebase";
-import { doc, getDoc } from "firebase/firestore";
-import { resolveRaceOverride } from "../config/routes";
-import marathonData from "@/data/marathon-data.json";
-import { courseGainLoss, isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
+import { BASE_URL } from "@/lib/seo/types";
+import { isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
+import { courseDescription, formatKm, formatMeters } from "@/features/elevation/courseFormat";
+import { useRaceCourse, type RaceCourse } from "@/features/elevation/hooks/useRaceCourse";
 
-interface PaceSegment {
-  miles: string;
-  terrain: string;
-  advice: string;
-}
-
-interface PaceStrategy {
-  type: string;
-  summary: string;
-  segments: PaceSegment[];
-}
-
-interface FAQItem {
-  question: string;
-  answer: string;
-}
-
-interface MarathonRoute {
-  id: string;
-  name: string;
-  city: string;
-  country: string;
-  distance: number;
-  elevationGain: number;
-  elevationLoss: number;
-  startElevation: number;
-  endElevation: number;
-  description: string;
-  raceDate: string;
-  thumbnailPoints: Array<{
-    lat: number;
-    lng: number;
-    ele: number;
-    dist?: number;
-  }>;
-  slug: string;
-  website: string;
-  tips: string[];
-  paceStrategy?: PaceStrategy;
-  fuelingNotes?: string;
-  faq?: FAQItem[];
-}
-
-const marathonRoutesData: Record<string, MarathonRoute> = marathonData;
+type FAQItem = NonNullable<RaceCourse["faq"]>[number];
 
 // FAQ Accordion Item Component
 function FAQAccordionItem({
@@ -101,107 +57,13 @@ function FAQAccordionItem({
 
 export default function PreviewRoute() {
   const { slug } = useParams<{ slug: string }>();
-  const [firebaseThumbPoints, setFirebaseThumbPoints] = useState<
-    Array<{ lat: number; lng: number; ele?: number }>
-  >([]);
-  const [loadingPoints, setLoadingPoints] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [routeStats, setRouteStats] = useState<{
-    distanceKm?: number;
-    elevationGain?: number;
-    elevationLoss?: number;
-    startElevation?: number;
-    endElevation?: number;
-  }>({});
   const [openFAQIndex, setOpenFAQIndex] = useState<number | null>(0);
-  const [resolvedDocId, setResolvedDocId] = useState<string | null>(null);
-  const [raceDateOverride, setRaceDateOverride] = useState<string>();
-
-  // Get the preview data (may be undefined before guard)
-  const route = slug ? marathonRoutesData[slug] : undefined;
-
-  // Load display/thumbnail points and dynamic stats from ElevationFinder doc
-  useEffect(() => {
-    if (!route || !slug) return;
-    let cancelled = false;
-    const load = async () => {
-      try {
-        setLoadingPoints(true);
-        setLoadError(null);
-        const { docId: resolvedId, raceDate } = await resolveRaceOverride(slug, route.slug);
-        if (!cancelled) {
-          setResolvedDocId(resolvedId);
-          setRaceDateOverride(raceDate);
-        }
-        const ref = doc(db, "gpx_uploads", resolvedId);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) return;
-        type FirestoreDoc = {
-          thumbnailPoints?: Array<{ lat: number; lng: number; ele?: number }>;
-          displayPoints?: Array<{ lat: number; lng: number; ele?: number }>;
-          staticRouteData?: { totalDistance?: number; totalElevationGain?: number; totalElevationLoss?: number; elevationProfile?: Array<{ distanceKm: number; elevation: number }> };
-          metadata?: { totalDistance?: number; elevationGain?: number };
-        };
-        const data = snap.data() as FirestoreDoc;
-        const pts: Array<{ lat: number; lng: number; ele?: number }> =
-          data?.thumbnailPoints || data?.displayPoints || [];
-        if (!cancelled && pts?.length) setFirebaseThumbPoints(pts);
-
-        const nextStats: typeof routeStats = {};
-        const staticData = data?.staticRouteData;
-        const meta = data?.metadata;
-        // Measured courses use the shared figure (see courseElevation.ts).
-        const measured = courseGainLoss(slug, resolvedId, staticData?.elevationProfile);
-        if (staticData) {
-          if (typeof staticData.totalDistance === "number")
-            nextStats.distanceKm = staticData.totalDistance;
-          if (typeof staticData.totalElevationGain === "number")
-            nextStats.elevationGain = staticData.totalElevationGain;
-          if (typeof staticData.totalElevationLoss === "number")
-            nextStats.elevationLoss = staticData.totalElevationLoss;
-
-          const profile: Array<{ distanceKm: number; elevation: number }> =
-            staticData.elevationProfile || [];
-          if (profile.length > 0) {
-            nextStats.startElevation = Math.round(profile[0].elevation);
-            nextStats.endElevation = Math.round(
-              profile[profile.length - 1].elevation
-            );
-          }
-        } else if (meta) {
-          if (typeof meta.totalDistance === "number")
-            nextStats.distanceKm = meta.totalDistance;
-          if (typeof meta.elevationGain === "number")
-            nextStats.elevationGain = meta.elevationGain;
-          const elevateFrom = (
-            pts?.length ? pts : route.thumbnailPoints
-          ) as Array<{ lat: number; lng: number; ele?: number }>;
-          if (elevateFrom.length) {
-            const firstEle = elevateFrom[0]?.ele;
-            const lastEle = elevateFrom[elevateFrom.length - 1]?.ele;
-            if (typeof firstEle === "number")
-              nextStats.startElevation = Math.round(firstEle);
-            if (typeof lastEle === "number")
-              nextStats.endElevation = Math.round(lastEle);
-          }
-        }
-        if (measured) {
-          nextStats.elevationGain = measured.gain;
-          nextStats.elevationLoss = measured.loss;
-        }
-        if (!cancelled) setRouteStats(nextStats);
-      } catch (e) {
-        if (!cancelled)
-          setLoadError((e as Error)?.message ?? "Failed to load route points");
-      } finally {
-        if (!cancelled) setLoadingPoints(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [slug, route?.slug]);
+  const {
+    course: route,
+    resolvedDocId,
+    pointsPending,
+    error: loadError,
+  } = useRaceCourse(slug);
 
   if (!slug || !route) {
     return <Navigate to="/" replace />;
@@ -239,7 +101,7 @@ export default function PreviewRoute() {
       },
     },
     url: route.website,
-    startDate: raceDateOverride ?? route.raceDate,
+    startDate: route.raceDate,
     sport: "Running",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
   };
@@ -253,33 +115,24 @@ export default function PreviewRoute() {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://trainpace.com",
+        item: BASE_URL,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Race Prep",
-        item: "https://trainpace.com/race",
+        item: `${BASE_URL}/race`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: route.name,
-        item: `https://trainpace.com/preview-route/${slug}`,
+        item: `${BASE_URL}/preview-route/${slug}`,
       },
     ],
   };
 
-  // Generate SEO-optimized description
-  const seoDescription = `${
-    route.name
-  } elevation profile and course analysis. ${Math.round(
-    routeStats.elevationGain ?? route.elevationGain
-  )}m elevation gain, ${(routeStats.distanceKm ?? route.distance).toFixed(
-    1
-  )}km distance. Get pace strategy, fueling tips, and race day advice for ${
-    route.city
-  }.`;
+  const seoDescription = courseDescription(route);
 
   return (
     <div className="max-w-6xl mx-auto p-6">
@@ -292,7 +145,7 @@ export default function PreviewRoute() {
         />
         <link
           rel="canonical"
-          href={`https://trainpace.com/preview-route/${slug}`}
+          href={`${BASE_URL}/preview-route/${slug}`}
         />
 
         {/* Open Graph */}
@@ -304,7 +157,7 @@ export default function PreviewRoute() {
         <meta property="og:type" content="article" />
         <meta
           property="og:url"
-          content={`https://trainpace.com/preview-route/${slug}`}
+          content={`${BASE_URL}/preview-route/${slug}`}
         />
 
         {/* Structured Data */}
@@ -331,6 +184,12 @@ export default function PreviewRoute() {
           </li>
           <li>/</li>
           <li>
+            <Link to="/race" className="hover:text-emerald-600">
+              Race Prep
+            </Link>
+          </li>
+          <li>/</li>
+          <li>
             <span className="text-gray-900">{route.name}</span>
           </li>
         </ol>
@@ -351,7 +210,7 @@ export default function PreviewRoute() {
               <span className="text-sm text-gray-500">Distance</span>
             </div>
             <p className="text-2xl font-bold text-gray-900">
-              {(routeStats.distanceKm ?? route.distance).toFixed(1)}km
+              {formatKm(route.distance)}
             </p>
           </div>
 
@@ -361,7 +220,7 @@ export default function PreviewRoute() {
               <span className="text-sm text-gray-500">Elevation Gain</span>
             </div>
             <p className="text-2xl font-bold text-gray-900">
-              {Math.round(routeStats.elevationGain ?? route.elevationGain)}m
+              {formatMeters(route.elevationGain)}
             </p>
             {isMeasuredCourse(slug) && (
               <p className="text-xs text-gray-500 mt-1">{COURSE_ELEVATION_NOTE}</p>
@@ -374,7 +233,7 @@ export default function PreviewRoute() {
               <span className="text-sm text-gray-500">Elevation Loss</span>
             </div>
             <p className="text-2xl font-bold text-gray-900">
-              {Math.round(routeStats.elevationLoss ?? route.elevationLoss)}m
+              {formatMeters(route.elevationLoss)}
             </p>
           </div>
 
@@ -383,7 +242,7 @@ export default function PreviewRoute() {
               <Calendar className="w-4 h-4 text-purple-500" />
               <span className="text-sm text-gray-500">Race Date</span>
             </div>
-            <p className="text-lg font-bold text-gray-900">{raceDateOverride ?? route.raceDate}</p>
+            <p className="text-lg font-bold text-gray-900">{route.raceDate}</p>
           </div>
         </div>
       </div>
@@ -395,20 +254,16 @@ export default function PreviewRoute() {
         </h2>
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden relative z-0">
           <StaticRouteMap
-            routePoints={
-              firebaseThumbPoints.length
-                ? firebaseThumbPoints
-                : route.thumbnailPoints
-            }
+            routePoints={route.thumbnailPoints}
             routeName={route.name}
             lineColor="#059669"
             height="400px"
             showStartEnd={true}
             allowInteractive={true}
-            awaitingPoints={loadingPoints}
+            awaitingPoints={pointsPending}
             alt={`${route.name} course map — ${route.city}, ${route.country}`}
           />
-          {loadingPoints && (
+          {pointsPending && (
             <div className="p-3 text-sm text-gray-500">
               Loading latest route preview…
             </div>
@@ -551,27 +406,20 @@ export default function PreviewRoute() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="text-center">
             <p className="text-3xl font-bold text-green-600">
-              {Math.round(routeStats.startElevation ?? route.startElevation)}m
+              {formatMeters(route.startElevation)}
             </p>
             <p className="text-sm text-gray-500 mt-1">Start Elevation</p>
           </div>
           <div className="text-center">
             <p className="text-3xl font-bold text-emerald-600">
-              {Math.round(routeStats.endElevation ?? route.endElevation)}m
+              {formatMeters(route.endElevation)}
             </p>
             <p className="text-sm text-gray-500 mt-1">Finish Elevation</p>
           </div>
           <div className="text-center">
             <p className="text-3xl font-bold text-purple-600">
-              {(routeStats.startElevation ?? route.startElevation) >
-              (routeStats.endElevation ?? route.endElevation)
-                ? "-"
-                : "+"}
-              {Math.abs(
-                (routeStats.endElevation ?? route.endElevation) -
-                  (routeStats.startElevation ?? route.startElevation)
-              )}
-              m
+              {route.startElevation > route.endElevation ? "-" : "+"}
+              {formatMeters(Math.abs(route.endElevation - route.startElevation))}
             </p>
             <p className="text-sm text-gray-500 mt-1">Net Elevation Change</p>
           </div>
@@ -616,25 +464,23 @@ export default function PreviewRoute() {
             routeData={{
               city: route.city,
               country: route.country,
-              distance: routeStats.distanceKm ?? route.distance,
-              elevationGain: routeStats.elevationGain ?? route.elevationGain,
-              elevationLoss: routeStats.elevationLoss ?? route.elevationLoss,
-              raceDate: raceDateOverride ?? route.raceDate,
+              distance: route.distance,
+              elevationGain: route.elevationGain,
+              elevationLoss: route.elevationLoss,
+              raceDate: route.raceDate,
               website: route.website,
-              thumbnailPoints: firebaseThumbPoints.length
-                ? (firebaseThumbPoints as Array<{
-                    lat: number;
-                    lng: number;
-                    ele: number;
-                    dist?: number;
-                  }>)
-                : route.thumbnailPoints,
+              thumbnailPoints: route.thumbnailPoints as Array<{
+                lat: number;
+                lng: number;
+                ele: number;
+                dist?: number;
+              }>,
               description: route.description,
               tips: route.tips,
             }}
           />
           <Link
-            to={`/elevationfinder/${resolvedDocId ?? route.slug}`}
+            to={`/elevation-finder/${resolvedDocId ?? route.slug}`}
             className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
           >
             ElevationFinder
