@@ -3,7 +3,7 @@ import {
   collection,
   query,
   where,
-  getDocs,
+  getDocsFromServer,
   orderBy,
 } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
@@ -19,6 +19,7 @@ export function useRoutes(userId: string | undefined) {
 
     try {
       setLoading(true);
+      setError(null);
 
       // Load uploaded GPX files
       const routesQuery = query(
@@ -36,9 +37,10 @@ export function useRoutes(userId: string | undefined) {
         orderBy("savedAt", "desc")
       );
 
+      // Not getDocs: offline, that returns an empty list instead of an error.
       const [routesSnapshot, bookmarksSnapshot] = await Promise.all([
-        getDocs(routesQuery),
-        getDocs(bookmarksQuery),
+        getDocsFromServer(routesQuery),
+        getDocsFromServer(bookmarksQuery),
       ]);
 
       const routeData: RouteMetadata[] = [];
@@ -103,7 +105,7 @@ export function useRoutes(userId: string | undefined) {
       setRoutes(routeData);
     } catch (err) {
       console.error("Error loading routes:", err);
-      setError("Failed to load routes");
+      setError("Your routes could not be loaded.");
     } finally {
       setLoading(false);
     }
