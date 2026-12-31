@@ -11,6 +11,7 @@ import {
   buildBand,
   formatClock,
   isValidGoal,
+  splitsFor,
 } from "../band-math";
 import { buildBandPdf, guessPaper } from "../band-pdf";
 import { printPdf } from "../print-band";
@@ -31,17 +32,24 @@ function readSettings(params: URLSearchParams) {
   const raceParam = params.get("race") ?? "";
   const race: RaceId = Object.keys(RACES).includes(raceParam) ? (raceParam as RaceId) : "marathon";
   const splitParam = params.get("every") ?? "";
-  const split: SplitId = Object.keys(SPLITS).includes(splitParam) ? (splitParam as SplitId) : getPreferredUnit();
-  const goal = Math.floor(Number(params.get("goal")) / 60) * 60;
+  const split: SplitId = (splitsFor(race) as string[]).includes(splitParam) ? (splitParam as SplitId) : getPreferredUnit();
+  const goal = Math.floor(Number(params.get("goal")));
   const goalSeconds = isValidGoal(race, goal) ? goal : RACES[race].defaultSeconds;
   const wrist = Math.round(Number(params.get("wrist")) / 5) * 5;
   const wristMm = wrist >= MIN_WRIST_MM && wrist <= MAX_WRIST_MM ? wrist : DEFAULT_WRIST_MM;
   return { race, split, goalSeconds, wristMm };
 }
 
-/** Only minutes that make a possible goal, so there is no wrong choice. */
+const SIXTY = Array.from({ length: 60 }, (_, i) => i);
+const twoDigits = (n: number) => String(n).padStart(2, "0");
+
+/** Only minutes and seconds that make a possible goal, so there is no wrong choice. */
+const validSeconds = (race: RaceId, hours: number, minutes: number) =>
+  SIXTY.filter((s) => isValidGoal(race, hours * 3600 + minutes * 60 + s));
 const validMinutes = (race: RaceId, hours: number) =>
-  Array.from({ length: 60 }, (_, m) => m).filter((m) => isValidGoal(race, hours * 3600 + m * 60));
+  SIXTY.filter((m) => validSeconds(race, hours, m).length > 0);
+const nearest = (valid: number[], wanted: number) =>
+  Math.min(valid[valid.length - 1], Math.max(valid[0], wanted));
 
 export function usePaceBand() {
   const [params, setParams] = useSearchParams();
@@ -54,7 +62,14 @@ export function usePaceBand() {
   const [wristMm, setWristMm] = useState(initial.wristMm);
 
   const hours = Math.floor(goalSeconds / 3600);
-  const minutes = (goalSeconds % 3600) / 60;
+  const minutes = Math.floor((goalSeconds % 3600) / 60);
+  const seconds = goalSeconds % 60;
+  /** Moves to the nearest possible time when the exact one is not. */
+  const setGoal = (h: number, m: number, s: number) => {
+    const minute = nearest(validMinutes(race, h), m);
+    const second = nearest(validSeconds(race, h, minute), s);
+    setGoalSeconds(h * 3600 + minute * 60 + second);
+  };
   const band = useMemo(
     () => buildBand({ race, goalSeconds, split, wristMm }),
     [race, goalSeconds, split, wristMm]
@@ -90,6 +105,7 @@ export function usePaceBand() {
     /** A time for one distance means nothing for another, so it resets too. */
     setRace: (next: RaceId) => {
       setRaceState(next);
+      if (!splitsFor(next).includes(split)) setSplitState(SPLITS[split].unit);
       setGoalSeconds(RACES[next].defaultSeconds);
     },
     hours,
@@ -97,21 +113,24 @@ export function usePaceBand() {
       value: minHours + i,
       label: `${minHours + i} h`,
     })),
-    setHours: (next: number) => {
-      const valid = validMinutes(race, next);
-      const nearest = Math.min(valid[valid.length - 1], Math.max(valid[0], minutes));
-      setGoalSeconds(next * 3600 + nearest * 60);
-    },
+    setHours: (next: number) => setGoal(next, minutes, seconds),
     minutes,
     minuteOptions: validMinutes(race, hours).map((m) => ({
       value: m,
-      label: `${String(m).padStart(2, "0")} min`,
+      label: `${twoDigits(m)} min`,
     })),
-    setMinutes: (next: number) => setGoalSeconds(hours * 3600 + next * 60),
+    setMinutes: (next: number) => setGoal(hours, next, seconds),
+    seconds,
+    secondOptions: validSeconds(race, hours, minutes).map((s) => ({
+      value: s,
+      label: `${twoDigits(s)} sec`,
+    })),
+    setSeconds: (next: number) => setGoal(hours, minutes, next),
     split,
+    splitOptions: splitsFor(race).map((id) => ({ value: id, label: SPLITS[id].label })),
     setSplit: (next: SplitId) => {
       setSplitState(next);
-      savePreferredUnit(next === "mi" ? "mi" : "km");
+      savePreferredUnit(SPLITS[next].unit);
     },
     wristMm,
     setWristMm,

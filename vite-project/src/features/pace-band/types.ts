@@ -1,7 +1,7 @@
 export type RaceId = "marathon" | "half" | "10k";
 
-/** Which splits are printed: every mile, every km, or every 5 km. */
-export type SplitId = "mi" | "km" | "5km";
+/** How often a time is printed. */
+export type SplitId = "mi" | "2mi" | "5mi" | "km" | "2km" | "5km" | "10km";
 
 export interface Split {
   label: string;

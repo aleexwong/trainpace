@@ -4,9 +4,9 @@ import {
   MAX_WRIST_MM,
   MIN_WRIST_MM,
   RACES,
-  SPLITS,
   buildBand,
   buildSplits,
+  splitsFor,
   formatClock,
   isValidGoal,
   textEm,
@@ -31,7 +31,7 @@ describe("splits", () => {
   });
 
   it.each([
-    ["marathon", "mi", 27], ["marathon", "km", 43], ["marathon", "5km", 9],
+    ["marathon", "mi", 27], ["marathon", "km", 43], ["marathon", "5km", 9], ["marathon", "5mi", 6], ["marathon", "10km", 5],
     ["half", "mi", 13], ["half", "km", 21], ["half", "5km", 4],
     ["10k", "mi", 6], ["10k", "km", 9], ["10k", "5km", 1],
   ] as const)("prints every split of %s by %s, in order", (race, split, count) => {
@@ -49,6 +49,11 @@ describe("splits", () => {
   });
 });
 
+it("does not offer a split as long as the race", () => {
+  expect(splitsFor("10k")).not.toContain("10km");
+  expect(splitsFor("half")).toContain("10km");
+});
+
 it("offers at least one goal time for every hour in the picker", () => {
   for (const id of Object.keys(RACES) as RaceId[])
     for (let h = RACES[id].hours[0]; h <= RACES[id].hours[1]; h++)
@@ -63,7 +68,7 @@ describe("band layout", () => {
 
   it("keeps all text inside the band, readable, and apart, for every option", () => {
     for (const race of Object.keys(RACES) as RaceId[])
-      for (const split of Object.keys(SPLITS) as SplitId[])
+      for (const split of splitsFor(race))
         for (let wristMm = MIN_WRIST_MM; wristMm <= MAX_WRIST_MM; wristMm += 5) {
           const goalSeconds = race === "10k" ? 11999 : 35999;
           const band = buildBand({ race, goalSeconds, split, wristMm });

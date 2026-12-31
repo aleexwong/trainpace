@@ -6,11 +6,12 @@ export class PaceBandPage {
   readonly race: Locator;
   readonly hours: Locator;
   readonly minutes: Locator;
+  readonly seconds: Locator;
+  readonly split: Locator;
   readonly wristSlider: Locator;
   readonly wristSize: Locator;
   readonly bandSize: Locator;
   readonly printButton: Locator;
-  readonly wrist: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -18,11 +19,12 @@ export class PaceBandPage {
     this.race = page.getByLabel("Race", { exact: true });
     this.hours = page.getByLabel("Goal hours");
     this.minutes = page.getByLabel("Goal minutes");
+    this.seconds = page.getByLabel("Goal seconds");
+    this.split = page.getByLabel("Times", { exact: true });
     this.wristSlider = page.getByRole("slider", { name: "Wrist size" });
     this.wristSize = page.getByTestId("wrist-size");
     this.bandSize = page.getByTestId("band-size");
     this.printButton = page.getByRole("button", { name: /^Print/ });
-    this.wrist = page.getByRole("slider", { name: "Turn wrist" });
   }
 
   async goto(query = "") {
@@ -32,6 +34,6 @@ export class PaceBandPage {
 
   /** The 3D wrist, or the flat band when the browser has no WebGL. */
   preview() {
-    return this.wrist.or(this.page.getByRole("img", { name: /pace band/i }));
+    return this.page.getByRole("img", { name: /pace band/i });
   }
 }

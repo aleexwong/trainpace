@@ -49,6 +49,20 @@ test.describe("Pace band", () => {
     // 0 min is not a 10K time, so it moves to the nearest one that is.
     await expect(band.minutes).toHaveValue("25");
   });
+
+  test("should set the goal to the second and change how often times show", async ({ page }) => {
+    const band = new PaceBandPage(page);
+    await band.goto("?race=marathon&goal=14400&every=10km");
+    await band.minutes.selectOption("59");
+    await band.hours.selectOption("3");
+    await band.seconds.selectOption("30");
+    await band.split.selectOption("Every 5 miles");
+    await expect(page).toHaveURL(/goal=14370&every=5mi/);
+    // A 10K has no 10 km split, so that choice is gone.
+    await band.split.selectOption("Every 10 km");
+    await band.race.selectOption("10k");
+    await expect(band.split).toHaveValue("km");
+  });
 });
 
 test.describe("Pace band on a phone", () => {

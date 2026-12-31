@@ -3,7 +3,6 @@
  * with the wrist size, so a bigger wrist looks bigger on screen.
  */
 import {
-  AmbientLight,
   BackSide,
   BufferAttribute,
   BufferGeometry,
@@ -13,10 +12,14 @@ import {
   DirectionalLight,
   FrontSide,
   Group,
+  HemisphereLight,
   Mesh,
-  MeshLambertMaterial,
+  MeshStandardMaterial,
+  PCFShadowMap,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
+  ShadowMaterial,
   SRGBColorSpace,
   Vector3,
   WebGLRenderer,
@@ -27,6 +30,7 @@ import type { Band } from "./types";
 /** A wrist is wider than it is thick. This is the usual width-to-depth ratio. */
 const WRIST_RATIO = 1.4;
 const TEXTURE_PX_PER_MM = 14;
+const GROUND_Y = -78;
 
 /** Points on an ellipse of the given circumference, looked up by arc length. */
 export function ellipseByArc(circumference: number, ratio = WRIST_RATIO) {
@@ -100,15 +104,18 @@ function bandGeometry(band: Band) {
 
 /** [distance along the arm, width scale, depth scale]. Exactly 1 under the band. */
 const ARM: [number, number, number][] = [
-  [-260, 1.5, 2],
-  [-110, 1.2, 1.4],
+  // A clean cut through the forearm, with a soft edge.
+  [-105, 0.001, 0.001],
+  [-105, 1.1, 1.26],
+  [-103, 1.16, 1.33],
   [-34, 1, 1],
-  [30, 1, 1],
-  [58, 1.2, 1],
-  [90, 1.33, 0.85],
-  [118, 1.3, 0.68],
-  [128, 1.1, 0.45],
-  [131, 0.01, 0.01],
+  [26, 1, 1],
+  [52, 1.18, 1],
+  [80, 1.32, 0.88],
+  [100, 1.31, 0.72],
+  [114, 1.18, 0.5],
+  [124, 0.8, 0.22],
+  [126, 0.001, 0.001],
 ];
 
 function armGeometry(wristMm: number) {
@@ -131,7 +138,20 @@ function armGeometry(wristMm: number) {
       }
     }
   }
-  return gridGeometry(positions, AROUND + 1);
+  const geometry = gridGeometry(positions, AROUND + 1);
+  // The first and last column are the same line: share normals to hide the join.
+  const normals = geometry.getAttribute("normal");
+  for (let first = 0; first < normals.count; first += AROUND + 1) {
+    const last = first + AROUND;
+    const n = new Vector3(
+      normals.getX(first) + normals.getX(last),
+      normals.getY(first) + normals.getY(last),
+      normals.getZ(first) + normals.getZ(last)
+    ).normalize();
+    normals.setXYZ(first, n.x, n.y, n.z);
+    normals.setXYZ(last, n.x, n.y, n.z);
+  }
+  return geometry;
 }
 
 function capsule(from: Vector3, to: Vector3, radius: number) {
@@ -163,10 +183,16 @@ function drawBand(band: Band): HTMLCanvasElement {
   return canvas;
 }
 
+export interface View {
+  roll: number;
+  yaw: number;
+  zoom: number;
+}
+
 export interface WristScene {
   setBand(band: Band): void;
-  /** Turn the wrist, in degrees. */
-  setTurn(degrees: number): void;
+  /** `roll` turns the arm, `yaw` walks around it (degrees). `zoom` 1 shows it all. */
+  setView(view: View): void;
   resize(): void;
   dispose(): void;
 }
@@ -176,18 +202,32 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+
   const scene = new Scene();
-  const camera = new PerspectiveCamera(22, 1, 10, 2000);
-  scene.add(new AmbientLight(0xffffff, 1.9));
-  const key = new DirectionalLight(0xffffff, 1.7);
-  key.position.set(-120, 260, 300);
+  const camera = new PerspectiveCamera(30, 1, 10, 3000);
+  scene.add(new HemisphereLight(0xffffff, 0x94a3b8, 2));
+  const key = new DirectionalLight(0xffffff, 2.6);
+  key.position.set(-90, 260, 170);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.radius = 5;
+  key.shadow.normalBias = 1.5;
+  Object.assign(key.shadow.camera, { left: -220, right: 220, top: 220, bottom: -220, near: 10, far: 700 });
   scene.add(key);
+
+  const ground = new Mesh(new PlaneGeometry(1600, 1600), new ShadowMaterial({ opacity: 0.2 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = GROUND_Y;
+  ground.receiveShadow = true;
+  scene.add(ground);
 
   const arm = new Group();
   scene.add(arm);
-  const skin = new MeshLambertMaterial({ color: new Color("#a9b4c2") });
-  const face = new MeshLambertMaterial({ side: FrontSide });
-  const inside = new MeshLambertMaterial({ color: 0xffffff, side: BackSide });
+  const skin = new MeshStandardMaterial({ color: new Color("#b3bfcd"), roughness: 0.6 });
+  const face = new MeshStandardMaterial({ side: FrontSide, roughness: 0.9 });
+  const inside = new MeshStandardMaterial({ color: 0xffffff, side: BackSide, roughness: 0.9 });
 
   // Drawn only when something changes, so an idle page uses no battery.
   let frame = 0;
@@ -197,6 +237,25 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
       frame = 0;
       renderer.render(scene, camera);
     });
+  };
+
+  let view: View = { roll: 0, yaw: 0, zoom: 1 };
+  const place = () => {
+    arm.rotation.x = (view.roll * Math.PI) / 180;
+    // Far enough to show 142 mm of height and 245 mm of arm at zoom 1.
+    const height = Math.max(142, 245 / camera.aspect) / view.zoom;
+    const distance = height / 2 / Math.tan((camera.fov * Math.PI) / 360);
+    const yaw = (view.yaw * Math.PI) / 180;
+    const pitch = 0.3;
+    // Look at the middle of the arm, and at the band when zoomed in.
+    const x = 22 / view.zoom ** 2;
+    camera.position.set(
+      x + distance * Math.cos(pitch) * Math.sin(yaw),
+      distance * Math.sin(pitch),
+      distance * Math.cos(pitch) * Math.cos(yaw)
+    );
+    camera.lookAt(x, -6 / view.zoom ** 2, 0);
+    draw();
   };
 
   const clearArm = () => {
@@ -209,20 +268,26 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
     setBand(band) {
       clearArm();
       const { half } = ellipseByArc(band.wristMm);
-      const palm = half.y * 1.3;
-      const fingers = [0.72, 0.24, -0.24, -0.7].map((f, i) =>
-        capsule(
-          new Vector3(112, f * palm, 0),
-          new Vector3([172, 184, 176, 156][i], f * palm * 1.08, -4),
-          palm * 0.215
-        )
+      const palm = half.y * 1.28;
+      const depth = half.z;
+      // Two joints per finger, slightly curled, so the hand reads as a hand.
+      const fingers = [0.74, 0.25, -0.25, -0.73].flatMap((f, i) => {
+        const reach = [68, 76, 71, 56][i];
+        const radius = palm * [0.205, 0.215, 0.205, 0.18][i];
+        const knuckle = new Vector3(104, f * palm, 0);
+        const joint = new Vector3(104 + reach * 0.55, f * palm * 1.08, -depth * 0.12);
+        const tip = new Vector3(104 + reach, f * palm * 1.12, -depth * 0.6);
+        return [capsule(knuckle, joint, radius), capsule(joint, tip, radius * 0.9)];
+      });
+      const thumbBase = new Vector3(44, half.y * 0.62, -depth * 0.2);
+      const thumbJoint = new Vector3(82, half.y * 1.45, -depth * 0.4);
+      const thumbTip = new Vector3(112, half.y * 1.72, -depth * 0.55);
+      arm.add(
+        new Mesh(armGeometry(band.wristMm)),
+        capsule(thumbBase, thumbJoint, half.y * 0.34),
+        capsule(thumbJoint, thumbTip, half.y * 0.28),
+        ...fingers
       );
-      const thumb = capsule(
-        new Vector3(56, half.y * 0.72, -3),
-        new Vector3(108, half.y * 1.75, -6),
-        half.y * 0.32
-      );
-      arm.add(new Mesh(armGeometry(band.wristMm)), thumb, ...fingers);
       arm.children.forEach((child) => ((child as Mesh).material = skin));
 
       const texture = new CanvasTexture(drawBand(band));
@@ -232,29 +297,30 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
       face.needsUpdate = true;
       const geometry = bandGeometry(band);
       arm.add(new Mesh(geometry, face), new Mesh(geometry, inside));
+      arm.children.forEach((child) => {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      });
       draw();
     },
-    setTurn(degrees) {
-      arm.rotation.x = (degrees * Math.PI) / 180;
-      draw();
+    setView(next) {
+      view = next;
+      place();
     },
     resize() {
       const { clientWidth: w, clientHeight: h } = canvas;
       if (!w || !h) return;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      // Show at least 100 mm of height and 105 mm of arm, on any screen shape.
-      const viewHeight = Math.max(100, 105 / camera.aspect);
-      const distance = viewHeight / 2 / Math.tan((camera.fov * Math.PI) / 360);
-      camera.position.set(-distance * 0.24, distance * 0.14, distance * 0.96);
-      camera.lookAt(4, 0, 0);
       camera.updateProjectionMatrix();
-      draw();
+      place();
     },
     dispose() {
       cancelAnimationFrame(frame);
       clearArm();
-      [skin, face, inside].forEach((m) => m.dispose());
+      [skin, face, inside, ground.material].forEach((m) => m.dispose());
+      ground.geometry.dispose();
+      key.dispose();
       renderer.dispose();
     },
   };

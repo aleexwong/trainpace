@@ -2,19 +2,16 @@ import { Component, Suspense, lazy, useState, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { MAX_WRIST_MM, MIN_WRIST_MM, RACES, SPLITS } from "../band-math";
+import { MAX_WRIST_MM, MIN_WRIST_MM, RACES } from "../band-math";
 import { canSharePdf } from "../print-band";
 import { usePaceBand } from "../hooks/usePaceBand";
-import type { RaceId, SplitId } from "../types";
+import type { RaceId } from "../types";
 import { BandFlat } from "./BandFlat";
-import { Picker, PickerRow } from "./PickerRow";
+import { Picker, PickerRow, TimePicker } from "./PickerRow";
 
 const WristView = lazy(() => import("./WristView"));
 
-const options = <T extends string>(from: Record<T, { label: string }>) =>
-  (Object.keys(from) as T[]).map((value) => ({ value, label: from[value].label }));
-const RACE_OPTIONS = options<RaceId>(RACES);
-const SPLIT_OPTIONS = options<SplitId>(SPLITS);
+const RACE_OPTIONS = (Object.keys(RACES) as RaceId[]).map((value) => ({ value, label: RACES[value].label }));
 
 const cm = (mm: number) => `${mm / 10} cm`;
 const inches = (mm: number) => `${(mm / 25.4).toFixed(1)} in`;
@@ -31,7 +28,7 @@ class ViewBoundary extends Component<{ fallback: ReactNode; children: ReactNode 
 }
 
 export function PaceBandBuilder() {
-  const { race, setRace, hours, setHours, hourOptions, minutes, setMinutes, minuteOptions, split, setSplit, wristMm, setWristMm, band, print } =
+  const { race, setRace, hours, setHours, hourOptions, minutes, setMinutes, minuteOptions, seconds, setSeconds, secondOptions, split, setSplit, splitOptions, wristMm, setWristMm, band, print } =
     usePaceBand();
   const [showHelp, setShowHelp] = useState(false);
   const [canShare] = useState(canSharePdf);
@@ -41,7 +38,7 @@ export function PaceBandBuilder() {
       <h1 className="mb-3 text-2xl font-bold lg:mb-5">Pace Band</h1>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_20rem] lg:items-center lg:gap-10">
-        <div className="relative h-[min(15rem,32svh)] min-w-0 overflow-hidden rounded-2xl bg-slate-100 lg:h-[460px]">
+        <div className="relative h-[min(15rem,32svh)] min-w-0 overflow-hidden rounded-2xl bg-slate-200 lg:h-[460px]">
           <ViewBoundary fallback={<BandFlat band={band} />}>
             <Suspense fallback={null}>
               <WristView band={band} />
@@ -88,14 +85,17 @@ export function PaceBandBuilder() {
 
           <div className="divide-y divide-gray-200 rounded-2xl bg-gray-100">
             <PickerRow label="Race">
-              <Picker wide label="Race" value={race} options={RACE_OPTIONS} onChange={setRace} />
+              <Picker label="Race" value={race} options={RACE_OPTIONS} onChange={setRace} />
             </PickerRow>
             <PickerRow label="Goal time">
-              <Picker label="Goal hours" value={hours} options={hourOptions} onChange={setHours} />
-              <Picker label="Goal minutes" value={minutes} options={minuteOptions} onChange={setMinutes} />
+              <TimePicker
+                hours={{ label: "Goal hours", value: hours, options: hourOptions, onChange: setHours }}
+                minutes={{ label: "Goal minutes", value: minutes, options: minuteOptions, onChange: setMinutes }}
+                seconds={{ label: "Goal seconds", value: seconds, options: secondOptions, onChange: setSeconds }}
+              />
             </PickerRow>
             <PickerRow label="Times">
-              <Picker wide label="Times" value={split} options={SPLIT_OPTIONS} onChange={setSplit} />
+              <Picker label="Times" value={split} options={splitOptions} onChange={setSplit} />
             </PickerRow>
           </div>
 

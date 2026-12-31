@@ -11,11 +11,24 @@ export const RACES: Record<
   "10k": { label: "10K", km: 10, defaultSeconds: 55 * 60, hours: [0, 2] },
 };
 
-export const SPLITS: Record<SplitId, { label: string; km: number }> = {
-  mi: { label: "Every mile", km: KM_PER_MILE },
-  km: { label: "Every km", km: 1 },
-  "5km": { label: "Every 5 km", km: 5 },
+export const UNIT_KM = { mi: KM_PER_MILE, km: 1 };
+
+export const SPLITS: Record<SplitId, { label: string; unit: "mi" | "km"; every: number }> = {
+  mi: { label: "Every mile", unit: "mi", every: 1 },
+  "2mi": { label: "Every 2 miles", unit: "mi", every: 2 },
+  "5mi": { label: "Every 5 miles", unit: "mi", every: 5 },
+  km: { label: "Every km", unit: "km", every: 1 },
+  "2km": { label: "Every 2 km", unit: "km", every: 2 },
+  "5km": { label: "Every 5 km", unit: "km", every: 5 },
+  "10km": { label: "Every 10 km", unit: "km", every: 10 },
 };
+
+/** The choices that print at least one time before the finish. */
+export function splitsFor(race: RaceId): SplitId[] {
+  return (Object.keys(SPLITS) as SplitId[]).filter(
+    (id) => SPLITS[id].every * UNIT_KM[SPLITS[id].unit] < RACES[race].km - 0.01
+  );
+}
 
 // Wrist size. The longest band (225 + 25 mm) still fits a Letter page.
 export const MIN_WRIST_MM = 130;
@@ -53,14 +66,14 @@ export function isValidGoal(race: RaceId, seconds: number): boolean {
 /** Even-pace splits before the finish. */
 export function buildSplits(race: RaceId, goalSeconds: number, split: SplitId): Split[] {
   const { km: raceKm } = RACES[race];
-  const step = SPLITS[split].km;
-  const unitsPerStep = split === "5km" ? 5 : 1;
+  const { unit, every } = SPLITS[split];
+  const step = every * UNIT_KM[unit];
   const at = (km: number) => (goalSeconds * km) / raceKm;
 
   const points: { km: number; label: string; shaded: boolean }[] = [];
   for (let i = 1; i * step < raceKm - 0.01; i++) {
-    const n = i * unitsPerStep;
-    points.push({ km: i * step, label: String(n), shaded: unitsPerStep === 1 && n % 5 === 0 });
+    const n = i * every;
+    points.push({ km: i * step, label: String(n), shaded: every === 1 && n % 5 === 0 });
   }
   if (race === "marathon") {
     points.push({ km: HALF_MARATHON_KM, label: "Half", shaded: false });
@@ -123,8 +136,8 @@ export function buildBand(input: {
 
   // Short races do not fill the loop: centre them opposite the taped seam.
   const top = (space - rowsPerColumn * rowMm) / 2;
-  const paceUnit = split === "mi" ? "mi" : "km";
-  const pace = (goalSeconds * SPLITS[paceUnit].km) / RACES[race].km;
+  const paceUnit = SPLITS[split].unit;
+  const pace = (goalSeconds * UNIT_KM[paceUnit]) / RACES[race].km;
   bar(top, HEADER_MM, "Pace", `${formatClock(pace)} /${paceUnit}`);
 
   rows.forEach((r, i) => {
