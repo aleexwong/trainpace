@@ -1,46 +1,51 @@
 import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useAuth } from "@/features/auth/AuthContext";
 import { LoginButton } from "@/features/auth/LoginButton";
+import { AuthDivider } from "@/features/auth/AuthDivider";
+import {
+  EXISTING_EMAIL_PATTERN,
+  getAuthErrorMessage,
+  INVALID_EMAIL_MESSAGE,
+} from "@/features/auth/authErrors";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { isValidRedirect } from "@/lib/utils";
 
-// Security-conscious error messages that don't reveal account existence
-const getLoginErrorMessage = (code: string): string => {
-  switch (code) {
-    // Group these together to prevent account enumeration
-    case "auth/wrong-password":
-    case "auth/user-not-found":
-    case "auth/invalid-credential":
-    case "auth/invalid-email":
-      return "Invalid email or password. Please try again.";
-    
-    case "auth/user-disabled":
-      return "This account has been disabled. Contact support for help.";
-    
-    case "auth/network-request-failed":
-      return "Network error. Check your connection and try again.";
-    
-    case "auth/too-many-requests":
-      return "Too many failed attempts. Please try again later or reset your password.";
-    
-    default:
-      return "Unable to sign in. Please try again.";
-  }
-};
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+// No minimum length here: it applies to new passwords, not existing ones.
+const loginSchema = z.object({
+  email: z.string().regex(EXISTING_EMAIL_PATTERN, INVALID_EMAIL_MESSAGE),
+  password: z.string().min(1, "Password is required"),
+});
 
 export default function Login() {
   const { user, loading } = useAuth();
   const { toast } = useToast();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const location = useLocation();
+
+  const form = useForm({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  });
+  const { isSubmitting } = form.formState;
 
   // Redirect authenticated users away from login page
   useEffect(() => {
@@ -54,9 +59,7 @@ export default function Login() {
     }
   }, [user, navigate, searchParams]);
 
-  const handleEmailLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
+  const onSubmit = async ({ email, password }: z.infer<typeof loginSchema>) => {
     setError("");
 
     try {
@@ -69,16 +72,8 @@ export default function Login() {
       });
       // Don't manually navigate here - let the useEffect handle it
     } catch (err) {
-      const errCode = (err as { code?: string })?.code;
-      console.error("Login error:", errCode || err);
-
-      const errorMessage = errCode
-        ? getLoginErrorMessage(errCode)
-        : "Unable to sign in. Please try again.";
-      
-      setError(errorMessage);
-    } finally {
-      setIsLoading(false);
+      console.error("Login error:", (err as { code?: string })?.code || err);
+      setError(getAuthErrorMessage(err, "Unable to sign in. Please try again."));
     }
   };
 
@@ -88,73 +83,90 @@ export default function Login() {
   }
 
   return (
-    <div data-testid="login-page" className="flex flex-col items-center justify-center min-h-[70vh] py-10 text-center w-full px-4">
-      <h1 className="text-2xl font-bold mb-4">Welcome back</h1>
-      <p className="text-gray-600 mb-6">
-        Sign in with Google or email to get started.
-      </p>
+    <div data-testid="login-page" className="flex flex-col items-center justify-center min-h-[70vh] px-4 py-8 w-full">
+      <h1 className="text-2xl font-bold mb-6">Welcome back</h1>
 
-      <div className="w-full max-w-xs flex flex-col items-center gap-4">
-        {/* Google Login - moved to top */}
+      <div className="w-full max-w-sm mb-6">
         <LoginButton />
+      </div>
 
-        <div className="flex items-center w-full my-2">
-          <div className="flex-1 border-t border-gray-300"></div>
-          <span className="px-4 text-sm text-gray-500">or</span>
-          <div className="flex-1 border-t border-gray-300"></div>
-        </div>
+      <AuthDivider />
 
-        <form onSubmit={handleEmailLogin} className="w-full space-y-3">
-          <label htmlFor="login-email" className="block text-left text-sm font-medium text-gray-700 -mb-2">
-            Email
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            autoComplete="email"
-            data-testid="login-email"
-            className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-400"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            disabled={isLoading}
-          />
-          <label htmlFor="login-password" className="block text-left text-sm font-medium text-gray-700 -mb-2">
-            Password
-          </label>
-          <input
-            id="login-password"
-            type="password"
-            autoComplete="current-password"
-            data-testid="login-password"
-            className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-400"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            disabled={isLoading}
-          />
-          {error && <p data-testid="login-error" className="text-red-500 text-sm text-left">{error}</p>}
-          <button
-            type="submit"
-            data-testid="login-submit"
-            className="w-full bg-emerald-700 text-white py-2 rounded hover:bg-emerald-800 disabled:opacity-50 transition-colors"
-            disabled={isLoading}
-          >
-            {isLoading ? "Signing in..." : "Sign in with Email"}
-          </button>
-        </form>
-
-        <Link
-          to={`/reset-password${location.search}`}
-          className="text-sm text-emerald-700 hover:underline"
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+          aria-describedby={error ? "login-error" : undefined}
+          className="w-full max-w-sm space-y-4 text-left"
         >
-          Forgot password?
-        </Link>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input
+                    type="email"
+                    autoComplete="email"
+                    data-testid="login-email"
+                    placeholder="you@example.com"
+                    readOnly={isSubmitting}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <Input
+                    type="password"
+                    autoComplete="current-password"
+                    data-testid="login-password"
+                    placeholder="••••••••"
+                    readOnly={isSubmitting}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+                <div className="text-right">
+                  <Link
+                    to={`/reset-password${location.search}`}
+                    className="text-sm text-emerald-700 hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+              </FormItem>
+            )}
+          />
+
+          {error && (
+            <p id="login-error" role="alert" data-testid="login-error" className="text-sm font-medium text-destructive">
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" data-testid="login-submit" className="w-full" disabled={isSubmitting}>
+            {isSubmitting ? "Signing in..." : "Sign in with Email"}
+          </Button>
+        </form>
+      </Form>
+
+      <p className="mt-6 text-sm text-gray-600">
+        Don&apos;t have an account?{" "}
         <Link to={`/register${location.search}`} className="text-emerald-700 hover:underline">
           Register here
         </Link>
-      </div>
+      </p>
     </div>
   );
 }
