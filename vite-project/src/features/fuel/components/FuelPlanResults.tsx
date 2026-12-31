@@ -14,6 +14,7 @@ interface FuelPlanResultsProps {
   onEdit: () => void;
   onCopy: () => void;
   onDownload: () => void;
+  onShare: () => void;
 }
 
 export function FuelPlanResults({
@@ -21,11 +22,12 @@ export function FuelPlanResults({
   onEdit,
   onCopy,
   onDownload,
+  onShare,
 }: FuelPlanResultsProps) {
   return (
     <Card data-testid="fuel-results" className="bg-white shadow-lg h-full">
       <CardContent className="p-6 md:p-8">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <h2 className="text-xl md:text-2xl font-semibold text-gray-900">
             Your Fuel Plan 🔋
           </h2>
@@ -49,6 +51,13 @@ export function FuelPlanResults({
               title="Download Plan"
             >
               <Download className="h-4 w-4 text-emerald-600" />
+            </button>
+            <button
+              onClick={onShare}
+              className="px-3 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
+              title="Copy share link"
+            >
+              Share
             </button>
           </div>
         </div>

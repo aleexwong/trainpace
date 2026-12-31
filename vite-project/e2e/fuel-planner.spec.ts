@@ -96,4 +96,30 @@ test.describe("Fuel Planner", () => {
       "https://trainpace.com/fuel"
     );
   });
+
+  test("should share a link that opens the same plan without the weight", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const fuel = new FuelPlannerPage(page);
+    await fuel.goto();
+    await fuel.selectRaceType("half");
+    await fuel.fillFinishTimeHoursMinutes("2", "0");
+    await fuel.fillWeightKg("90");
+    await fuel.calculateAndWaitForResults();
+    // 90 kg x 0.7 g = 63 g/hour, for 2 hours.
+    await expect(fuel.resultsCard).toContainText("126g");
+
+    await fuel.shareButton.click();
+    await expect(page.getByText("Link copied", { exact: true })).toBeVisible();
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    expect(new URL(link).search).toBe("?raceType=Half&hours=2&minutes=0&carbs=63");
+
+    const friend = await context.newPage();
+    const shared = new FuelPlannerPage(friend);
+    await friend.goto(link, { waitUntil: "domcontentloaded" });
+    await expect(shared.resultsCard).toContainText("63g");
+    await expect(shared.resultsCard).toContainText("126g");
+  });
 });
