@@ -12,7 +12,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  core:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path ios/TrainPaceCore
+
+  app:
     runs-on: macos-15
     timeout-minutes: 45
     defaults:
@@ -21,10 +28,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Core tests
-        run: swift test --package-path TrainPaceCore
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: ios/build/SourcePackages
+          key: ios-packages-${{ hashFiles('ios/project.yml') }}
 
       - name: Generate the Xcode project
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
           brew install xcodegen
           xcodegen generate
