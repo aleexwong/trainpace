@@ -61,7 +61,7 @@
         {
           "id": "race-splits-pace-band",
           "question": "Can I get race splits and print a pace band?",
-          "answer": "Yes. Enter your race distance and goal time in the Pace Calculator. Your results include a split time for every kilometer or mile. Choose an even pace or a negative split (a faster second half). Then press Print pace band to print a strip of split times that you can wear on your wrist. For a hilly marathon, use the Race Simulator. Its pace band adjusts each split for the climbs and descents of the course.",
+          "answer": "Yes. Enter your race distance and goal time in the Pace Calculator. Your results include a split time for every kilometer or mile. Choose an even pace or a negative split (a faster second half). Then press Print pace band to print a strip of split times that you can wear on your wrist. For a band that is sized to your wrist, use the Pace Band page. For a hilly marathon, use the Race Simulator. Its pace band adjusts each split for the climbs and descents of the course.",
           "emoji": "🏁"
         }
       ]
