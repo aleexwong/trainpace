@@ -45,12 +45,15 @@ import {
   equivalentRaceTimeTable,
   fuelReferenceTable,
   fuelTimelineTable,
+  paceBandSizeTable,
+  paceBandSplitTable,
   planStructureTable,
   trainingPaceTable,
 } from "./reference-tables";
 import type { DocBlock, PageDoc } from "./types";
 import { goalPaceTables } from "../../features/seo-pages/goalPaceTables";
 import {
+  PACE_BAND_DESCRIPTION,
   SIMULATE_DESCRIPTION,
   STATIC_PAGE_TITLES,
   VDOT_DESCRIPTION,
@@ -378,6 +381,8 @@ export function getPageDescription(url: string): string {
       return "Free periodized running plans for 5K to marathon: week-by-week base, development, sharpening, and taper phases sized to your fitness.";
     case "/simulate":
       return SIMULATE_DESCRIPTION;
+    case "/pace-band":
+      return PACE_BAND_DESCRIPTION;
     case "/fuel":
       return "How many gels you need for a marathon or half: a fueling schedule with 60-90 g/hr carb targets and timing, so you don't hit the wall.";
     case "/elevationfinder":
@@ -469,6 +474,11 @@ function toolNav(currentPath: string): DocBlock[] {
       href: "/simulate",
       label: "Race Simulator",
       note: "elevation-adjusted splits for major marathons",
+    },
+    {
+      href: "/pace-band",
+      label: "Pace Band",
+      note: "printable wristband with your split times",
     },
     {
       href: "/fuel",
@@ -924,6 +934,40 @@ function simulateBlocks(): DocBlock[] {
   ];
 }
 
+function paceBandBlocks(): DocBlock[] {
+  return [
+    { type: "heading", level: 1, text: "Printable Pace Band" },
+    {
+      type: "paragraph",
+      text: "A pace band is a strip of paper that you wear on your wrist during a race. It shows the time you should see on your watch at each mile or kilometer. Choose a marathon, half marathon or 10K, enter your goal time and set your wrist size. A 3D view shows how the band fits, and the PDF prints at the correct size.",
+    },
+    { type: "heading", level: 2, text: "Pace band size by wrist size" },
+    {
+      type: "paragraph",
+      text: "To find your wrist size, wrap a string around your wrist where you wear a watch, then measure the string.",
+    },
+    paceBandSizeTable(),
+    { type: "heading", level: 2, text: "Marathon splits by goal time" },
+    {
+      type: "paragraph",
+      text: "The splits use an even pace from start to finish. They do not change for hills.",
+    },
+    paceBandSplitTable(),
+    { type: "heading", level: 2, text: "How to print and wear it" },
+    {
+      type: "list",
+      ordered: true,
+      items: [
+        "Print the PDF at 100% (Actual size).",
+        "Measure the check line on the page to make sure the size is correct.",
+        "Cut along the dashed line.",
+        "Cover both sides with clear tape to protect the band from sweat and rain.",
+        "Wrap it around your wrist, slide the blank end under, and tape it.",
+      ],
+    },
+  ];
+}
+
 function fuelBlocks(): DocBlock[] {
   return [
     {
@@ -1305,6 +1349,8 @@ function getContentBlocks(url: string): DocBlock[] {
       return planBlocks();
     case "/simulate":
       return simulateBlocks();
+    case "/pace-band":
+      return paceBandBlocks();
     case "/fuel":
       return fuelBlocks();
     case "/elevationfinder":
@@ -1371,6 +1417,7 @@ export function getAllDocPaths(): string[] {
     "/fuel",
     "/plan",
     "/simulate",
+    "/pace-band",
     "/elevationfinder",
     "/elevation-finder",
     "/race",

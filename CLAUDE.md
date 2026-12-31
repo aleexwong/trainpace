@@ -49,7 +49,7 @@ trainpace/
 └── vercel.json
 ```
 
-**Features** (`src/features/`): `auth`, `pace-calculator`, `vdot-calculator`, `plan` (training plan builder, `plan-math.ts`), `goals`, `elevation`, `fuel`, `dashboard`, `blog`, `poster`, `seo-pages` (PSEO configs).
+**Features** (`src/features/`): `auth`, `pace-calculator`, `vdot-calculator`, `plan` (training plan builder, `plan-math.ts`), `goals`, `elevation`, `fuel`, `dashboard`, `blog`, `poster`, `pace-band`, `seo-pages` (PSEO configs).
 
 Each feature is self-contained: `components/`, `hooks/`, `types.ts`, optional `utils.ts`, public API via `index.ts` barrel. Import as `@/features/[name]`.
 
@@ -63,6 +63,7 @@ React 18 + TypeScript 5.6, Vite 5 (prerender plugin), React Router 7, Tailwind C
 /calculator, /calculator/:seoSlug     Pace calculator + PSEO landings
 /vdot                                 VDOT calculator
 /plan, /plan/:seoSlug                 Training plan builder + PSEO landings
+/pace-band                            Printable pace band (3D preview + PDF)
 /fuel, /fuel/:seoSlug                 Fuel planner + PSEO landings
 /race, /race/:raceSlug                Race index + race prep pages
 /elevation-finder[/:docId], /elevation-finder/guides/:seoSlug   GPX analysis
@@ -202,6 +203,7 @@ Verify font changes by measuring rendered metrics in a browser, not by reading t
 - **Code that loads on every page** (`main.tsx`, `MainLayout`, `AuthContext`, anything they import) gets `auth` from `@/lib/firebaseApp`, never `@/lib/firebase` — the latter pulls Firestore + Storage (~85 KB gzip) into the entry bundle. Route components can use either.
 - Maps fall back to a tile-free SVG course outline (`RouteSketch`) without a valid `VITE_MAPBOX_TOKEN`.
 - **All Mapbox access goes through `src/lib/mapbox/`** — one CDN loader, one rolling request budget, one IndexedDB image cache. Never call `api.mapbox.com` or construct a `mapboxgl.Map` outside it, or that usage is unmetered. Default to `StaticRouteMap` (one cheap, cached API request); use `MapboxRoutePreview` only when the map must pan/zoom or track a marker, since each mount is a billable map load. A call site that replaces its points after mount (bundled thumbnail → Firestore track) must pass `awaitingPoints`, or it buys two images per view. See `vite-project/docs/mapbox.md`.
+- **The pace band has one layout in millimetres** (`buildBand` in `features/pace-band/band-math.ts`). The 3D view, the flat fallback and the PDF only draw it, so change sizes and text there, not in a renderer. Three.js loads only through the lazy `WristView`; never import `wrist-scene.ts` from code that is not lazy.
 - There is no service worker. `public/site.webmanifest` makes the site installable, but nothing is cached offline. Keep the FAQ's "Does TrainPace work offline?" answer in `src/data/faq-data.json` in line with that.
 - Firebase Auth supports **two** sign-in paths: Google OAuth (`signInWithPopup`
   in `features/auth/LoginButton.tsx`) and email/password (`/register`,
