@@ -17,6 +17,7 @@ export interface RaceCourse {
   city: string;
   country: string;
   distance: number; // km
+  elevationSource: string;
   elevationGain: number;
   elevationLoss: number;
   thumbnailPoints: CoursePoint[];

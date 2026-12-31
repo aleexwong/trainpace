@@ -17,8 +17,7 @@ import { Helmet } from "react-helmet-async";
 import { previewRouteTitle } from "@/lib/seo/titles";
 import { SavePreviewRouteButton } from "../components/SavePreviewRouteButton";
 import { BASE_URL } from "@/lib/seo/types";
-import { CourseElevationNote } from "@/features/elevation/components/CourseElevationNote";
-import { courseDescription, formatKm, formatMeters } from "@/features/elevation/courseFormat";
+import { courseDescription, elevationSourceNote, formatKm, formatMeters } from "@/features/elevation/courseFormat";
 import { useRaceCourse, type RaceCourse } from "@/features/elevation/hooks/useRaceCourse";
 
 type FAQItem = NonNullable<RaceCourse["faq"]>[number];
@@ -61,7 +60,6 @@ export default function PreviewRoute() {
   const {
     course: route,
     resolvedDocId,
-    elevationFromGpx,
     pointsPending,
     error: loadError,
   } = useRaceCourse(slug);
@@ -243,7 +241,7 @@ export default function PreviewRoute() {
             <p className="text-lg font-bold text-gray-900">{route.raceDate}</p>
           </div>
         </div>
-        <CourseElevationNote raceKey={slug} fromGpx={elevationFromGpx} />
+        <p className="mt-2 text-xs text-gray-500">{elevationSourceNote(route.elevationSource)}</p>
       </div>
 
       {/* Route Map */}

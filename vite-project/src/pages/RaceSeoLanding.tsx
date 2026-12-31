@@ -14,8 +14,7 @@ import {
   RaceTips,
 } from "@/features/seo-pages/components/RacePrepBlocks";
 import { RaceGuideSection } from "@/features/seo-pages/components/RaceGuideSection";
-import { CourseElevationNote } from "@/features/elevation/components/CourseElevationNote";
-import { formatKm, formatMeters } from "@/features/elevation/courseFormat";
+import { elevationSourceNote, formatKm, formatMeters } from "@/features/elevation/courseFormat";
 import { useRaceCourse } from "@/features/elevation/hooks/useRaceCourse";
 
 /** "1-5" → "Miles 1-5", "26" → "Mile 26". */
@@ -54,7 +53,7 @@ export default function RaceSeoLanding() {
   const { raceSlug } = useParams();
   const page = raceSlug ? raceSeoPageMap.get(raceSlug) : undefined;
 
-  const { course: previewRoute, elevationFromGpx, pointsPending } = useRaceCourse(page?.previewRouteKey);
+  const { course: previewRoute, pointsPending } = useRaceCourse(page?.previewRouteKey);
 
   // Races without GPX course data get a researched guide instead.
   const { guide, loading: guideLoading } = useRaceGuide(page?.slug, Boolean(page) && !previewRoute);
@@ -231,7 +230,9 @@ export default function RaceSeoLanding() {
                     </div>
                   </div>
                 </div>
-                <CourseElevationNote raceKey={page.previewRouteKey} fromGpx={elevationFromGpx} />
+                <p className="mt-2 text-xs text-gray-500">
+                  {elevationSourceNote(previewRoute.elevationSource)}
+                </p>
               </div>
 
               <div className="border-t border-orange-100 bg-white">
