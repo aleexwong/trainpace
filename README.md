@@ -36,7 +36,7 @@ These are the parts worth reading if you are judging the code, not the running a
 
 **Mapbox on a budget.** Maps are billed per load, so all Mapbox access goes through one module (`src/lib/mapbox/`) with a single CDN loader, a rolling request budget and an IndexedDB image cache. The default is a static cached image; the interactive GL map is only mounted when panning or marker tracking is genuinely needed. Without a token the app degrades to a tile-free SVG course outline instead of breaking. Details in [`docs/mapbox.md`](vite-project/docs/mapbox.md).
 
-**Programmatic SEO.** 77 landing-page configs in `src/features/seo-pages/` generate routes, metadata and a sitemap from one source. Validators enforce title and description limits before anything ships.
+**Programmatic SEO.** 77 landing-page configs in `src/features/seo-pages/` generate routes, metadata and a sitemap from one source. The build warns when a title or description is over the limit.
 
 **Readable by AI agents.** A Vercel edge middleware negotiates on `Accept`, so an agent asking for Markdown gets a `.md` mirror of the page instead of a JS shell. The build emits those mirrors and an `llms-full.txt` from the same content blocks that render the HTML, so the two cannot drift. `npm run verify-agent-routing` checks the mapping.
 

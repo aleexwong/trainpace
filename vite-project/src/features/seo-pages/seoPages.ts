@@ -2,7 +2,6 @@
  * SEO Pages Configuration
  *
  * Centralized configuration for all programmatic SEO pages.
- * Migrated to use the new scalable SEO system from @/lib/seo.
  *
  * This file defines page data that feeds into:
  * - Dynamic route generation
@@ -10,8 +9,7 @@
  * - Sitemap generation
  * - Schema markup
  *
- * To add new pages at scale, use the content generators from @/lib/seo
- * or add entries directly to these arrays.
+ * To add a page, add an entry to one of these arrays.
  */
 
 import type { SeoPageConfig } from '../../lib/seo';
