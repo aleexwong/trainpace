@@ -10,6 +10,8 @@
  * Reference: "Daniels' Running Formula" by Jack Daniels
  */
 
+import { METERS_PER_MILE } from "../../lib/units";
+
 /**
  * Calculate the oxygen cost (VO2) of running at a given velocity.
  * @param velocity - Running velocity in meters per minute
@@ -157,7 +159,7 @@ export function velocityToPacePerKm(velocity: number): number {
  */
 export function velocityToPacePerMile(velocity: number): number {
   if (velocity <= 0) return 0;
-  return (1609.34 / velocity) * 60; // seconds per mile
+  return (METERS_PER_MILE / velocity) * 60; // seconds per mile
 }
 
 /**

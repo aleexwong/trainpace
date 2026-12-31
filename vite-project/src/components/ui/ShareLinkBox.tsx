@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Copy, Facebook, Twitter } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { readSavedBasePace } from "@/lib/basePace";
 
 interface ShareLinkBoxProps {
   /** Pretty path segment, e.g. "boston-marathon-a3f9c". Preferred. */
@@ -17,8 +18,8 @@ export function ShareLinkBox({ path, docId, className }: ShareLinkBoxProps) {
   const segment = path || docId || "";
   // Carry the sender's base pace (saved by RouteDashboard) so the link opens
   // with the same time estimates instead of resetting to 5:00/km.
-  const pace = Number(localStorage.getItem("trainpace:elevationBasePace"));
-  const paceQuery = pace >= 3 && pace <= 10 && pace !== 5 ? `?pace=${pace}` : "";
+  const pace = readSavedBasePace();
+  const paceQuery = pace !== null && pace !== 5 ? `?pace=${pace}` : "";
   const shareUrl = `https://trainpace.com/elevationfinder/${segment}${paceQuery}`;
 
   const handleCopy = async () => {

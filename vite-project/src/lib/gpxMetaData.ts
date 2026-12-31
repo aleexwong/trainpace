@@ -1,7 +1,8 @@
 import { gpx } from "@tmcw/togeojson";
 import type { Feature, LineString, MultiLineString, Position } from "geojson";
+import { haversineKm } from "./geo";
 
-type GpxPoint = { lat: number; lng: number; ele?: number };
+export type GpxPoint = { lat: number; lng: number; ele?: number };
 
 export type GPXMetadata = {
   routeName: string;
@@ -44,18 +45,6 @@ function metadataName(doc: Document): string | null {
   return name || null;
 }
 
-/** Great-circle distance in km between two [lon, lat] positions. */
-function haversineKm(a: Position, b: Position): number {
-  const R = 6371;
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const dLat = toRad(b[1] - a[1]);
-  const dLng = toRad(b[0] - a[0]);
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(a[1])) * Math.cos(toRad(b[1])) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-}
-
 export { ELEVATION_NOISE_THRESHOLD_M, elevationGainWithThreshold } from "./elevationGain";
 import { elevationGainWithThreshold } from "./elevationGain";
 
@@ -95,7 +84,9 @@ function extractGPXMetadata(
   for (const segment of parsed.segments) {
     // Distance stops at a segment break: the gap is a pause in the recording.
     for (let i = 1; i < segment.length; i++) {
-      totalDistance += haversineKm(segment[i - 1], segment[i]);
+      const [aLng, aLat] = segment[i - 1];
+      const [bLng, bLat] = segment[i];
+      totalDistance += haversineKm({ lat: aLat, lng: aLng }, { lat: bLat, lng: bLng });
     }
 
     for (const [lng, lat, ele] of segment) {

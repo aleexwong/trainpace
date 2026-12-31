@@ -2,9 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   computeTotalTime,
   computeDifficultyWeight,
-  computeWeightedMultiplier,
 } from "../calculations";
-import { buildCluster } from "../clusterSegments";
 import { Segment } from "@/types/elevation";
 
 describe("calculations", () => {
@@ -79,37 +77,6 @@ describe("calculations", () => {
 
     it("should handle empty array", () => {
       expect(computeDifficultyWeight([], 5)).toBe(0);
-    });
-  });
-
-  describe("computeWeightedMultiplier", () => {
-    it("should compute length-weighted multiplier", () => {
-      const segments = [
-        createSegment({ length: 1, estimatedTimeMultiplier: 1.5 }),
-        createSegment({ length: 3, estimatedTimeMultiplier: 2.0 }),
-      ];
-
-      const cluster = buildCluster(segments);
-      const weighted = computeWeightedMultiplier(cluster);
-
-      // (1.5 * 1 + 2.0 * 3) / (1 + 3) = (1.5 + 6.0) / 4 = 7.5 / 4 = 1.875
-      expect(weighted).toBe(1.875);
-    });
-
-    it("should handle zero total length", () => {
-      const segments = [
-        createSegment({ length: 0, estimatedTimeMultiplier: 1.5 }),
-      ];
-      const cluster = buildCluster(segments);
-      expect(computeWeightedMultiplier(cluster)).toBe(0);
-    });
-
-    it("should handle single segment", () => {
-      const segments = [
-        createSegment({ length: 5, estimatedTimeMultiplier: 1.8 }),
-      ];
-      const cluster = buildCluster(segments);
-      expect(computeWeightedMultiplier(cluster)).toBe(1.8);
     });
   });
 

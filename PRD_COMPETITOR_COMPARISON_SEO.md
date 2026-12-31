@@ -90,8 +90,8 @@ Required fields and content rules:
 
 1. Append 5 `SeoPageConfig` objects to `calculatorSeoPages` in
    `src/features/seo-pages/seoPages.ts`.
-2. Run `validateAllPages()` (via build or the seo lib helper) — titles < 60, descriptions < 160.
-3. `npm run generate-sitemap` to add the new paths to `sitemap.xml`.
+2. Run `npm run test:unit` (page ids, paths and related links) and `npm run build`. `verify-seo` warns about titles over 60 characters and descriptions over 160.
+3. Check that the build added the new paths to `dist/sitemap.xml`.
 4. `npm run build` (tsc + prerender) — confirm the 5 pages prerender to static HTML.
 5. `npm run lint`.
 6. (Optional) Add a Playwright smoke check that each `/calculator/<slug>` renders its H1.
@@ -99,9 +99,9 @@ Required fields and content rules:
 ## 7. Acceptance criteria
 
 - [ ] 5 pages resolve at their `/calculator/<slug>` paths and render H1, intro, bullets, CTA, FAQ.
-- [ ] Each page appears in `sitemap.xml` after `generate-sitemap`.
+- [ ] Each page appears in `sitemap.xml` after `npm run build`.
 - [ ] Each page prerenders to static HTML in the build output.
-- [ ] All titles < 60 chars, descriptions < 160 chars (`validateAllPages` passes).
+- [ ] All titles < 60 chars, descriptions < 160 chars (no `verify-seo` warnings).
 - [ ] CTAs link to a working free tool route.
 - [ ] `npm run build` and `npm run lint` pass; no console/type errors.
 - [ ] Content is factually fair to competitors (no false claims).

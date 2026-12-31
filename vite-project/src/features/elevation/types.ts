@@ -2,6 +2,16 @@
  * Elevation Feature - Core Types & Constants
  */
 import type { Timestamp } from "firebase/firestore";
+import type { Segment, RouteInsights } from "@/types/elevation";
+
+export type {
+  Segment,
+  SegmentType,
+  ChallengeRating,
+  EnergyRating,
+  RacePosition,
+  RouteInsights,
+} from "@/types/elevation";
 
 export interface ProfilePoint {
   distanceKm: number;
@@ -79,41 +89,6 @@ export interface ElevationAnalysis {
   segments: Segment[];
   insights: RouteInsights;
 }
-
-export interface Segment {
-  startDistance: number;
-  endDistance: number;
-  length: number;
-  type: SegmentType;
-  grade: number;
-  startElevation: number;
-  endElevation: number;
-  challengeRating: ChallengeRating;
-  energyRating: EnergyRating;
-  racePosition: RacePosition;
-  estimatedTimeMultiplier: number;
-  /** API multiplier incl. race-phase fatigue; set by toTerrainSegments. */
-  phaseAdjustedMultiplier?: number;
-  pacingAdvice: string;
-}
-
-export interface RouteInsights {
-  totalDistance: number;
-  totalElevationGain: number;
-  totalElevationLoss: number;
-  difficultyRating: "Easy" | "Medium" | "Hard";
-  uphillDistance: number;
-  downhillDistance: number;
-  flatDistance: number;
-  steepestUphill: Partial<Segment>;
-  steepestDownhill: Partial<Segment>;
-  estimatedTotalTime: number;
-}
-
-export type SegmentType = "uphill" | "downhill" | "flat";
-export type ChallengeRating = "easy" | "moderate" | "hard" | "brutal";
-export type EnergyRating = "low" | "medium" | "high";
-export type RacePosition = "early" | "mid" | "late";
 
 export interface AnalysisSettings {
   basePaceMinPerKm: number;

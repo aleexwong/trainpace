@@ -10,6 +10,8 @@
  * Pure functions only, so they run in unit tests without a browser.
  */
 
+import { haversineKm } from "../../lib/geo";
+
 export type CoursePoint = { lat: number; lng: number; ele?: number };
 
 export interface Course {
@@ -64,18 +66,6 @@ export const NO_GEL_LAST_KM = 1;
  */
 export function noTimedGelLastKm(totalKm: number): number {
   return Math.max(NO_GEL_LAST_KM, Math.min(5, totalKm / 4));
-}
-
-const toRad = (deg: number) => (deg * Math.PI) / 180;
-
-export function haversineKm(a: CoursePoint, b: CoursePoint): number {
-  const R = 6371;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
 function isValid(p: CoursePoint): boolean {

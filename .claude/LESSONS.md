@@ -312,3 +312,74 @@ showed a nav menu this branch doesn't have.
 → **Rule:** before `npm run test:e2e`, run `lsof -nP -iTCP:5173 -sTCP:LISTEN`.
 If another checkout owns the port, leave it running and use a temporary config
 on a different port with `reuseExistingServer: false`.
+
+---
+
+## Session: cleanup and race pages with parallel subagents (PRs #168–#172, Dec 2026)
+
+### Working with subagents
+
+**Passed on a subagent's finding as fact, and it was partly wrong.** The report
+said the live race page showed no tips. It did, and the user agreed to a plan
+that listed work already done.
+→ **Rule:** before telling the user about a subagent's finding, open the file it
+names and confirm it. Say "not checked" about anything you did not open.
+
+**Merged into a subagent's worktree while it was still testing.** Its commit was
+there, so the work looked finished. The branch changed under its test run.
+→ **Rule:** a commit does not mean the agent is done. Wait for its final report
+before touching its branch or worktree.
+
+**Gave two agents the same file at the same time.** Splitting
+`RaceSeoLanding.tsx` by region did not prevent a conflict: both changed the
+imports and the lines around the data loading.
+→ **Rule:** one file, one agent. If two tasks need the same file, run them one
+after the other and base the second branch on the first.
+
+**Chose branch bases before deciding the PRs.** The SEO branch started from the
+cleanup branch, then had to be moved to `main` to be its own PR, with conflicts.
+→ **Rule:** list the PRs and their merge order first. Base a branch on `main`
+unless it needs another PR's code.
+
+### Verification
+
+**Committed a broken merge.** A conflict was resolved by keeping one side of each
+hunk, which dropped the `faqItems` line. `tsc` reported eight errors, but the
+commands were joined with `;`, so the commit ran anyway.
+→ **Rule:** join checks and commits with `&&`. After resolving a conflict, check
+that the lines each side added are still there.
+
+**Ran E2E without reading the `e2e-test` skill.** 70 tests failed on a missing
+browser, which that skill explains. A build was also running at the same time,
+so the spec that reads `dist/` found no file.
+→ **Rule:** read `.claude/skills/e2e-test` before the first E2E run. Finish
+`npm run build` before starting E2E.
+→ **Also:** a temporary Playwright config cannot live in `node_modules` (Node
+refuses to load TypeScript there). Put it in `vite-project/` and delete it after.
+Use a new port for each worktree; a subagent's dev server can outlive the agent.
+
+### Code quality
+
+**Restyled the login pages without testing the redirect check they rely on.**
+`isValidRedirect` accepted `/\evil.com`, which a browser opens as another site.
+The bug was older, but the rewrite and its tests passed over it.
+→ **Rule:** when changing an auth screen, test its security helpers with hostile
+input. Check URLs with `new URL(path, base).origin`, not with `startsWith`.
+
+**Deleted functions that planning docs still told people to run.** The search
+covered code only.
+→ **Rule:** search the root `*.md` files and `.claude/` for a name before
+deleting it.
+
+### What worked, and is worth repeating
+
+- **Writing the failing test first** for the stale race data. It failed without
+  the fix, which proved both the bug and the test.
+- **Comparing `dist/` before and after** deleting 3,800 lines of SEO code. All
+  546 text files were byte-identical.
+- **Testing all branches merged together** before opening the PRs. That is where
+  the conflict and the dropped line appeared.
+- **Comparing all 111 race pages with their prerendered content** in one unit
+  test, instead of checking three pages by hand.
+- **Reviewing with agents that had not written the code.** They found the
+  redirect bug.

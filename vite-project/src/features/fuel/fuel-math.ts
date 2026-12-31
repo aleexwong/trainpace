@@ -28,8 +28,9 @@ import {
  * Format time in minutes to H:MM string
  */
 export function formatFuelTime(minutes: number): string {
-  const hrs = Math.floor(minutes / 60);
-  const mins = Math.round(minutes % 60);
+  const total = Math.round(minutes);
+  const hrs = Math.floor(total / 60);
+  const mins = total % 60;
   return `${hrs}:${mins.toString().padStart(2, "0")}`;
 }
 

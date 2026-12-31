@@ -10,6 +10,7 @@ import {
   buildRouteSlugPath,
   buildRouteUrl,
 } from "../../lib/routeSlug";
+import { formatTime } from "@/utils/difficulty";
 import { FuelPlan, PacePlan } from "./types";
 
 /**
@@ -155,15 +156,6 @@ export async function updatePacePlan(
 }
 
 export async function copyFuelPlanToClipboard(plan: FuelPlan): Promise<string> {
-  const formatTime = (minutes: number) => {
-    const hours = Math.floor(minutes / 60);
-    const mins = Math.round(minutes % 60);
-    if (hours > 0) {
-      return `${hours}h ${mins}m`;
-    }
-    return `${mins}m`;
-  };
-
   let text = `Fuel Plan for ${plan.raceType}\n\n`;
   text += `Finish Time: ${formatTime(plan.finishTime)}\n`;
   text += `Carbs/hr: ${plan.carbsPerHour}g\n`;

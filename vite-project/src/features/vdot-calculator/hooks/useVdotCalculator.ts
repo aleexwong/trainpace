@@ -23,6 +23,7 @@ import {
 } from "../vdot-math";
 import ReactGA from "react-ga4";
 import { getPreferredUnit, savePreferredUnit } from "@/lib/distanceUnit";
+import { METERS_PER_MILE } from "@/lib/units";
 
 const HISTORY_KEY = "trainpace_vdot_history";
 const MAX_HISTORY = 5;
@@ -72,7 +73,7 @@ export function buildRacePredictions(vdot: number, unit: PaceDisplayUnit) {
   return RACE_DISTANCES.map((race) => {
     const timeSeconds = predictRaceTime(vdot, race.meters);
     const pacePerKm = (timeSeconds / race.meters) * 1000;
-    const pacePerMile = (timeSeconds / race.meters) * 1609.34;
+    const pacePerMile = (timeSeconds / race.meters) * METERS_PER_MILE;
     return {
       name: race.name,
       distance: race.meters,

@@ -22,6 +22,7 @@ import { timeToSeconds } from "../utils";
 import { RaceDetailsForm } from "./RaceDetailsForm";
 import { PaceResultsDisplay } from "./PaceResultsDisplay";
 import { SavePlanDialog } from "./SavePlanDialog";
+import { KM_PER_MILE, METERS_PER_MILE } from "@/lib/units";
 
 const initialFormState: PaceInputs = {
   distance: "",
@@ -91,7 +92,7 @@ export function PaceCalculatorV2({
 
     const totalSecs = timeToSeconds(inputs.hours, inputs.minutes, inputs.seconds);
     if (totalSecs <= 0) return null;
-    const distMeters = inputs.units === "km" ? dist * 1000 : dist * 1609.34;
+    const distMeters = inputs.units === "km" ? dist * 1000 : dist * METERS_PER_MILE;
     const vdot = calculateVdot(distMeters, totalSecs);
     if (!isPlausibleRaceResult(distMeters, totalSecs)) return null;
     return Math.round(vdot * 10) / 10;
@@ -316,7 +317,7 @@ export function PaceCalculatorV2({
   const handleShare = async () => {
     const distKm = inputs.units === "km"
       ? parseFloat(inputs.distance)
-      : parseFloat(inputs.distance) * 1.60934;
+      : parseFloat(inputs.distance) * KM_PER_MILE;
     const totalSecs = timeToSeconds(inputs.hours, inputs.minutes, inputs.seconds);
     if (!isFinite(distKm) || distKm <= 0 || totalSecs <= 0) return;
     const url = `${window.location.origin}/calculator?d=${distKm.toFixed(4)}&t=${totalSecs}`;

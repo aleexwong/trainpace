@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, useParams } from "react-router-dom";
 
@@ -6,100 +5,16 @@ import {
   elevationGuideSeoPageMap,
   getSeoUrl,
 } from "@/features/seo-pages/seoPages";
-
-function buildBreadcrumbJsonLd(path: string, label: string) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "TrainPace",
-        item: "https://trainpace.com/",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Elevation Finder",
-        item: "https://trainpace.com/elevation-finder",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: label,
-        item: getSeoUrl(path),
-      },
-    ],
-  };
-}
+import { landingJsonLd } from "@/features/seo-pages/landingJsonLd";
 
 export default function ElevationGuidesSeoLanding() {
   const { seoSlug } = useParams();
 
   const page = seoSlug ? elevationGuideSeoPageMap.get(seoSlug) : undefined;
 
-  const jsonLd = useMemo(() => {
-    if (!page) return null;
-
-    const graph: unknown[] = [
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: page.title,
-        description: page.description,
-        url: getSeoUrl(page.path),
-        isPartOf: {
-          "@type": "WebSite",
-          name: "TrainPace",
-          url: "https://trainpace.com/",
-        },
-      },
-      buildBreadcrumbJsonLd(page.path, page.h1),
-    ];
-
-    if (page.howTo) {
-      graph.push({
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        name: page.howTo.name,
-        description: page.howTo.description,
-        totalTime: "PT1M",
-        tool: {
-          "@type": "HowToTool",
-          name: "TrainPace ElevationFinder",
-        },
-        step: page.howTo.steps.map((s, idx) => ({
-          "@type": "HowToStep",
-          position: idx + 1,
-          name: s.name,
-          text: s.text,
-        })),
-      });
-    }
-
-    if (page.faq?.length) {
-      graph.push({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: page.faq.map((q) => ({
-          "@type": "Question",
-          name: q.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: q.answer,
-          },
-        })),
-      });
-    }
-
-    return {
-      "@context": "https://schema.org",
-      "@graph": graph,
-    };
-  }, [page]);
-
   if (!page) return <Navigate to="/elevationfinder" replace />;
+
+  const jsonLd = landingJsonLd(page, { name: "Elevation Finder", path: "/elevation-finder", howToTool: "TrainPace ElevationFinder" });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50">

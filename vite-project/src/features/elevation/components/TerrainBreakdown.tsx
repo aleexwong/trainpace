@@ -8,7 +8,12 @@
  */
 import { useMemo } from "react";
 import type { Segment, RouteInsights, ChallengeRating } from "@/types/elevation";
-import { computeTotalTime, formatTime } from "@/utils/difficulty";
+import {
+  computeTotalTime,
+  formatTime,
+  DIFFICULTY_ORDER,
+  DIFFICULTY_STYLES,
+} from "@/utils/difficulty";
 import { terrainDistances } from "@/features/elevation/utils";
 
 interface TerrainBreakdownProps {
@@ -55,27 +60,6 @@ function StackedBar({ title, items }: { title: string; items: BarSegment[] }) {
     </div>
   );
 }
-
-const DIFFICULTY_ORDER: ChallengeRating[] = [
-  "brutal",
-  "hard",
-  "moderate",
-  "easy",
-];
-
-const DIFFICULTY_BAR_COLOR: Record<ChallengeRating, string> = {
-  brutal: "bg-red-600",
-  hard: "bg-orange-500",
-  moderate: "bg-yellow-400",
-  easy: "bg-green-500",
-};
-
-const DIFFICULTY_LABEL: Record<ChallengeRating, string> = {
-  brutal: "Brutal",
-  hard: "Hard",
-  moderate: "Moderate",
-  easy: "Easy",
-};
 
 export function TerrainBreakdown({
   insights,
@@ -140,10 +124,10 @@ export function TerrainBreakdown({
 
     return DIFFICULTY_ORDER.map((rating, idx) => ({
       key: rating,
-      label: DIFFICULTY_LABEL[rating],
+      label: DIFFICULTY_STYLES[rating].label,
       value: times[idx],
       pct: (times[idx] / totalTime) * 100,
-      color: DIFFICULTY_BAR_COLOR[rating],
+      color: DIFFICULTY_STYLES[rating].bar,
       display: formatTime(times[idx]),
     }));
   }, [segments, basePaceMinPerKm]);

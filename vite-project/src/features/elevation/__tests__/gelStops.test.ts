@@ -11,7 +11,6 @@ import {
   buildCourse,
   findClimbs,
   formatPace,
-  haversineKm,
   noTimedGelLastKm,
   parsePace,
   placeGelStops,
@@ -19,6 +18,7 @@ import {
   pointAtKm,
   type CoursePoint,
 } from "../gelPlan";
+import { haversineKm } from "@/lib/geo";
 import { buildFitCourse, fitFilename } from "../fitCourse";
 
 beforeAll(() => vi.stubGlobal("DOMParser", XmlDomParser));

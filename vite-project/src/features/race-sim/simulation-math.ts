@@ -1,4 +1,5 @@
 import type { CoursePoint, SimSegment, Checkpoint, SimulationResult } from "./types";
+import { HALF_MARATHON_KM, MARATHON_KM } from "../../lib/units";
 
 // Minetti et al. energy cost of running on slopes.
 // g: grade as decimal fraction (0.05 = 5% uphill)
@@ -8,9 +9,6 @@ function gapFactor(grade: number): number {
   const ec = 155.4 * g ** 5 - 30.4 * g ** 4 - 43.3 * g ** 3 + 46.3 * g ** 2 + 19.5 * g + 3.6;
   return ec / 3.6;
 }
-
-const MARATHON_DIST = 42.195;
-const HALF_DIST = 21.0975;
 
 // Slice course points to a target distance (for half marathon mode).
 export function slicePointsToDistance(
@@ -41,7 +39,7 @@ export function slicePointsToDistance(
 export function simulate(
   points: CoursePoint[],
   goalTimeSeconds: number,
-  distanceKm: number = MARATHON_DIST
+  distanceKm: number = MARATHON_KM
 ): SimulationResult {
   if (points.length < 2) throw new Error("Need at least 2 course points");
 
@@ -103,10 +101,10 @@ export function simulate(
   }
 
   // Checkpoints differ by race distance
-  const isHalf = distanceKm <= HALF_DIST + 0.5;
+  const isHalf = distanceKm <= HALF_MARATHON_KM + 0.5;
   const checkpointDists = isHalf
-    ? [5, 10, 15, 20, 21.0975]
-    : [5, 10, 15, 20, 21.0975, 25, 30, 35, 40, 42.195];
+    ? [5, 10, 15, 20, HALF_MARATHON_KM]
+    : [5, 10, 15, 20, HALF_MARATHON_KM, 25, 30, 35, 40, MARATHON_KM];
   const checkpointLabels = isHalf
     ? ["5K", "10K", "15K", "20K", "Finish"]
     : ["5K", "10K", "15K", "20K", "Half", "25K", "30K", "35K", "40K", "Finish"];
@@ -214,9 +212,9 @@ function totalFlatEquivKmForPoints(points: { dist: number; ele: number }[]): num
 // Uses a 4:00:00 reference goal — the GAP factors are geometry-based
 // so relative rankings hold regardless of target time.
 export function courseDifficultyFactor(points: CoursePoint[]): number {
-  const marathonPoints = slicePointsToDistance(points, MARATHON_DIST);
+  const marathonPoints = slicePointsToDistance(points, MARATHON_KM);
   if (marathonPoints.length < 2) return 0;
-  return difficultyPercent(totalFlatEquivKmForPoints(marathonPoints), MARATHON_DIST);
+  return difficultyPercent(totalFlatEquivKmForPoints(marathonPoints), MARATHON_KM);
 }
 
 // Given flat-equivalent fitness time and course points, compute the

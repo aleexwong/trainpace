@@ -1,32 +1,49 @@
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { sendPasswordResetEmail } from "firebase/auth";
+import { Link, useLocation } from "react-router-dom";
 import { auth } from "@/lib/firebase";
+import {
+  EXISTING_EMAIL_PATTERN,
+  getAuthErrorMessage,
+  INVALID_EMAIL_MESSAGE,
+} from "@/features/auth/authErrors";
 
-// Helper to get friendly error messages
-const getResetErrorMessage = (code: string): string => {
-  switch (code) {
-    case "auth/invalid-email":
-      return "Please enter a valid email address.";
-    case "auth/user-not-found":
-      return "No account found with this email.";
-    case "auth/network-request-failed":
-      return "Network error. Check your connection and try again.";
-    case "auth/too-many-requests":
-      return "Too many requests. Please wait a moment and try again.";
-    default:
-      return "Failed to send reset email. Please try again.";
-  }
-};
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+const resetSchema = z.object({
+  email: z.string().regex(EXISTING_EMAIL_PATTERN, INVALID_EMAIL_MESSAGE),
+});
+
+// Errors that would tell a visitor whether an account exists. They get the same
+// confirmation as a sent email.
+const ACCOUNT_ERRORS = ["auth/user-not-found", "auth/user-disabled"];
 
 export default function ResetPassword() {
-  const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const location = useLocation();
 
-  const handleReset = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const form = useForm({
+    resolver: zodResolver(resetSchema),
+    defaultValues: { email: "" },
+  });
+  const { isSubmitting } = form.formState;
+
+  const onSubmit = async ({ email }: z.infer<typeof resetSchema>) => {
     setError("");
-    
+
     try {
       // Carry the runner's place (returnTo) through the emailed link's
       // "Continue" button. A host Firebase hasn't authorised (a preview
@@ -40,57 +57,76 @@ export default function ResetPassword() {
       }
       setSent(true);
     } catch (err) {
-      console.error("Password reset error:", err);
-      
       const errCode = (err as { code?: string })?.code;
-      const errorMessage = errCode 
-        ? getResetErrorMessage(errCode)
-        : "Something went wrong. Please try again.";
-      
-      setError(errorMessage);
+      if (errCode && ACCOUNT_ERRORS.includes(errCode)) {
+        setSent(true);
+        return;
+      }
+      console.error("Password reset error:", err);
+      setError(getAuthErrorMessage(err, "Failed to send reset email. Please try again."));
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70vh] py-10 px-4 text-center">
-      <h1 className="text-2xl font-bold mb-4">Reset Password</h1>
+    <div data-testid="reset-password-page" className="flex flex-col items-center justify-center min-h-[70vh] px-4 py-8 w-full">
+      <h1 className="text-2xl font-bold mb-6">Reset Password</h1>
 
-      {sent ? (
-        <div className="space-y-3">
-          <p className="text-green-600">
-            ✅ Password reset email sent!
-          </p>
-          <p className="text-sm text-gray-600">
-            Check your inbox and spam folder for the reset link.
-          </p>
-        </div>
-      ) : (
-        <>
-          <p className="text-gray-600 mb-6">
-            Enter your email to receive reset instructions.
-          </p>
+      {/* Always mounted: screen readers skip a status that appears with its text. */}
+      <div role="status" className="w-full max-w-sm text-center">
+        {sent && (
+          <div className="space-y-2">
+            <p>If an account uses this email, we sent a reset link.</p>
+            <p className="text-sm text-gray-600">Check your inbox and spam folder.</p>
+          </div>
+        )}
+      </div>
 
-          <form onSubmit={handleReset} className="w-full max-w-xs space-y-3">
-            <input
-              type="email"
-              placeholder="Email"
-              className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-400"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
+      {!sent && (
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            noValidate
+            aria-describedby={error ? "reset-error" : undefined}
+            className="w-full max-w-sm space-y-4 text-left"
+          >
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      readOnly={isSubmitting}
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
+
             {error && (
-              <p className="text-red-500 text-sm text-left">{error}</p>
+              <p id="reset-error" role="alert" className="text-sm font-medium text-destructive">
+                {error}
+              </p>
             )}
-            <button
-              type="submit"
-              className="w-full bg-emerald-500 text-white py-2 rounded hover:bg-emerald-600 transition-colors"
-            >
-              Send Reset Email
-            </button>
+
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? "Sending..." : "Send reset link"}
+            </Button>
           </form>
-        </>
+        </Form>
       )}
+
+      <p className="mt-6 text-sm">
+        <Link to={`/login${location.search}`} className="text-emerald-700 hover:underline">
+          Back to sign in
+        </Link>
+      </p>
     </div>
   );
 }

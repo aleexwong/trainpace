@@ -1,14 +1,13 @@
 import type { DocTable } from "../../lib/llm/types";
 import { formatPace, formatTime } from "../vdot-calculator/vdot-math";
 import type { SeoPageConfig } from "../../lib/seo/types";
-
-const KM_PER_MILE = 1.609344;
+import { HALF_MARATHON_KM, KM_PER_MILE } from "../../lib/units";
 
 /** Seconds between neighbouring rows of the finish-time chart. */
 const stepFor = (km: number) => (km > 20 ? 300 : km > 9 ? 60 : 30);
 
 const splitsFor = (km: number) =>
-  km > 40 ? [5, 10, 15, 20, 21.0975, 25, 30, 35, 40, km]
+  km > 40 ? [5, 10, 15, 20, HALF_MARATHON_KM, 25, 30, 35, 40, km]
   : km > 20 ? [5, 10, 15, 20, km]
   : Array.from({ length: km }, (_, i) => i + 1);
 
@@ -41,7 +40,7 @@ export function goalPaceTables(page: SeoPageConfig): DocTable[] {
       caption: `Even splits for a ${formatTime(goal)} finish`,
       headers: ["Distance", "Elapsed time"],
       rows: splitsFor(km).map((d) => [
-        d === km ? "Finish" : d === 21.0975 ? "Halfway" : `${d} km`,
+        d === km ? "Finish" : d === HALF_MARATHON_KM ? "Halfway" : `${d} km`,
         formatTime((goal * d) / km),
       ]),
     },
