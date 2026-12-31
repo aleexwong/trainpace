@@ -707,17 +707,20 @@ function seoPageBlocks(url: string): DocBlock[] {
   if (paceTables.length) {
     blocks.push({ type: "heading", level: 2, text: "Pace chart and splits" }, ...paceTables);
   }
+  const howTo: DocBlock[] = [];
   if (page.howTo?.steps?.length) {
-    blocks.push({ type: "heading", level: 2, text: page.howTo.name });
+    howTo.push({ type: "heading", level: 2, text: page.howTo.name });
     if (page.howTo.description) {
-      blocks.push({ type: "paragraph", text: page.howTo.description });
+      howTo.push({ type: "paragraph", text: page.howTo.description });
     }
-    blocks.push({
+    howTo.push({
       type: "list",
       ordered: true,
       items: page.howTo.steps.map((s) => `${s.name}: ${s.text}`),
     });
   }
+  // Race pages show the race itself first, like RaceSeoLanding.
+  if (page.tool !== "race") blocks.push(...howTo);
   // Race prep pages with real course data carry it. The config's own FAQ
   // takes precedence; otherwise the course FAQ is used.
   const course = page.tool === "race" ? getCourse(page.previewRouteKey) : undefined;
@@ -746,6 +749,7 @@ function seoPageBlocks(url: string): DocBlock[] {
       blocks.push({ type: "paragraph", text: item.answer });
     }
   }
+  if (page.tool === "race") blocks.push(...howTo);
   if (page.cta) {
     blocks.push({
       type: "linkList",
