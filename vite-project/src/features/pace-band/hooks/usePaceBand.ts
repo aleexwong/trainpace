@@ -14,7 +14,7 @@ import {
   splitsFor,
 } from "../band-math";
 import { buildBandPdf, guessPaper } from "../band-pdf";
-import { printPdf } from "../print-band";
+import { printPdf, savePdf } from "../print-band";
 import type { RaceId, SplitId } from "../types";
 
 const STORAGE_KEY = "trainpace:pace-band";
@@ -98,6 +98,11 @@ export function usePaceBand() {
     return () => clearTimeout(id);
   }, [query, setParams]);
 
+  const pdf = (): [content: string, name: string] => [
+    buildBandPdf(band, guessPaper()),
+    `pace-band-${race}-${formatClock(goalSeconds).replace(/:/g, "-")}.pdf`,
+  ];
+
   const [minHours, maxHours] = RACES[race].hours;
 
   return {
@@ -136,9 +141,12 @@ export function usePaceBand() {
     setWristMm,
     band,
     print: () => {
-      const name = `pace-band-${race}-${formatClock(goalSeconds).replace(/:/g, "-")}.pdf`;
-      void printPdf(buildBandPdf(band, guessPaper()), name);
+      void printPdf(...pdf());
       ReactGA.event({ category: "Pace Band", action: "Printed", label: race });
+    },
+    save: () => {
+      savePdf(...pdf());
+      ReactGA.event({ category: "Pace Band", action: "Saved PDF", label: race });
     },
   };
 }

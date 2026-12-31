@@ -3,11 +3,7 @@ import { test, expect, devices } from "@playwright/test";
 import { PaceBandPage } from "./pages/PaceBandPage";
 
 test.describe("Pace band", () => {
-  test("should print the right splits at the right size", async ({ page }) => {
-    // Without a built-in PDF viewer the page saves the file, which we can read.
-    await page.addInitScript(() =>
-      Object.defineProperty(navigator, "pdfViewerEnabled", { get: () => false })
-    );
+  test("should save the right splits at the right size", async ({ page }) => {
     const band = new PaceBandPage(page);
     await band.goto("?race=marathon&goal=14400&every=5km&wrist=170");
     await expect(band.preview()).toBeVisible();
@@ -21,7 +17,7 @@ test.describe("Pace band", () => {
     await band.hours.selectOption("3");
     await band.minutes.selectOption("30");
     const saved = page.waitForEvent("download");
-    await band.printButton.click();
+    await band.saveButton.click();
     const download = await saved;
     expect(download.suggestedFilename()).toBe("pace-band-marathon-3-30-00.pdf");
     const pdf = await readFile(await download.path(), "latin1");
@@ -78,9 +74,13 @@ test.describe("Pace band on a phone", () => {
     });
     const band = new PaceBandPage(page);
     await band.goto("?race=marathon&goal=14400");
-    await expect(band.printButton).toHaveText("Print or save band");
     await band.printButton.tap();
     await expect(page).toHaveTitle("application/pdf pace-band-marathon-4-00-00.pdf");
+
+    // Save skips the share sheet.
+    const saved = page.waitForEvent("download");
+    await band.saveButton.tap();
+    expect((await saved).suggestedFilename()).toBe("pace-band-marathon-4-00-00.pdf");
   });
 
   test("should fit on one screen without scrolling", async ({ page }) => {

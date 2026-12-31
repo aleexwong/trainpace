@@ -3,7 +3,6 @@ import { Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { MAX_WRIST_MM, MIN_WRIST_MM, RACES } from "../band-math";
-import { canSharePdf } from "../print-band";
 import { usePaceBand } from "../hooks/usePaceBand";
 import type { RaceId } from "../types";
 import { BandFlat } from "./BandFlat";
@@ -28,10 +27,9 @@ class ViewBoundary extends Component<{ fallback: ReactNode; children: ReactNode 
 }
 
 export function PaceBandBuilder() {
-  const { race, setRace, hours, setHours, hourOptions, minutes, setMinutes, minuteOptions, seconds, setSeconds, secondOptions, split, setSplit, splitOptions, wristMm, setWristMm, band, print } =
+  const { race, setRace, hours, setHours, hourOptions, minutes, setMinutes, minuteOptions, seconds, setSeconds, secondOptions, split, setSplit, splitOptions, wristMm, setWristMm, band, print, save } =
     usePaceBand();
   const [showHelp, setShowHelp] = useState(false);
-  const [canShare] = useState(canSharePdf);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-4 text-left lg:py-10">
@@ -99,9 +97,14 @@ export function PaceBandBuilder() {
             </PickerRow>
           </div>
 
-          <Button onClick={print} className="h-12 w-full rounded-2xl text-base">
-            {canShare ? "Print or save band" : "Print band"}
-          </Button>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="outline" onClick={save} className="h-12 rounded-2xl text-base">
+              Save PDF
+            </Button>
+            <Button onClick={print} className="h-12 rounded-2xl text-base">
+              Print band
+            </Button>
+          </div>
         </div>
       </div>
     </div>

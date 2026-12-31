@@ -1,22 +1,35 @@
 /** True on phones and tablets that can hand a PDF to the system share sheet. */
-export function canSharePdf(): boolean {
+function canSharePdf(): boolean {
   if (!window.matchMedia("(pointer: coarse)").matches || !navigator.canShare) return false;
   return navigator.canShare({ files: [new File([""], "band.pdf", { type: "application/pdf" })] });
 }
 
-function save(url: string, name: string) {
+const toFile = (pdf: string, name: string) => new File([pdf], name, { type: "application/pdf" });
+
+function toUrl(file: File): string {
+  const url = URL.createObjectURL(file);
+  // Browsers read the file after this returns, and a print dialog can stay open.
+  setTimeout(() => URL.revokeObjectURL(url), 10 * 60_000);
+  return url;
+}
+
+function download(url: string, name: string) {
   const link = document.createElement("a");
   link.href = url;
   link.download = name;
   link.click();
 }
 
+export function savePdf(pdf: string, name: string) {
+  download(toUrl(toFile(pdf, name)), name);
+}
+
 /**
- * Phone: the system share sheet, which holds Print and Save.
+ * Phone: the system share sheet, which holds Print.
  * Computer: the print dialog. Anything else: a download.
  */
 export async function printPdf(pdf: string, name: string): Promise<void> {
-  const file = new File([pdf], name, { type: "application/pdf" });
+  const file = toFile(pdf, name);
   if (canSharePdf()) {
     try {
       return await navigator.share({ files: [file] });
@@ -26,11 +39,9 @@ export async function printPdf(pdf: string, name: string): Promise<void> {
     }
   }
 
-  const url = URL.createObjectURL(file);
-  // Browsers read the file after this returns, and a print dialog can stay open.
-  setTimeout(() => URL.revokeObjectURL(url), 10 * 60_000);
+  const url = toUrl(file);
   const isPhone = window.matchMedia("(pointer: coarse)").matches;
-  if (isPhone || !navigator.pdfViewerEnabled) return save(url, name);
+  if (isPhone || !navigator.pdfViewerEnabled) return download(url, name);
 
   document.getElementById("pace-band-print")?.remove();
   const frame = document.createElement("iframe");
@@ -45,7 +56,7 @@ export async function printPdf(pdf: string, name: string): Promise<void> {
       frame.contentWindow!.focus();
       frame.contentWindow!.print();
     } catch {
-      save(url, name);
+      download(url, name);
     }
   };
   frame.src = url;
