@@ -8,7 +8,7 @@ import {
   buildBand,
   buildSplits,
   formatClock,
-  goalError,
+  isValidGoal,
   textEm,
 } from "../band-math";
 import { buildBandPdf, guessPaper } from "../band-pdf";
@@ -42,11 +42,17 @@ describe("splits", () => {
   });
 
   it("rejects impossible goals", () => {
-    expect(goalError("marathon", 14400)).toBeNull();
-    expect(goalError("marathon", 0)).not.toBeNull();
-    expect(goalError("marathon", 3600)).not.toBeNull();
-    expect(goalError("marathon", 36000)).not.toBeNull();
+    expect(isValidGoal("marathon", 14400)).toBe(true);
+    expect(isValidGoal("marathon", 0)).toBe(false);
+    expect(isValidGoal("marathon", 3600)).toBe(false);
+    expect(isValidGoal("marathon", 36000)).toBe(false);
   });
+});
+
+it("offers at least one goal time for every hour in the picker", () => {
+  for (const id of Object.keys(RACES) as RaceId[])
+    for (let h = RACES[id].hours[0]; h <= RACES[id].hours[1]; h++)
+      expect(Array.from({ length: 60 }, (_, m) => m).some((m) => isValidGoal(id, h * 3600 + m * 60))).toBe(true);
 });
 
 describe("band layout", () => {

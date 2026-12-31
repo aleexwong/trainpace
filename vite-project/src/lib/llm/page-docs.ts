@@ -939,7 +939,7 @@ function paceBandBlocks(): DocBlock[] {
     { type: "heading", level: 1, text: "Printable Pace Band" },
     {
       type: "paragraph",
-      text: "A pace band is a strip of paper that you wear on your wrist during a race. It shows the time you should see on your watch at each mile or kilometer. Choose a marathon, half marathon or 10K, enter your goal time and set your wrist size. A 3D view shows how the band fits, and the PDF prints at the correct size.",
+      text: "A pace band is a strip of paper that you wear on your wrist during a race. It shows the time you should see on your watch at each mile or kilometer. Choose a marathon, half marathon or 10K, enter your goal time and set your wrist size. A 3D view shows how the band fits, and the band prints at the correct size.",
     },
     { type: "heading", level: 2, text: "Pace band size by wrist size" },
     {
@@ -958,10 +958,8 @@ function paceBandBlocks(): DocBlock[] {
       type: "list",
       ordered: true,
       items: [
-        "Print the PDF at 100% (Actual size).",
-        "Measure the check line on the page to make sure the size is correct.",
-        "Cut along the dashed line.",
-        "Cover both sides with clear tape to protect the band from sweat and rain.",
+        "Print at 100% (Actual size). A line on the page lets you check the size with a ruler.",
+        "Cut along the dashed line. Clear tape on both sides protects the band from sweat and rain.",
         "Wrap it around your wrist, slide the blank end under, and tape it.",
       ],
     },

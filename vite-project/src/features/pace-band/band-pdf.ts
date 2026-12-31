@@ -43,17 +43,10 @@ export function buildBandPdf(band: Band, paper: Paper): string {
   out.push(`0.4 G 0.5 w [4 3] 0 d ${rect(left, top, band.widthMm, band.lengthMm)} S [] 0 d`);
 
   const noteX = left + band.widthMm + 20;
-  const steps = [
-    "1. Print at 100% (Actual size).",
-    `2. Check that the line below is ${paper === "letter" ? "2 inches" : "5 cm"} long.`,
-    "3. Cut along the dashed line.",
-    "4. Cover both sides with clear tape.",
-    "5. Wrap it around your wrist, slide the",
-    "    blank end under, and tape it.",
-  ];
-  steps.forEach((s, i) => text(noteX, top + 8 + i * 7, 4.2, 0, s, "F2"));
+  text(noteX, top + 8, 4.2, 0, `Print at 100%. This line is ${paper === "letter" ? "2 inches" : "5 cm"}:`, "F2");
+  const rulerY = top + 16;
+  text(noteX, top + 30, 4.2, 0, "Cut, wrap and tape.", "F2");
 
-  const rulerY = top + 58;
   const rulerMm = paper === "letter" ? 50.8 : 50;
   const seg = (x1: number, y1: number, x2: number, y2: number) =>
     `${X(x1)} ${Y(y1)} m ${X(x2)} ${Y(y2)} l S`;

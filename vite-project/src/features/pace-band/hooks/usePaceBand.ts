@@ -10,63 +10,58 @@ import {
   SPLITS,
   buildBand,
   formatClock,
-  goalError,
+  isValidGoal,
 } from "../band-math";
 import { buildBandPdf, guessPaper } from "../band-pdf";
+import { printPdf } from "../print-band";
 import type { RaceId, SplitId } from "../types";
 
-export interface TimeFields {
-  h: string;
-  min: string;
-  sec: string;
+const STORAGE_KEY = "trainpace:pace-band";
+
+function savedSettings(): string {
+  try {
+    return localStorage.getItem(STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
 }
 
-const toFields = (seconds: number): TimeFields => ({
-  h: String(Math.floor(seconds / 3600)),
-  min: String(Math.floor((seconds % 3600) / 60)).padStart(2, "0"),
-  sec: String(seconds % 60).padStart(2, "0"),
-});
-
-function readTime(race: RaceId, time: TimeFields): { seconds: number; error: string | null } {
-  const [h, m, s] = [time.h, time.min, time.sec].map((v) => Number(v || 0));
-  const seconds = h * 3600 + m * 60 + s;
-  const error = m > 59 || s > 59 ? "Minutes and seconds go up to 59." : goalError(race, seconds);
-  return { seconds, error };
-}
-
-/** Settings from a shared link. Anything missing or invalid gets the default. */
-function readParams(params: URLSearchParams) {
+/** Settings from a link or the last visit. Anything invalid gets the default. */
+function readSettings(params: URLSearchParams) {
   const raceParam = params.get("race") ?? "";
   const race: RaceId = Object.keys(RACES).includes(raceParam) ? (raceParam as RaceId) : "marathon";
   const splitParam = params.get("every") ?? "";
   const split: SplitId = Object.keys(SPLITS).includes(splitParam) ? (splitParam as SplitId) : getPreferredUnit();
-  const goal = Number(params.get("goal"));
-  const goalSeconds =
-    Number.isInteger(goal) && !goalError(race, goal) ? goal : RACES[race].defaultSeconds;
+  const goal = Math.floor(Number(params.get("goal")) / 60) * 60;
+  const goalSeconds = isValidGoal(race, goal) ? goal : RACES[race].defaultSeconds;
   const wrist = Math.round(Number(params.get("wrist")) / 5) * 5;
   const wristMm = wrist >= MIN_WRIST_MM && wrist <= MAX_WRIST_MM ? wrist : DEFAULT_WRIST_MM;
   return { race, split, goalSeconds, wristMm };
 }
 
+/** Only minutes that make a possible goal, so there is no wrong choice. */
+const validMinutes = (race: RaceId, hours: number) =>
+  Array.from({ length: 60 }, (_, m) => m).filter((m) => isValidGoal(race, hours * 3600 + m * 60));
+
 export function usePaceBand() {
   const [params, setParams] = useSearchParams();
-  const [initial] = useState(() => readParams(params));
+  const [initial] = useState(() =>
+    readSettings(params.size ? params : new URLSearchParams(savedSettings()))
+  );
   const [race, setRaceState] = useState(initial.race);
-  const [time, setTimeState] = useState(() => toFields(initial.goalSeconds));
-  // The last valid goal. The band keeps showing it while a field is half typed.
   const [goalSeconds, setGoalSeconds] = useState(initial.goalSeconds);
   const [split, setSplitState] = useState(initial.split);
   const [wristMm, setWristMm] = useState(initial.wristMm);
-  const [turn, setTurn] = useState(0);
 
-  const { error } = readTime(race, time);
+  const hours = Math.floor(goalSeconds / 3600);
+  const minutes = (goalSeconds % 3600) / 60;
   const band = useMemo(
     () => buildBand({ race, goalSeconds, split, wristMm }),
     [race, goalSeconds, split, wristMm]
   );
 
-  // Keep the settings in the URL. Delayed, because Safari blocks a page that
-  // rewrites its URL on every step of a slider.
+  // Keep the settings in the URL and for the next visit. Delayed, because
+  // Safari blocks a page that rewrites its URL on every step of a slider.
   const query = new URLSearchParams({
     race,
     goal: String(goalSeconds),
@@ -79,27 +74,40 @@ export function usePaceBand() {
     const id = setTimeout(() => {
       savedQuery.current = query;
       setParams(query, { replace: true });
+      try {
+        localStorage.setItem(STORAGE_KEY, query);
+      } catch {
+        // Storage blocked: the URL still holds the settings.
+      }
     }, 400);
     return () => clearTimeout(id);
   }, [query, setParams]);
+
+  const [minHours, maxHours] = RACES[race].hours;
 
   return {
     race,
     /** A time for one distance means nothing for another, so it resets too. */
     setRace: (next: RaceId) => {
-      if (next === race) return;
       setRaceState(next);
-      setTimeState(toFields(RACES[next].defaultSeconds));
       setGoalSeconds(RACES[next].defaultSeconds);
     },
-    time,
-    setTime: (part: keyof TimeFields, value: string) => {
-      const next = { ...time, [part]: value.replace(/\D/g, "") };
-      setTimeState(next);
-      const read = readTime(race, next);
-      if (!read.error) setGoalSeconds(read.seconds);
+    hours,
+    hourOptions: Array.from({ length: maxHours - minHours + 1 }, (_, i) => ({
+      value: minHours + i,
+      label: `${minHours + i} h`,
+    })),
+    setHours: (next: number) => {
+      const valid = validMinutes(race, next);
+      const nearest = Math.min(valid[valid.length - 1], Math.max(valid[0], minutes));
+      setGoalSeconds(next * 3600 + nearest * 60);
     },
-    error,
+    minutes,
+    minuteOptions: validMinutes(race, hours).map((m) => ({
+      value: m,
+      label: `${String(m).padStart(2, "0")} min`,
+    })),
+    setMinutes: (next: number) => setGoalSeconds(hours * 3600 + next * 60),
     split,
     setSplit: (next: SplitId) => {
       setSplitState(next);
@@ -107,19 +115,11 @@ export function usePaceBand() {
     },
     wristMm,
     setWristMm,
-    turn,
-    setTurn,
     band,
-    download: () => {
-      const blob = new Blob([buildBandPdf(band, guessPaper())], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `pace-band-${race}-${formatClock(goalSeconds).replace(/:/g, "-")}.pdf`;
-      link.click();
-      // iOS reads the file after the click returns.
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      ReactGA.event({ category: "Pace Band", action: "Downloaded PDF", label: race });
+    print: () => {
+      const name = `pace-band-${race}-${formatClock(goalSeconds).replace(/:/g, "-")}.pdf`;
+      void printPdf(buildBandPdf(band, guessPaper()), name);
+      ReactGA.event({ category: "Pace Band", action: "Printed", label: race });
     },
   };
 }

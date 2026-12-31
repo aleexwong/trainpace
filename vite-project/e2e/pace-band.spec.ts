@@ -1,9 +1,13 @@
 import { readFile } from "node:fs/promises";
-import { test, expect } from "@playwright/test";
+import { test, expect, devices } from "@playwright/test";
 import { PaceBandPage } from "./pages/PaceBandPage";
 
 test.describe("Pace band", () => {
-  test("should download a PDF with the right splits at the right size", async ({ page }) => {
+  test("should print the right splits at the right size", async ({ page }) => {
+    // Without a built-in PDF viewer the page saves the file, which we can read.
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "pdfViewerEnabled", { get: () => false })
+    );
     const band = new PaceBandPage(page);
     await band.goto("?race=marathon&goal=14400&every=5km&wrist=170");
     await expect(band.preview()).toBeVisible();
@@ -12,11 +16,13 @@ test.describe("Pace band", () => {
     await band.wristSlider.press("ArrowRight");
     await expect(band.wristSize).toHaveText("17.5 cm (6.9 in)");
     // 17.5 wrist + 0.5 slack + 2.5 overlap
-    await expect(band.bandSize).toContainText("20.5 cm × 4 cm");
+    await expect(band.bandSize).toHaveText("Band 20.5 × 4 cm");
 
-    await band.hours.fill("3");
-    await band.minutes.fill("30");
-    const download = await band.downloadPdf();
+    await band.hours.selectOption("3");
+    await band.minutes.selectOption("30");
+    const saved = page.waitForEvent("download");
+    await band.printButton.click();
+    const download = await saved;
     expect(download.suggestedFilename()).toBe("pace-band-marathon-3-30-00.pdf");
     const pdf = await readFile(await download.path(), "latin1");
     // 12600 s x 10 / 42.195 = 2986 s
@@ -26,29 +32,52 @@ test.describe("Pace band", () => {
     expect(pdf).toContain("113.386 581.102 re S");
   });
 
-  test("should keep the settings in the URL", async ({ page }) => {
+  test("should remember the settings for the next visit", async ({ page }) => {
     const band = new PaceBandPage(page);
     await band.goto();
-    await page.getByRole("button", { name: "Half", exact: true }).click();
+    await band.race.selectOption("half");
     await expect(page).toHaveURL(/race=half&goal=7200/);
-    await page.reload();
-    await expect(page.getByRole("button", { name: "Half", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await band.goto();
+    await expect(band.race).toHaveValue("half");
     await expect(band.hours).toHaveValue("2");
   });
 
-  test("should not print an impossible goal time", async ({ page }) => {
+  test("should only offer possible goal times", async ({ page }) => {
     const band = new PaceBandPage(page);
-    await band.goto();
-    await band.hours.fill("1");
-    await expect(band.error).toContainText("too fast");
-    await expect(band.downloadButton).toBeDisabled();
+    await band.goto("?race=10k&goal=3600");
+    await band.hours.selectOption("0");
+    // 0 min is not a 10K time, so it moves to the nearest one that is.
+    await expect(band.minutes).toHaveValue("25");
+  });
+});
+
+test.describe("Pace band on a phone", () => {
+  const { viewport, userAgent, isMobile, hasTouch } = devices["Pixel 7"];
+  test.use({ viewport, userAgent, isMobile, hasTouch });
+
+  test("should open the share sheet with the PDF", async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.canShare = () => true;
+      navigator.share = async (data) => {
+        document.title = `${data?.files?.[0].type} ${data?.files?.[0].name}`;
+      };
+    });
+    const band = new PaceBandPage(page);
+    await band.goto("?race=marathon&goal=14400");
+    await expect(band.printButton).toHaveText("Print or save band");
+    await band.printButton.tap();
+    await expect(page).toHaveTitle("application/pdf pace-band-marathon-4-00-00.pdf");
   });
 
-  test("should fit a small phone without sideways scrolling", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
+  test("should fit on one screen without scrolling", async ({ page }) => {
     const band = new PaceBandPage(page);
+    // iPhone 13 in Safari with the toolbars showing, then a small phone.
+    await page.setViewportSize({ width: 390, height: 664 });
     await band.goto();
     await expect(band.preview()).toBeVisible();
+    await expect(band.printButton).toBeInViewport({ ratio: 1 });
+
+    await page.setViewportSize({ width: 320, height: 568 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBe(0);
   });

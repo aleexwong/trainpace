@@ -1,16 +1,20 @@
 import { HALF_MARATHON_KM, KM_PER_MILE, MARATHON_KM } from "../../lib/units";
 import type { Band, RaceId, Shape, Split, SplitId } from "./types";
 
-export const RACES: Record<RaceId, { label: string; km: number; defaultSeconds: number }> = {
-  marathon: { label: "Marathon", km: MARATHON_KM, defaultSeconds: 4 * 3600 },
-  half: { label: "Half", km: HALF_MARATHON_KM, defaultSeconds: 2 * 3600 },
-  "10k": { label: "10K", km: 10, defaultSeconds: 55 * 60 },
+/** `hours` is the range the goal picker offers. */
+export const RACES: Record<
+  RaceId,
+  { label: string; km: number; defaultSeconds: number; hours: [number, number] }
+> = {
+  marathon: { label: "Marathon", km: MARATHON_KM, defaultSeconds: 4 * 3600, hours: [2, 9] },
+  half: { label: "Half marathon", km: HALF_MARATHON_KM, defaultSeconds: 2 * 3600, hours: [0, 5] },
+  "10k": { label: "10K", km: 10, defaultSeconds: 55 * 60, hours: [0, 2] },
 };
 
 export const SPLITS: Record<SplitId, { label: string; km: number }> = {
-  mi: { label: "Mile", km: KM_PER_MILE },
-  km: { label: "Km", km: 1 },
-  "5km": { label: "5 km", km: 5 },
+  mi: { label: "Every mile", km: KM_PER_MILE },
+  km: { label: "Every km", km: 1 },
+  "5km": { label: "Every 5 km", km: 5 },
 };
 
 // Wrist size. The longest band (225 + 25 mm) still fits a Letter page.
@@ -40,13 +44,10 @@ export function formatClock(totalSeconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
 }
 
-/** Faster than any world record, or slower than a very slow walk. */
-export function goalError(race: RaceId, seconds: number): string | null {
+/** Not faster than any world record, and not slower than a very slow walk. */
+export function isValidGoal(race: RaceId, seconds: number): boolean {
   const pace = seconds / RACES[race].km;
-  if (!Number.isFinite(pace) || seconds <= 0) return "Enter a goal time.";
-  if (pace < 150) return "This time is too fast. Check the hours and minutes.";
-  if (pace > 1200 || seconds >= 36000) return "This time is too slow. Check the hours and minutes.";
-  return null;
+  return pace >= 150 && pace <= 1200 && seconds < 36000;
 }
 
 /** Even-pace splits before the finish. */
