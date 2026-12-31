@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { collection, query, where, getDocs, orderBy, deleteDoc, doc } from "firebase/firestore";
+import { collection, query, where, getDocsFromServer, orderBy, deleteDoc, doc } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
 import type { TrainingPlan } from "../../plan/types";
 
@@ -15,16 +15,18 @@ export function useTrainingPlans(userId: string | undefined) {
     }
     try {
       setLoading(true);
+      setError(null);
       const q = query(
         collection(db, "user_training_plans"),
         where("userId", "==", userId),
         orderBy("createdAt", "desc")
       );
-      const snapshot = await getDocs(q);
+      // Not getDocs: offline, that returns an empty list instead of an error.
+      const snapshot = await getDocsFromServer(q);
       const plans = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as TrainingPlan[];
       setTrainingPlans(plans);
     } catch (_e) {
-      setError("Failed to load training plans.");
+      setError("Your training plans could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -37,5 +39,5 @@ export function useTrainingPlans(userId: string | undefined) {
     setTrainingPlans((prev) => prev.filter((p) => p.id !== planId));
   }, []);
 
-  return { trainingPlans, loading, error, removePlan };
+  return { trainingPlans, loading, error, reload: loadPlans, removePlan };
 }

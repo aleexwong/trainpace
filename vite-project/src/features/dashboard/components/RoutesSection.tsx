@@ -41,7 +41,7 @@ export function RoutesSection({
           started.
         </p>
         <a
-          href="/elevationfinder"
+          href="/elevation-finder"
           className="inline-block bg-emerald-500 text-white px-6 py-3 rounded-lg hover:bg-emerald-600 transition-colors"
         >
           Upload GPX File
@@ -87,7 +87,7 @@ export function RoutesSection({
           )}
         </div>
         <a
-          href="/elevationfinder"
+          href="/elevation-finder"
           className="bg-emerald-500 text-white px-4 py-2 rounded-md hover:bg-emerald-600 transition-colors text-sm"
         >
           Upload New Route

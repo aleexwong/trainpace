@@ -2,12 +2,13 @@
  * Fuel Planner Page
  * Thin wrapper that renders the Fuel Planner, pre-filled from the athlete's
  * goal race when the "fuel" integration is enabled, or from the Race
- * Simulator's "Plan your fueling" link (?raceType=&hours=&minutes=).
+ * Simulator's "Plan your fueling" link (?raceType=&hours=&minutes=). A share
+ * link adds &carbs= and opens the finished plan.
  */
 
 import { useSearchParams } from "react-router-dom";
 import { FuelPlannerV2 } from "@/features/fuel";
-import { RACE_SETTINGS, type RaceType } from "@/features/fuel/types";
+import { parseFuelParams } from "@/features/fuel/shareLink";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useTrainingGoals, goalToFuelInputs } from "@/features/goals";
 import { fuelGuideLinks } from "@/features/seo-pages/seoPages";
@@ -27,8 +28,8 @@ export default function FuelPlannerPage() {
     );
   }
 
-  // A link from the Race Simulator wins over the goal-race prefill.
-  const fromLink = fuelInputsFromParams(searchParams);
+  // A link wins over the goal-race prefill.
+  const fromLink = parseFuelParams(searchParams);
   const initialInputs =
     fromLink ??
     (goals?.enabledIntegrations?.includes("fuel")
@@ -43,19 +44,4 @@ export default function FuelPlannerPage() {
       </section>
     </>
   );
-}
-
-function fuelInputsFromParams(params: URLSearchParams) {
-  const raceType = params.get("raceType");
-  const hours = params.get("hours");
-  const minutes = params.get("minutes");
-  if (!raceType || !(raceType in RACE_SETTINGS)) return undefined;
-  if (!hours || !minutes || !/^\d{1,2}$/.test(hours) || !/^\d{1,2}$/.test(minutes)) {
-    return undefined;
-  }
-  return {
-    raceType: raceType as RaceType,
-    timeHours: hours,
-    timeMinutes: minutes,
-  };
 }

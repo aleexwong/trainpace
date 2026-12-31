@@ -314,11 +314,12 @@ export function PaceCalculatorV2({
     setShowSaveDialog(false);
   };
 
+  const distKm = inputs.units === "km"
+    ? parseFloat(inputs.distance)
+    : parseFloat(inputs.distance) * KM_PER_MILE;
+  const totalSecs = timeToSeconds(inputs.hours, inputs.minutes, inputs.seconds);
+
   const handleShare = async () => {
-    const distKm = inputs.units === "km"
-      ? parseFloat(inputs.distance)
-      : parseFloat(inputs.distance) * KM_PER_MILE;
-    const totalSecs = timeToSeconds(inputs.hours, inputs.minutes, inputs.seconds);
     if (!isFinite(distKm) || distKm <= 0 || totalSecs <= 0) return;
     const url = `${window.location.origin}/calculator?d=${distKm.toFixed(4)}&t=${totalSecs}`;
     try {
@@ -445,6 +446,8 @@ export function PaceCalculatorV2({
                 results={results}
                 raceDistance={`${inputs.distance} ${inputs.units}`}
                 raceTime={getRaceTime()}
+                distanceKm={distKm}
+                totalSeconds={totalSecs}
                 paceType={inputs.paceType}
                 onEdit={handleEdit}
                 onCopy={handleCopy}

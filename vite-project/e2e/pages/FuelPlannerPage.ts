@@ -6,6 +6,7 @@ export class FuelPlannerPage {
   readonly resultsCard: Locator;
   readonly calculateButton: Locator;
   readonly resultsHeading: Locator;
+  readonly shareButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -16,6 +17,7 @@ export class FuelPlannerPage {
     this.resultsHeading = page.getByRole("heading", {
       name: /Your Fuel Plan/i,
     });
+    this.shareButton = this.resultsCard.getByRole("button", { name: "Share" });
   }
 
   async goto() {
@@ -50,6 +52,10 @@ export class FuelPlannerPage {
       .locator("visible=true")
       .first()
       .fill(minutes);
+  }
+
+  async fillWeightKg(kg: string) {
+    await this.page.getByPlaceholder("e.g. 68.5").locator("visible=true").first().fill(kg);
   }
 
   async calculate() {

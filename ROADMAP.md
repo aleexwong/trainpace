@@ -9,6 +9,11 @@ This document has three parts:
 
 Each item is tagged with the feature area so it can be triaged independently.
 
+> **Status, 2026-12-31:** checked again against the code. B1–B6, U1, U2, U4, U5 and U6 are
+> fixed. U8 is partly fixed: the tool links use `/elevation-finder`, and the
+> old address still works. The first "Now" feature is also done: race splits and a
+> printable pace band. U3 and U7 were not checked again.
+
 ---
 
 ## 1. Bug reports
