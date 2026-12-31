@@ -19,7 +19,7 @@ vi.mock("firebase/firestore", () => ({
   doc: (_db: unknown, _collection: string, id: string) => id,
   getDoc: async (id: string) => ({
     exists: () => id === first,
-    data: () => ({ staticRouteData: { totalDistance: 77.7 } }),
+    data: () => ({ metadata: { startElevation: 777 } }),
   }),
 }));
 vi.mock("@/components/utils/StaticRouteMap", () => ({ default: () => null }));
@@ -45,11 +45,11 @@ it("does not show the previous race's stats after moving to another race", async
       </HelmetProvider>
     )
   );
-  expect(container.textContent).toContain("77.7");
+  expect(container.textContent).toContain("777 m");
 
   await act(async () => container.querySelector<HTMLElement>("#next")!.click());
   expect(container.textContent).toContain((marathonData as Record<string, { name: string }>)[second].name);
-  expect(container.textContent).not.toContain("77.7");
+  expect(container.textContent).not.toContain("777 m");
 
   await act(async () => root.unmount());
 });

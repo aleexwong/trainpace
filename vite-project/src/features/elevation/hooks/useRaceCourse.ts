@@ -16,6 +16,7 @@ export interface RaceCourse {
   name: string;
   city: string;
   country: string;
+  /** Official race distance in km. A GPX track usually measures long, so never use its length. */
   distance: number;
   elevationGain: number;
   elevationLoss: number;
@@ -41,13 +42,11 @@ const COURSES: Record<string, RaceCourse | undefined> = marathonData;
 
 type RouteDoc = {
   staticRouteData?: {
-    totalDistance?: number;
     totalElevationGain?: number;
     totalElevationLoss?: number;
     elevationProfile?: Array<{ distanceKm: number; elevation: number }>;
   };
   metadata?: {
-    totalDistance?: number;
     elevationGain?: number;
     elevationLoss?: number;
     startElevation?: number;
@@ -77,7 +76,6 @@ function mergeRouteDoc(
 
   return {
     ...course,
-    distance: firstFinite(stats?.totalDistance, meta?.totalDistance) ?? course.distance,
     elevationGain:
       firstFinite(measured?.gain, stats?.totalElevationGain, meta?.elevationGain) ??
       course.elevationGain,
@@ -105,6 +103,7 @@ type Load = {
   docId?: string;
   raceDate?: string;
   live?: RaceCourse;
+  elevationFromGpx?: boolean;
   error?: string;
 };
 
@@ -133,7 +132,15 @@ export function useRaceCourse(raceKey: string | undefined) {
         update({ docId, raceDate });
         const snap = await getDoc(doc(db, "gpx_uploads", docId));
         if (snap.exists()) {
-          update({ live: mergeRouteDoc(raceKey, bundled, docId, snap.data() as RouteDoc) });
+          const data = snap.data() as RouteDoc;
+          update({
+            live: mergeRouteDoc(raceKey, bundled, docId, data),
+            elevationFromGpx:
+              firstFinite(
+                data.staticRouteData?.totalElevationGain,
+                data.metadata?.elevationGain
+              ) !== undefined,
+          });
         }
       } catch (err) {
         console.error("Failed to load race course:", err);
@@ -162,6 +169,8 @@ export function useRaceCourse(raceKey: string | undefined) {
     course,
     resolvedDocId: current?.docId,
     raceDate,
+    /** True when the shown gain comes from the route's GPX track, not the bundled data. */
+    elevationFromGpx: Boolean(current?.elevationFromGpx),
     /** True until the live points have arrived or are known not to exist. */
     pointsPending: Boolean(bundled) && !current?.settled,
     error: current?.error,

@@ -12,7 +12,7 @@ const COURSES: Record<string, Entry | undefined> = manifest.courses;
 
 /** Plain-language method, shown next to every measured figure. */
 export const COURSE_ELEVATION_NOTE =
-  "Measured from the full course profile; rises and drops under 3 m ignored.";
+  "Elevation is measured from the course's GPX track. Rises and drops under 3 m are ignored.";
 
 /** True when this course's gain/loss comes from the measured manifest. */
 export function isMeasuredCourse(raceKey: string): boolean {

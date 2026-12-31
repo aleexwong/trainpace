@@ -21,10 +21,10 @@ const { boston, chicago } = marathonData;
 
 let result: ReturnType<typeof useRaceCourse>;
 // Every render, because act() hides the ones before effects run.
-let renders: Array<{ raceKey?: string; name?: string; distance?: number }>;
+let renders: Array<{ raceKey?: string; name?: string; start?: number }>;
 function Probe({ raceKey }: { raceKey?: string }) {
   result = useRaceCourse(raceKey);
-  renders.push({ raceKey, name: result.course?.name, distance: result.course?.distance });
+  renders.push({ raceKey, name: result.course?.name, start: result.course?.startElevation });
   return null;
 }
 
@@ -76,6 +76,7 @@ describe("useRaceCourse", () => {
   it("settles on the bundled course when the doc is missing", async () => {
     await render("chicago");
     expect(result.course).toEqual(chicago);
+    expect(result.elevationFromGpx).toBe(false);
     expect(result.resolvedDocId).toBe(chicago.slug);
     expect(result.pointsPending).toBe(false);
     expect(result.error).toBeUndefined();
@@ -83,11 +84,11 @@ describe("useRaceCourse", () => {
 
   it("applies the admin override for the doc and the date", async () => {
     mocks.docs["race_routes/chicago"] = { docId: "newDoc", raceDate: "2027-10-10" };
-    mocks.docs["gpx_uploads/newDoc"] = { metadata: { totalDistance: 42.3 } };
+    mocks.docs["gpx_uploads/newDoc"] = { metadata: { totalDistance: 42.3, elevationGain: 9 } };
     await render("chicago");
     expect(result.resolvedDocId).toBe("newDoc");
     expect(result.raceDate).toBe("2027-10-10");
-    expect(result.course).toMatchObject({ distance: 42.3, raceDate: "2027-10-10" });
+    expect(result.course).toMatchObject({ elevationGain: 9, raceDate: "2027-10-10" });
   });
 
   it("prefers static route data over metadata and points", async () => {
@@ -107,13 +108,14 @@ describe("useRaceCourse", () => {
     };
     await render("chicago");
     expect(result.course).toMatchObject({
-      distance: 42.4,
+      distance: chicago.distance, // official, not the track length
       elevationGain: 111,
       elevationLoss: 112,
       startElevation: 181,
       endElevation: 170,
       thumbnailPoints: points,
     });
+    expect(result.elevationFromGpx).toBe(true);
   });
 
   it("fills a metadata-only doc from metadata, then points, then the bundle", async () => {
@@ -147,31 +149,31 @@ describe("useRaceCourse", () => {
     mocks.docs[`gpx_uploads/${boston.slug}`] = slow.promise;
     await render("boston");
     await render("chicago");
-    await act(async () => slow.resolve({ metadata: { totalDistance: 1 } }));
+    await act(async () => slow.resolve({ metadata: { startElevation: 1 } }));
     expect(result.course).toEqual(chicago);
     expect(result.resolvedDocId).toBe(chicago.slug);
     expect(result.pointsPending).toBe(false);
   });
 
   it("never renders one race's data under another race", async () => {
-    mocks.docs[`gpx_uploads/${boston.slug}`] = { metadata: { totalDistance: 1 } };
+    mocks.docs[`gpx_uploads/${boston.slug}`] = { metadata: { startElevation: 1 } };
     await render("boston");
-    expect(result.course?.distance).toBe(1);
+    expect(result.course?.startElevation).toBe(1);
     await render("chicago");
     const chicagoRenders = renders.filter((r) => r.raceKey === "chicago");
     expect(chicagoRenders.length).toBeGreaterThan(0);
     for (const r of chicagoRenders) {
-      expect(r).toMatchObject({ name: chicago.name, distance: chicago.distance });
+      expect(r).toMatchObject({ name: chicago.name, start: chicago.startElevation });
     }
   });
 
   it("starts again from the bundled course after a page without one", async () => {
-    mocks.docs[`gpx_uploads/${chicago.slug}`] = { metadata: { totalDistance: 1 } };
+    mocks.docs[`gpx_uploads/${chicago.slug}`] = { metadata: { startElevation: 1 } };
     await render("chicago");
     await render(undefined);
     renders = [];
     await render("chicago");
-    expect(renders[0].distance).toBe(chicago.distance);
+    expect(renders[0].start).toBe(chicago.startElevation);
   });
 
   it("applies the date override when the route doc is missing", async () => {
