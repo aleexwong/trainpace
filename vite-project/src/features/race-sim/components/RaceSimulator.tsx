@@ -5,7 +5,7 @@ import { simulate, slicePointsToDistance, formatTime, formatPace, timeStringToSe
 import { calculateVdot, predictRaceTime } from "@/features/vdot-calculator/vdot-math";
 import type { RaceCourse, SimulationResult } from "../types";
 import marathonData from "@/data/marathon-data.json";
-import { COURSE_ELEVATION_NOTE, isMeasuredCourse } from "@/features/elevation/courseElevation";
+import { elevationSourceNote } from "@/features/elevation/courseFormat";
 import { STATIC_PAGE_TITLES, SIMULATE_DESCRIPTION } from "@/lib/seo/titles";
 import { BASE_URL } from "@/lib/seo/types";
 import { HALF_MARATHON_KM, KM_PER_MILE, MARATHON_KM } from "@/lib/units";
@@ -211,9 +211,7 @@ export default function RaceSimulator() {
     isFullCourse ? course.elevationGain : Math.round(r.totalElevationGain);
   const gainNote = !isFullCourse
     ? "Estimate from the course outline, first 21.1 km."
-    : isMeasuredCourse(course.key)
-      ? COURSE_ELEVATION_NOTE
-      : "Course figure from our race data.";
+    : elevationSourceNote(course.elevationSource);
 
   // Slice points to the selected race distance
   const activePoints = useMemo(
@@ -385,11 +383,9 @@ export default function RaceSimulator() {
             </button>
           ))}
         </div>
-        {isMeasuredCourse(course.key) && (
-          <p className="text-xs text-muted-foreground mt-2">
-            {course.name}: +{course.elevationGain}m / -{course.elevationLoss}m. {COURSE_ELEVATION_NOTE}
-          </p>
-        )}
+        <p className="text-xs text-muted-foreground mt-2">
+          {course.name}: +{course.elevationGain}m / -{course.elevationLoss}m. {elevationSourceNote(course.elevationSource)}
+        </p>
       </div>
 
       {/* Elevation preview */}

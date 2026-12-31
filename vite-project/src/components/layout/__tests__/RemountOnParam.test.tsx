@@ -19,7 +19,7 @@ vi.mock("firebase/firestore", () => ({
   doc: (_db: unknown, _collection: string, id: string) => id,
   getDoc: async (id: string) => ({
     exists: () => id === first,
-    data: () => ({ metadata: { startElevation: 777 } }),
+    data: () => ({ staticRouteData: { elevationProfile: [{ distanceKm: 0, elevation: 777 }, { distanceKm: 42, elevation: 2 }] } }),
   }),
 }));
 vi.mock("@/components/utils/StaticRouteMap", () => ({ default: () => null }));

@@ -40,7 +40,7 @@ import blogData from "../../data/blog-posts.json";
 import faqData from "../../data/faq-data.json";
 import marathonData from "../../data/marathon-data.json";
 import { stripLeadingH1 } from "../../features/blog/utils";
-import { courseDescription, formatKm, formatMeters } from "../../features/elevation/courseFormat";
+import { courseDescription, elevationSourceNote, formatKm, formatMeters } from "../../features/elevation/courseFormat";
 import {
   equivalentRaceTimeTable,
   fuelReferenceTable,
@@ -642,6 +642,7 @@ function courseBlocks(course: MarathonCourse, opts: { faq: boolean }): DocBlock[
         ["Elevation gain", `${formatMeters(course.elevationGain)} (${ft(course.elevationGain)} ft)`],
         ["Elevation loss", `${formatMeters(course.elevationLoss)} (${ft(course.elevationLoss)} ft)`],
         ["Start / finish elevation", `${formatMeters(course.startElevation)} / ${formatMeters(course.endElevation)}`],
+        ["Elevation source", elevationSourceNote(course.elevationSource)],
         ["Official site", course.website],
       ],
     },
