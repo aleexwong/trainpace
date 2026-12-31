@@ -12,6 +12,7 @@ import { Info, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { usePendingSave } from "@/hooks/usePendingSave";
 import ReactGA from "react-ga4";
+import { trackCalculatorUse } from "@/lib/trackCalculatorUse";
 import { type FuelPlanContext } from "@/services/gemini";
 
 // Feature imports
@@ -153,6 +154,7 @@ export function FuelPlannerV2({
         label: raceType,
         value: getFinishTimeInMinutes(raceType, timeHours, timeMinutes),
       });
+      trackCalculatorUse("fuel");
     }
   };
 

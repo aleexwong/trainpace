@@ -8,6 +8,7 @@ import marathonData from "@/data/marathon-data.json";
 import { COURSE_ELEVATION_NOTE, isMeasuredCourse } from "@/features/elevation/courseElevation";
 import { STATIC_PAGE_TITLES, SIMULATE_DESCRIPTION } from "@/lib/seo/titles";
 import { BASE_URL } from "@/lib/seo/types";
+import { trackCalculatorUse } from "@/lib/trackCalculatorUse";
 import { HALF_MARATHON_KM, KM_PER_MILE, MARATHON_KM } from "@/lib/units";
 
 const COURSES: RaceCourse[] = Object.entries(
@@ -239,6 +240,7 @@ export default function RaceSimulator() {
     setGoalError(null);
     const sim = simulate(activePoints, seconds, raceDist.km);
     setResult(sim);
+    trackCalculatorUse("race_simulator");
     setSearchParams((p) => { p.set("goal", goalInput); p.set("course", selectedKey); return p; }, { replace: true });
   }
 

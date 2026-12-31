@@ -13,6 +13,7 @@ import { usePendingSave } from "@/hooks/usePendingSave";
 import { useRevealOnShow } from "@/hooks/useRevealOnShow";
 import { getPreferredUnit, savePreferredUnit } from "@/lib/distanceUnit";
 import ReactGA from "react-ga4";
+import { trackCalculatorUse } from "@/lib/trackCalculatorUse";
 import { calculateVdot, isPlausibleRaceResult } from "@/features/vdot-calculator/vdot-math";
 
 import type { PaceInputs, PaceResults, FormErrors, PaceUnit } from "../types";
@@ -113,6 +114,7 @@ export function PaceCalculatorV2({
         action: "Calculated Paces",
         label: `${inputs.distance}${inputs.units} (suggested time)`,
       });
+      trackCalculatorUse("pace");
     }
   }, [autoCalc, calculation.isValid, calculation.result, inputs.distance, inputs.units]);
 
@@ -229,6 +231,7 @@ export function PaceCalculatorV2({
           action: "Calculated Paces",
           label: `${inputs.distance}${inputs.units}`,
         });
+        trackCalculatorUse("pace");
       }
     } catch (_error) {
       toast({

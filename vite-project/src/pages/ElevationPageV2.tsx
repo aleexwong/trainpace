@@ -6,6 +6,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { STATIC_PAGE_TITLES } from "@/lib/seo/titles";
+import { trackCalculatorUse } from "@/lib/trackCalculatorUse";
 import { elevationGuideLinks } from "@/features/seo-pages/seoPages";
 import { SeoLinkList } from "@/components/seo/SeoLinkList";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
@@ -74,6 +75,7 @@ export default function ElevationPage() {
     analysisSettings,
     performAnalysis,
     onSuccess: (_analysisData, fileData) => {
+      trackCalculatorUse("elevation");
       // Capture both the real doc id and the pretty share path after upload.
       if (fileData.docId) setUploadDocId(fileData.docId);
       if (fileData.displayUrl) {
