@@ -40,6 +40,16 @@ describe("course elevation manifest", () => {
     }
   });
 
+  it("the FAQ quotes the same gain as the course facts", () => {
+    for (const [key, course] of Object.entries(marathonData)) {
+      for (const { answer } of course.faq) {
+        for (const [, gain] of answer.matchAll(/(\d+)m (?:\(\d[\d,]*ft\) )?of elevation gain/g)) {
+          expect(Number(gain), key).toBe(course.elevationGain);
+        }
+      }
+    }
+  });
+
   it("uses the manifest for its own route doc", () => {
     const b = manifest.courses.boston;
     expect(courseGainLoss("boston", b.docId)).toEqual({ gain: b.gainM, loss: b.lossM });

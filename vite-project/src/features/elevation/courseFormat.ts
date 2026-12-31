@@ -15,6 +15,9 @@ export function formatMeters(meters: number): string {
 export const ELEVATION_SOURCE_NOTES = {
   gpx: "Elevation is measured from the course's GPX track. Rises and drops under 3 m are ignored.",
   organiser: "Elevation gain and loss are based on the race organiser's figures.",
+  // Heights sampled every 50 m along the route; median of 20 runs with shifted samples.
+  // Only for courses where the same method matches a known figure (it fails in dense cities).
+  terrain: "We measured elevation gain and loss from USGS terrain data, to the nearest 10 m.",
   estimate: "Elevation gain and loss are estimates. Published figures for this course vary.",
 } as const;
 
