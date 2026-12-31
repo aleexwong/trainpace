@@ -1,0 +1,67 @@
+name: iOS
+
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Core tests
+        run: swift test --package-path TrainPaceCore
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Pick a simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone 16"))][0].udid')
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+
+      - name: Build and run UI tests
+        run: |
+          set -o pipefail
+          xcodebuild test -project TrainPace.xcodeproj -scheme TrainPace \
+            -destination "id=$SIMULATOR" -derivedDataPath build \
+            -skipPackagePluginValidation -quiet
+
+      - name: Screenshots
+        run: |
+          xcrun simctl boot "$SIMULATOR" || true
+          xcrun simctl bootstatus "$SIMULATOR"
+          xcrun simctl install "$SIMULATOR" build/Build/Products/Debug-iphonesimulator/TrainPace.app
+          mkdir -p build/screenshots
+          shot() {
+            name=$1; shift
+            xcrun simctl launch --terminate-running-process "$SIMULATOR" com.trainpace.app "$@"
+            sleep 6
+            xcrun simctl io "$SIMULATOR" screenshot "build/screenshots/$name.png"
+          }
+          shot today -demo
+          shot plan -demo -planTab
+          shot sign-in -demo -signedOut
+          xcrun simctl ui "$SIMULATOR" appearance dark
+          shot today-dark -demo
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ios-screenshots
+          path: ios/build/screenshots
+          retention-days: 14
