@@ -336,6 +336,7 @@ export function FuelPlannerV2({
             <button
               onClick={() => setShowInfo(!showInfo)}
               className="p-3 rounded-full bg-white shadow-md hover:shadow-lg transition-all"
+              aria-label={showInfo ? "Hide information" : "Show information"}
             >
               <Info className="h-5 w-5 md:h-6 md:w-6 text-emerald-600" />
             </button>

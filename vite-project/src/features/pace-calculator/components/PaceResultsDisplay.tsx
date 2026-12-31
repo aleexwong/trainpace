@@ -94,10 +94,12 @@ export function PaceResultsDisplay({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {/* Pace Toggle */}
-            <div
+            <button
+              type="button"
               className="relative w-36 sm:w-40 h-9 sm:h-10 bg-purple-100 rounded-full cursor-pointer overflow-hidden"
               onClick={handlePaceToggle}
               title="Toggle pace display unit"
+              aria-label={`Pace unit: ${isPaceKm ? "min/km" : "min/mi"}. Switch unit`}
             >
               <div
                 className={`absolute top-0.5 sm:top-1 left-0.5 sm:left-1 w-[calc(50%-0.25rem)] h-8 sm:h-8 bg-purple-600 rounded-full shadow-md transform transition-transform duration-300 ease-in-out ${
@@ -120,13 +122,15 @@ export function PaceResultsDisplay({
                   min/mi
                 </div>
               </div>
-            </div>
+            </button>
 
             {/* Terrain Toggle */}
-            <div
+            <button
+              type="button"
               className="relative w-32 sm:w-36 h-9 sm:h-10 bg-orange-100 rounded-full cursor-pointer overflow-hidden"
               onClick={handleTerrainToggle}
               title="Toggle terrain adjustment"
+              aria-label={`Terrain: ${terrainMode}. Switch terrain`}
             >
               <div
                 className={`absolute top-0.5 sm:top-1 left-0.5 sm:left-1 w-[calc(50%-0.25rem)] h-8 sm:h-8 bg-orange-600 rounded-full shadow-md transform transition-transform duration-300 ease-in-out ${
@@ -149,7 +153,7 @@ export function PaceResultsDisplay({
                   Hilly
                 </div>
               </div>
-            </div>
+            </button>
 
             {/* Action Buttons */}
             <button
@@ -162,6 +166,7 @@ export function PaceResultsDisplay({
               onClick={onCopy}
               className="p-1.5 sm:p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 transition-colors"
               title="Copy Plan"
+              aria-label="Copy plan"
             >
               <Copy className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-600" />
             </button>
@@ -169,6 +174,7 @@ export function PaceResultsDisplay({
               onClick={onDownload}
               className="p-1.5 sm:p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 transition-colors"
               title="Download Plan"
+              aria-label="Download plan"
             >
               <Download className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-600" />
             </button>
