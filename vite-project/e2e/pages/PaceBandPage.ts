@@ -21,7 +21,7 @@ export class PaceBandPage {
     this.hours = page.getByLabel("Goal hours");
     this.minutes = page.getByLabel("Goal minutes");
     this.seconds = page.getByLabel("Goal seconds");
-    this.split = page.getByLabel("Times", { exact: true });
+    this.split = page.getByLabel("Splits", { exact: true });
     this.wristSlider = page.getByRole("slider", { name: "Wrist size" });
     this.wristSize = page.getByTestId("wrist-size");
     this.bandSize = page.getByTestId("band-size");

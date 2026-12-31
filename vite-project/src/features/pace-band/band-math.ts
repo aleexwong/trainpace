@@ -1,14 +1,10 @@
 import { HALF_MARATHON_KM, KM_PER_MILE, MARATHON_KM } from "../../lib/units";
 import type { Band, RaceId, Shape, Split, SplitId } from "./types";
 
-/** `hours` is the range the goal picker offers. */
-export const RACES: Record<
-  RaceId,
-  { label: string; km: number; defaultSeconds: number; hours: [number, number] }
-> = {
-  marathon: { label: "Marathon", km: MARATHON_KM, defaultSeconds: 4 * 3600, hours: [2, 9] },
-  half: { label: "Half marathon", km: HALF_MARATHON_KM, defaultSeconds: 2 * 3600, hours: [0, 5] },
-  "10k": { label: "10K", km: 10, defaultSeconds: 55 * 60, hours: [0, 2] },
+export const RACES: Record<RaceId, { label: string; km: number; defaultSeconds: number }> = {
+  marathon: { label: "Marathon", km: MARATHON_KM, defaultSeconds: 4 * 3600 },
+  half: { label: "Half marathon", km: HALF_MARATHON_KM, defaultSeconds: 2 * 3600 },
+  "10k": { label: "10K", km: 10, defaultSeconds: 55 * 60 },
 };
 
 export const UNIT_KM = { mi: KM_PER_MILE, km: 1 };
@@ -50,7 +46,8 @@ const MAX_ROW_MM = 8;
 const MIN_SINGLE_COLUMN_ROW_MM = 4.2;
 
 export function formatClock(totalSeconds: number): string {
-  const t = Math.round(totalSeconds);
+  // The tiny extra stops 5399.4999999 from losing a second it should not.
+  const t = Math.round(totalSeconds + 1e-6);
   const h = Math.floor(t / 3600);
   const m = Math.floor((t % 3600) / 60);
   const ss = String(t % 60).padStart(2, "0");
@@ -162,5 +159,12 @@ export function buildBand(input: {
     }
   );
 
-  return { widthMm: BAND_WIDTH_MM, lengthMm: loopMm + OVERLAP_MM, loopMm, wristMm, shapes };
+  return {
+    widthMm: BAND_WIDTH_MM,
+    lengthMm: loopMm + OVERLAP_MM,
+    loopMm,
+    wristMm,
+    printed: { top, bottom: top + HEADER_MM + rowsPerColumn * rowMm + FINISH_MM },
+    shapes,
+  };
 }

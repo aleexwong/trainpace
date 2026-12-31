@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import { createWristScene, type View, type WristScene } from "../wrist-scene";
 import type { Band } from "../types";
 import { BandFlat } from "./BandFlat";
@@ -113,20 +114,27 @@ export default function WristView({ band }: { band: Band }) {
         ref={canvasRef}
         role="img"
         tabIndex={0}
-        aria-label={`Pace band on a ${band.wristMm / 10} cm wrist, in 3D. Use the arrow keys to turn it.`}
-        className={`h-full w-full cursor-grab touch-none rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing ${failed ? "hidden" : "block"}`}
+        aria-label={`Pace band on a ${band.wristMm / 10} cm wrist, in 3D. Use the arrow keys to turn it, and plus and minus to zoom.`}
+        className={cn("h-full w-full cursor-grab touch-none focus:outline-none active:cursor-grabbing", failed ? "hidden" : "block")}
         onKeyDown={(e) => {
-          const { roll, yaw } = view.current;
+          const { roll, yaw, zoom } = view.current;
           const change = {
             ArrowUp: { roll: roll - 10 },
             ArrowDown: { roll: roll + 10 },
             ArrowLeft: { yaw: yaw + 10 },
             ArrowRight: { yaw: yaw - 10 },
+            "+": { zoom: Math.min(MAX_ZOOM, zoom * 1.2) },
+            "=": { zoom: Math.min(MAX_ZOOM, zoom * 1.2) },
+            "-": { zoom: Math.max(1, zoom / 1.2) },
           }[e.key];
           if (!change) return;
           e.preventDefault();
           cancelAnimationFrame(frame.current);
           move(change);
+        }}
+        onDoubleClick={() => {
+          cancelAnimationFrame(frame.current);
+          move(START);
         }}
         onPointerDown={(e) => {
           cancelAnimationFrame(frame.current);

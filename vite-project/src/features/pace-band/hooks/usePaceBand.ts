@@ -17,7 +17,9 @@ import { buildBandPdf, guessPaper } from "../band-pdf";
 import { printPdf, savePdf } from "../print-band";
 import type { RaceId, SplitId } from "../types";
 
+const PATH = "/pace-band";
 const STORAGE_KEY = "trainpace:pace-band";
+const SETTING_KEYS = ["race", "goal", "every", "wrist"];
 
 function savedSettings(): string {
   try {
@@ -54,10 +56,17 @@ const nearest = (valid: number[], wanted: number) =>
 export function usePaceBand() {
   const [params, setParams] = useSearchParams();
   const [initial] = useState(() =>
-    readSettings(params.size ? params : new URLSearchParams(savedSettings()))
+    readSettings(SETTING_KEYS.some((k) => params.has(k)) ? params : new URLSearchParams(savedSettings()))
   );
   const [race, setRaceState] = useState(initial.race);
-  const [goalSeconds, setGoalSeconds] = useState(initial.goalSeconds);
+  // One goal per race, so switching races and back keeps what was entered.
+  const [goals, setGoals] = useState<Record<RaceId, number>>({
+    marathon: RACES.marathon.defaultSeconds,
+    half: RACES.half.defaultSeconds,
+    "10k": RACES["10k"].defaultSeconds,
+    [initial.race]: initial.goalSeconds,
+  });
+  const goalSeconds = goals[race];
   const [split, setSplitState] = useState(initial.split);
   const [wristMm, setWristMm] = useState(initial.wristMm);
 
@@ -68,32 +77,35 @@ export function usePaceBand() {
   const setGoal = (h: number, m: number, s: number) => {
     const minute = nearest(validMinutes(race, h), m);
     const second = nearest(validSeconds(race, h, minute), s);
-    setGoalSeconds(h * 3600 + minute * 60 + second);
+    setGoals({ ...goals, [race]: h * 3600 + minute * 60 + second });
   };
   const band = useMemo(
     () => buildBand({ race, goalSeconds, split, wristMm }),
     [race, goalSeconds, split, wristMm]
   );
 
-  // Keep the settings in the URL and for the next visit. Delayed, because
-  // Safari blocks a page that rewrites its URL on every step of a slider.
+  // Keep the settings for the next visit and in the URL. Only the URL waits:
+  // Safari blocks a page that rewrites it on every step of a slider.
   const query = new URLSearchParams({
     race,
     goal: String(goalSeconds),
     every: split,
     wrist: String(wristMm),
   }).toString();
-  const savedQuery = useRef(query);
+  /** Nothing to save until the runner changes something. */
+  const firstQuery = useRef(query);
   useEffect(() => {
-    if (query === savedQuery.current) return;
+    if (query === firstQuery.current) return;
+    firstQuery.current = "";
+    try {
+      localStorage.setItem(STORAGE_KEY, query);
+    } catch {
+      // Storage blocked: the URL still holds the settings.
+    }
     const id = setTimeout(() => {
-      savedQuery.current = query;
+      // This page stays up while the next one loads. Do not pull the runner back.
+      if (window.location.pathname !== PATH) return;
       setParams(query, { replace: true });
-      try {
-        localStorage.setItem(STORAGE_KEY, query);
-      } catch {
-        // Storage blocked: the URL still holds the settings.
-      }
     }, 400);
     return () => clearTimeout(id);
   }, [query, setParams]);
@@ -103,20 +115,16 @@ export function usePaceBand() {
     `pace-band-${race}-${formatClock(goalSeconds).replace(/:/g, "-")}.pdf`,
   ];
 
-  const [minHours, maxHours] = RACES[race].hours;
-
   return {
     race,
-    /** A time for one distance means nothing for another, so it resets too. */
     setRace: (next: RaceId) => {
       setRaceState(next);
       if (!splitsFor(next).includes(split)) setSplitState(SPLITS[split].unit);
-      setGoalSeconds(RACES[next].defaultSeconds);
     },
     hours,
-    hourOptions: Array.from({ length: maxHours - minHours + 1 }, (_, i) => ({
-      value: minHours + i,
-      label: `${minHours + i} h`,
+    hourOptions: SIXTY.filter((h) => validMinutes(race, h).length > 0).map((h) => ({
+      value: h,
+      label: `${h} h`,
     })),
     setHours: (next: number) => setGoal(next, minutes, seconds),
     minutes,

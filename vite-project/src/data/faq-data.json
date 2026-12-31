@@ -57,6 +57,12 @@
           "question": "Can I switch between kilometers and miles?",
           "answer": "Absolutely! TrainPace supports both metric and imperial units. Enter your race distance in kilometers or miles, and choose whether to display training paces as min/km or min/mile. The calculator handles all conversions automatically with precision.",
           "emoji": "🔄"
+        },
+        {
+          "id": "race-splits-pace-band",
+          "question": "Can I get race splits and print a pace band?",
+          "answer": "Yes. Enter your race distance and goal time in the Pace Calculator. Your results include a split time for every kilometer or mile. Choose an even pace or a negative split (a faster second half). Then press Print pace band to print a strip of split times that you can wear on your wrist. For a band that is sized to your wrist, use the Pace Band page. For a hilly marathon, use the Race Simulator. Its pace band adjusts each split for the climbs and descents of the course.",
+          "emoji": "🏁"
         }
       ]
     },
@@ -187,7 +193,7 @@
         {
           "id": "export-fuel-plan",
           "question": "Can I save or share my fuel plan?",
-          "answer": "Yes! Use the copy button to copy your fuel plan to clipboard for pasting into notes or messages. Or download it as a text file to keep in your phone for race day reference. Both options preserve your complete nutrition strategy including carbs/hour, total needs, and gel recommendations.",
+          "answer": "Yes. Press Share to copy a link that opens the same fuel plan on any device. The link holds your race, finish time and carbs per hour. It does not include your weight. You can also copy the plan as text or download it as a text file for race day.",
           "emoji": "💾"
         }
       ]

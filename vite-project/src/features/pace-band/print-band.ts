@@ -34,8 +34,8 @@ export async function printPdf(pdf: string, name: string): Promise<void> {
     try {
       return await navigator.share({ files: [file] });
     } catch (error) {
-      // The runner closed the sheet.
-      if ((error as Error).name === "AbortError") return;
+      // The runner closed the sheet, or tapped twice and it is already open.
+      if (["AbortError", "InvalidStateError"].includes((error as Error).name)) return;
     }
   }
 
@@ -53,7 +53,6 @@ export async function printPdf(pdf: string, name: string): Promise<void> {
   frame.setAttribute("aria-hidden", "true");
   frame.onload = () => {
     try {
-      frame.contentWindow!.focus();
       frame.contentWindow!.print();
     } catch {
       download(url, name);

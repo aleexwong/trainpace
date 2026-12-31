@@ -38,6 +38,35 @@ test.describe("Pace band", () => {
     await expect(band.hours).toHaveValue("2");
   });
 
+  test("should save a change at once and not pull the runner back", async ({ page }) => {
+    const band = new PaceBandPage(page);
+    await band.goto();
+    await band.minutes.selectOption("20");
+    await band.race.selectOption("10k");
+    // Hold the next page back until the delayed URL write would have run.
+    await page.route(/pages\/FAQ\.tsx/, async (route) => {
+      await new Promise((done) => setTimeout(done, 1000));
+      await route.continue();
+    });
+    await page.getByRole("contentinfo").getByRole("link", { name: "FAQ" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /FAQ|Questions/i })).toBeVisible();
+    await expect(page).toHaveURL(/\/faq$/);
+
+    // A tracking tag is not a setting.
+    await band.goto("?utm_source=test");
+    await expect(band.race).toHaveValue("10k");
+  });
+
+  test("should keep each race's goal when switching", async ({ page }) => {
+    const band = new PaceBandPage(page);
+    await band.goto("?race=marathon&goal=12465");
+    await band.race.selectOption("half");
+    await band.race.selectOption("marathon");
+    await expect(band.hours).toHaveValue("3");
+    await expect(band.minutes).toHaveValue("27");
+    await expect(band.seconds).toHaveValue("45");
+  });
+
   test("should only offer possible goal times", async ({ page }) => {
     const band = new PaceBandPage(page);
     await band.goto("?race=10k&goal=3600");
@@ -81,6 +110,23 @@ test.describe("Pace band on a phone", () => {
     const saved = page.waitForEvent("download");
     await band.saveButton.tap();
     expect((await saved).suggestedFilename()).toBe("pace-band-marathon-4-00-00.pdf");
+  });
+
+  test("should scroll, not resize the band, when a swipe starts on the slider", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    const band = new PaceBandPage(page);
+    await band.goto("?wrist=170");
+    const box = (await page.getByTestId("wrist-slider").boundingBox())!;
+    const x = box.x + 40;
+    const y = box.y + box.height / 2;
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", at?: number) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at === undefined ? [] : [{ x, y: at }] });
+    await touch("touchStart", y);
+    for (let i = 1; i <= 10; i++) await touch("touchMove", y - i * 20);
+    await touch("touchEnd");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
+    await expect(band.wristSize).toContainText("17 cm");
   });
 
   test("should fit on one screen without scrolling", async ({ page }) => {

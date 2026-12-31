@@ -41,6 +41,11 @@ describe("splits", () => {
     expect(splits.at(-1)!.seconds).toBeLessThan(RACES[race].defaultSeconds);
   });
 
+  it("rounds the half of an odd goal up", () => {
+    for (let goal = 14401; goal < 18000; goal += 2)
+      expect(times("marathon", goal, "5km").Half).toBe(formatClock((goal + 1) / 2));
+  });
+
   it("rejects impossible goals", () => {
     expect(isValidGoal("marathon", 14400)).toBe(true);
     expect(isValidGoal("marathon", 0)).toBe(false);
@@ -52,12 +57,6 @@ describe("splits", () => {
 it("does not offer a split as long as the race", () => {
   expect(splitsFor("10k")).not.toContain("10km");
   expect(splitsFor("half")).toContain("10km");
-});
-
-it("offers at least one goal time for every hour in the picker", () => {
-  for (const id of Object.keys(RACES) as RaceId[])
-    for (let h = RACES[id].hours[0]; h <= RACES[id].hours[1]; h++)
-      expect(Array.from({ length: 60 }, (_, m) => m).some((m) => isValidGoal(id, h * 3600 + m * 60))).toBe(true);
 });
 
 describe("band layout", () => {

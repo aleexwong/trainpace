@@ -88,10 +88,13 @@ function bandGeometry(band: Band) {
   const positions: number[] = [];
   const uvs: number[] = [];
   const ROWS = 320;
+  // What faces the runner: a short band's middle, or a long band's first half,
+  // so the pace and the first times show before anyone turns the wrist.
+  const { top, bottom } = band.printed;
+  const front = Math.min((top + bottom) / 2, top + band.loopMm * 0.2);
   for (let r = 0; r <= ROWS; r++) {
     const s = (r / ROWS) * band.lengthMm;
-    // The seam sits at the back of the wrist, half a loop from the front.
-    const t = angleAt(s - band.loopMm / 2);
+    const t = angleAt(s - front);
     // Lift the printed start of the band over the blank end below it.
     const lift = 0.5 * Math.min(1, Math.max(0, (OVERLAP_MM + 15 - s) / 15));
     const y = -(half.y + lift) * Math.sin(t);
@@ -258,6 +261,10 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
     draw();
   };
 
+  // A phone can drop the graphics context in the background. Draw again when
+  // it comes back, because nothing else would.
+  canvas.addEventListener("webglcontextrestored", draw);
+
   const clearArm = () => {
     arm.children.forEach((child) => (child as Mesh).geometry.dispose());
     arm.clear();
@@ -317,6 +324,7 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
     },
     dispose() {
       cancelAnimationFrame(frame);
+      canvas.removeEventListener("webglcontextrestored", draw);
       clearArm();
       [skin, face, inside, ground.material].forEach((m) => m.dispose());
       ground.geometry.dispose();

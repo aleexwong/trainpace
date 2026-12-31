@@ -171,6 +171,7 @@ export function RaceDetailsForm({
               type="number"
               inputMode="decimal"
               placeholder="Custom distance"
+              aria-label={`Custom distance in ${isKm ? "kilometers" : "miles"}`}
               name="distance"
               data-testid="pace-distance"
               min="0"
@@ -239,6 +240,7 @@ export function RaceDetailsForm({
               type="number"
               inputMode="tel"
               placeholder="HH"
+              aria-label="Hours"
               name="hours"
               data-testid="pace-hours"
               min="0"
@@ -256,6 +258,7 @@ export function RaceDetailsForm({
               type="number"
               inputMode="tel"
               placeholder="MM"
+              aria-label="Minutes"
               name="minutes"
               data-testid="pace-minutes"
               min="0"
@@ -273,6 +276,7 @@ export function RaceDetailsForm({
               type="number"
               inputMode="tel"
               placeholder="SS"
+              aria-label="Seconds"
               name="seconds"
               data-testid="pace-seconds"
               min="0"
@@ -300,6 +304,7 @@ export function RaceDetailsForm({
 
             <input
               type="range"
+              aria-label="Finish time"
               min={sliderRange.min}
               max={sliderRange.max}
               step={sliderRange.step}
@@ -358,6 +363,7 @@ export function RaceDetailsForm({
                 type="number"
                 inputMode="tel"
                 placeholder="e.g., 30"
+                aria-label="Age"
                 name="age"
                 min="10"
                 max="100"
@@ -385,6 +391,7 @@ export function RaceDetailsForm({
                 type="number"
                 inputMode="decimal"
                 placeholder="e.g., 75"
+                aria-label="Temperature in Fahrenheit"
                 name="temperature"
                 min="0"
                 max="130"

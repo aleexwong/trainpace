@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useState, type ReactNode } from "react";
+import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -6,7 +6,7 @@ import { MAX_WRIST_MM, MIN_WRIST_MM, RACES } from "../band-math";
 import { usePaceBand } from "../hooks/usePaceBand";
 import type { RaceId } from "../types";
 import { BandFlat } from "./BandFlat";
-import { Picker, PickerRow, TimePicker } from "./PickerRow";
+import { PickerRow, TimeRow } from "./PickerRow";
 
 const WristView = lazy(() => import("./WristView"));
 
@@ -30,13 +30,14 @@ export function PaceBandBuilder() {
   const { race, setRace, hours, setHours, hourOptions, minutes, setMinutes, minuteOptions, seconds, setSeconds, secondOptions, split, setSplit, splitOptions, wristMm, setWristMm, band, print, save } =
     usePaceBand();
   const [showHelp, setShowHelp] = useState(false);
+  const wristBefore = useRef(wristMm);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-4 text-left lg:py-10">
       <h1 className="mb-3 text-2xl font-bold lg:mb-5">Pace Band</h1>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_20rem] lg:items-center lg:gap-10">
-        <div className="relative h-[min(15rem,32svh)] min-w-0 overflow-hidden rounded-2xl bg-slate-200 lg:h-[460px]">
+        <div className="relative h-[clamp(11rem,32svh,15rem)] min-w-0 overflow-hidden rounded-2xl bg-slate-200 has-[canvas:focus-visible]:ring-2 has-[canvas:focus-visible]:ring-ring lg:h-[460px]">
           <ViewBoundary fallback={<BandFlat band={band} />}>
             <Suspense fallback={null}>
               <WristView band={band} />
@@ -48,14 +49,15 @@ export function PaceBandBuilder() {
         </div>
 
         <div className="min-w-0 space-y-4 lg:space-y-6">
-          <div>
+          <div className="relative">
             <div className="flex h-8 items-center justify-between">
               <button
                 type="button"
                 aria-expanded={showHelp}
                 aria-label="Wrist size, how to measure"
                 onClick={() => setShowHelp(!showHelp)}
-                className="flex h-full items-center gap-1.5 p-0 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onBlur={() => setShowHelp(false)}
+                className="relative flex h-full items-center gap-1.5 p-0 text-base before:absolute before:-inset-x-2 before:-inset-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Wrist size
                 <Info className="h-4 w-4 text-gray-500" aria-hidden="true" />
@@ -65,11 +67,12 @@ export function PaceBandBuilder() {
               </span>
             </div>
             {showHelp && (
-              <p className="text-sm text-gray-600">
+              <p className="absolute inset-x-0 top-9 z-10 rounded-lg bg-white p-3 text-sm text-gray-700 shadow-lg">
                 Wrap a string around your wrist where you wear a watch. Then measure the string.
               </p>
             )}
             <Slider
+              data-testid="wrist-slider"
               thumbLabel="Wrist size"
               thumbValueText={cm(wristMm)}
               min={MIN_WRIST_MM}
@@ -77,24 +80,25 @@ export function PaceBandBuilder() {
               step={5}
               value={[wristMm]}
               onValueChange={([v]) => setWristMm(v)}
-              className="h-10"
+              // A swipe that starts here still scrolls the page. The slider
+              // moves on touch, so put it back when the swipe takes over.
+              onPointerDownCapture={() => {
+                wristBefore.current = wristMm;
+              }}
+              onPointerCancel={() => setWristMm(wristBefore.current)}
+              className="h-10 touch-pan-y"
             />
           </div>
 
           <div className="divide-y divide-gray-200 rounded-2xl bg-gray-100">
-            <PickerRow label="Race">
-              <Picker label="Race" value={race} options={RACE_OPTIONS} onChange={setRace} />
-            </PickerRow>
-            <PickerRow label="Goal time">
-              <TimePicker
-                hours={{ label: "Goal hours", value: hours, options: hourOptions, onChange: setHours }}
-                minutes={{ label: "Goal minutes", value: minutes, options: minuteOptions, onChange: setMinutes }}
-                seconds={{ label: "Goal seconds", value: seconds, options: secondOptions, onChange: setSeconds }}
-              />
-            </PickerRow>
-            <PickerRow label="Times">
-              <Picker label="Times" value={split} options={splitOptions} onChange={setSplit} />
-            </PickerRow>
+            <PickerRow label="Race" value={race} options={RACE_OPTIONS} onChange={setRace} />
+            <TimeRow
+              label="Goal time"
+              hours={{ label: "Goal hours", value: hours, options: hourOptions, onChange: setHours }}
+              minutes={{ label: "Goal minutes", value: minutes, options: minuteOptions, onChange: setMinutes }}
+              seconds={{ label: "Goal seconds", value: seconds, options: secondOptions, onChange: setSeconds }}
+            />
+            <PickerRow label="Splits" value={split} options={splitOptions} onChange={setSplit} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">

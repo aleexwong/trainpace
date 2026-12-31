@@ -34,5 +34,7 @@ export interface Band {
   lengthMm: number;
   loopMm: number;
   wristMm: number;
+  /** Where the printed part starts and ends. Short races leave blank ends. */
+  printed: { top: number; bottom: number };
   shapes: Shape[];
 }

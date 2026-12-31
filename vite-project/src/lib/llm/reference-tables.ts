@@ -29,9 +29,8 @@ import {
   BAND_WIDTH_MM,
   OVERLAP_MM,
   SLACK_MM,
-  formatClock,
 } from "../../features/pace-band/band-math";
-import { MARATHON_KM } from "../units";
+import { KM_PER_MILE, MARATHON_KM } from "../units";
 import type { DocTable } from "./types";
 
 // ── Distances ──────────────────────────────────────────────────────────────
@@ -274,21 +273,30 @@ export function paceBandSizeTable(): DocTable {
   };
 }
 
-/** Even-pace marathon times at the main checkpoints. */
-export function paceBandSplitTable(): DocTable {
-  const checkpoints: [string, number][] = [
-    ["5 km", 5],
-    ["10 km", 10],
-    ["Half", MARATHON_KM / 2],
-    ["30 km", 30],
-    ["40 km", 40],
+// ── Marathon splits ────────────────────────────────────────────────────────
+
+/** Even-pace marathon splits for common goal times. */
+export function marathonSplitTable(): DocTable {
+  const marks: [string, number][] = [
+    ["5K", 5],
+    ["10K", 10],
+    ["Halfway", MARATHON_KM / 2],
+    ["30K", 30],
+    ["20 miles", 20 * KM_PER_MILE],
+    ["40K", 40],
   ];
   return {
     type: "table",
-    headers: ["Goal time", ...checkpoints.map(([label]) => label)],
-    rows: [180, 210, 240, 270, 300].map((minutes) => [
-      formatClock(minutes * 60),
-      ...checkpoints.map(([, km]) => formatClock((minutes * 60 * km) / MARATHON_KM)),
-    ]),
+    caption: "Even-pace marathon splits",
+    headers: ["Goal time", "Pace per km", "Pace per mile", ...marks.map(([label]) => label)],
+    rows: [180, 195, 210, 225, 240, 255, 270, 300].map((minutes) => {
+      const pace = (minutes * 60) / MARATHON_KM;
+      return [
+        formatTime(minutes * 60),
+        formatPace(pace),
+        formatPace(pace * KM_PER_MILE),
+        ...marks.map(([, km]) => formatTime(pace * km)),
+      ];
+    }),
   };
 }

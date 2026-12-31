@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useSearchParams } from "react-router-dom";
-import { simulate, slicePointsToDistance, formatTime, formatPace, timeStringToSeconds, courseDifficultyFactor, realisticCourseTime } from "../simulation-math";
+import { simulate, slicePointsToDistance, formatTime, formatPace, timeStringToSeconds, courseDifficultyFactor, realisticCourseTime, courseSecondsAtKm } from "../simulation-math";
 import { calculateVdot, predictRaceTime } from "@/features/vdot-calculator/vdot-math";
 import type { RaceCourse, SimulationResult } from "../types";
 import marathonData from "@/data/marathon-data.json";
@@ -9,6 +9,9 @@ import { elevationSourceNote } from "@/features/elevation/courseFormat";
 import { STATIC_PAGE_TITLES, SIMULATE_DESCRIPTION } from "@/lib/seo/titles";
 import { BASE_URL } from "@/lib/seo/types";
 import { HALF_MARATHON_KM, KM_PER_MILE, MARATHON_KM } from "@/lib/units";
+import { getPreferredUnit, savePreferredUnit } from "@/lib/distanceUnit";
+import { buildSplits } from "@/lib/splits";
+import { printPaceBand } from "@/lib/paceBand";
 
 const COURSES: RaceCourse[] = Object.entries(
   marathonData as unknown as Record<string, Omit<RaceCourse, "key">>
@@ -146,7 +149,7 @@ export default function RaceSimulator() {
   const [raceDist, setRaceDist] = useState(() => {
     return searchParams.get("dist") === "half" ? RACE_DISTANCES[1] : RACE_DISTANCES[0];
   });
-  const [units, setUnits] = useState<"km" | "mi">("km");
+  const [units, setUnits] = useState<"km" | "mi">(getPreferredUnit);
   const [copiedText, setCopiedText] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -253,6 +256,8 @@ export default function RaceSimulator() {
 
   const presets = raceDist.km < 30 ? HALF_PRESETS : PRESET_GOALS;
 
+  const sharePath = `/simulate?course=${selectedKey}&goal=${encodeURIComponent(goalInput)}&dist=${isFullCourse ? "marathon" : "half"}`;
+
   function displayDist(km: number, decimals = 1): string {
     if (units === "mi") return `${(km / KM_PER_MILE).toFixed(decimals)} mi`;
     return `${km.toFixed(decimals)} km`;
@@ -343,7 +348,7 @@ export default function RaceSimulator() {
             {(["km", "mi"] as const).map((u) => (
               <button
                 key={u}
-                onClick={() => setUnits(u)}
+                onClick={() => { setUnits(u); savePreferredUnit(u); }}
                 className={`px-3 py-1.5 text-sm transition-colors ${
                   units === u
                     ? "bg-slate-700 text-white"
@@ -635,9 +640,23 @@ export default function RaceSimulator() {
           {/* Race Brief — key numbers */}
           {hardestSeg && result.segments[result.fastestSegmentIndex] && (
             <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-medium">Race Brief</h2>
                 <div className="flex gap-3">
+                  <button
+                    onClick={() =>
+                      printPaceBand({
+                        race: isFullCourse ? course.name : `${course.name}, first half`,
+                        unit: units,
+                        splits: buildSplits(raceDist.km, units, (km) =>
+                          courseSecondsAtKm(result.segments, km)
+                        ),
+                      })
+                    }
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Print pace band
+                  </button>
                   <button
                     onClick={() => {
                       const lines = [
@@ -645,11 +664,11 @@ export default function RaceSimulator() {
                         `Fitness needed (flat): ${formatTime(result.flatEquivMarathonTimeSeconds)}`,
                         ``,
                         ...result.checkpoints.map((cp) =>
-                          `${cp.label.padEnd(7)} ${formatTime(cp.cumulativeTimeSeconds).padStart(7)}  ${formatPace(cp.paceSecPerKm)}`
+                          `${cp.label.padEnd(7)} ${formatTime(cp.cumulativeTimeSeconds).padStart(7)}  ${displayPace(cp.paceSecPerKm)}`
                         ),
                         ``,
-                        `Hardest: km ${hardestSeg.startKm.toFixed(1)}-${hardestSeg.endKm.toFixed(1)} @ ${formatPace(hardestSeg.predictedPaceSecPerKm)}`,
-                        `trainpace.com/simulate?course=${selectedKey}&goal=${encodeURIComponent(goalInput)}`,
+                        `Hardest: ${displayDist(hardestSeg.startKm)} to ${displayDist(hardestSeg.endKm)} @ ${displayPace(hardestSeg.predictedPaceSecPerKm)}`,
+                        `trainpace.com${sharePath}`,
                       ];
                       navigator.clipboard?.writeText(lines.join("\n")).then(() => {
                         setCopiedText(true);
@@ -662,8 +681,7 @@ export default function RaceSimulator() {
                   </button>
                   <button
                     onClick={() => {
-                      const url = `${window.location.origin}/simulate?course=${selectedKey}&goal=${encodeURIComponent(goalInput)}&dist=${raceDist.km < 30 ? "half" : "marathon"}`;
-                      navigator.clipboard?.writeText(url).then(() => {
+                      navigator.clipboard?.writeText(`${window.location.origin}${sharePath}`).then(() => {
                         setCopiedLink(true);
                         setTimeout(() => setCopiedLink(false), 2000);
                       });

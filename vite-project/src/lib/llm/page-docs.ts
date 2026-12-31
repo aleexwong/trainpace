@@ -45,8 +45,8 @@ import {
   equivalentRaceTimeTable,
   fuelReferenceTable,
   fuelTimelineTable,
+  marathonSplitTable,
   paceBandSizeTable,
-  paceBandSplitTable,
   planStructureTable,
   trainingPaceTable,
 } from "./reference-tables";
@@ -818,6 +818,12 @@ function calculatorBlocks(): DocBlock[] {
     { type: "heading", level: 2, text: "Training paces by 5K time" },
     trainingPaceTable("km"),
     trainingPaceTable("mile"),
+    { type: "heading", level: 2, text: "Marathon split times by goal time" },
+    marathonSplitTable(),
+    {
+      type: "paragraph",
+      text: "These splits are for an even pace. The calculator shows a split for every kilometer or mile of any race distance. It can also plan a negative split (a second half that is 2% faster than the first). You can print the splits as a pace band to wear on your wrist.",
+    },
     { type: "heading", level: 2, text: "How the zones are used" },
     {
       type: "list",
@@ -929,6 +935,10 @@ function simulateBlocks(): DocBlock[] {
       type: "paragraph",
       text: "The grade adjustment uses the Minetti et al. (2002) energy cost of running on slopes. The simulator also checks the goal against your VDOT, so you can see whether it is realistic for your current fitness.",
     },
+    {
+      type: "paragraph",
+      text: "You can print a pace band for the course. It lists your target time at every kilometer or mile, with the hills already included.",
+    },
     { type: "heading", level: 2, text: "Courses you can simulate" },
     { type: "list", items: courses.map((c) => c.name) },
   ];
@@ -952,7 +962,7 @@ function paceBandBlocks(): DocBlock[] {
       type: "paragraph",
       text: "The splits use an even pace from start to finish. They do not change for hills.",
     },
-    paceBandSplitTable(),
+    marathonSplitTable(),
     { type: "heading", level: 2, text: "How to print and wear it" },
     {
       type: "list",

@@ -14,6 +14,7 @@ import {
   PacePlansSection,
   TrainingPlansSection,
   SearchBar,
+  LoadError,
   deleteRoute,
   deleteFuelPlan,
   deletePacePlan,
@@ -39,6 +40,7 @@ export default function DashboardV2() {
     routes,
     loading: routesLoading,
     error: routesError,
+    reload: reloadRoutes,
     removeRoute,
     updateRoute,
   } = useRoutes(user?.uid);
@@ -46,12 +48,16 @@ export default function DashboardV2() {
   const {
     fuelPlans,
     loading: fuelPlansLoading,
+    error: fuelPlansError,
+    reload: reloadFuelPlans,
     removeFuelPlan,
   } = useFuelPlans(user?.uid);
 
   const {
     pacePlans,
     loading: pacePlansLoading,
+    error: pacePlansError,
+    reload: reloadPacePlans,
     removePacePlan,
     updatePacePlan: updateLocalPacePlan,
   } = usePacePlans(user?.uid);
@@ -59,8 +65,17 @@ export default function DashboardV2() {
   const {
     trainingPlans,
     loading: trainingPlansLoading,
+    error: trainingPlansError,
+    reload: reloadTrainingPlans,
     removePlan: removeTrainingPlan,
   } = useTrainingPlans(user?.uid);
+
+  const activeList = {
+    routes: { error: routesError, reload: reloadRoutes },
+    "pace-plans": { error: pacePlansError, reload: reloadPacePlans },
+    "fuel-plans": { error: fuelPlansError, reload: reloadFuelPlans },
+    "training-plans": { error: trainingPlansError, reload: reloadTrainingPlans },
+  }[activeTab];
 
   // Client-side search filtering (zero Firebase operations)
   const {
@@ -320,14 +335,12 @@ export default function DashboardV2() {
       </div>
 
       {/* Error State */}
-      {routesError && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-          <p className="text-red-700">{routesError}</p>
-        </div>
+      {activeList.error && (
+        <LoadError message={activeList.error} onRetry={activeList.reload} />
       )}
 
       {/* Tab Content */}
-      {activeTab === "routes" && (
+      {!activeList.error && activeTab === "routes" && (
         <RoutesSection
           routes={filteredRoutes}
           loading={routesLoading}
@@ -336,7 +349,7 @@ export default function DashboardV2() {
         />
       )}
 
-      {activeTab === "pace-plans" && (
+      {!activeList.error && activeTab === "pace-plans" && (
         <PacePlansSection
           pacePlans={filteredPacePlans}
           loading={pacePlansLoading}
@@ -346,7 +359,7 @@ export default function DashboardV2() {
         />
       )}
 
-      {activeTab === "fuel-plans" && (
+      {!activeList.error && activeTab === "fuel-plans" && (
         <FuelPlansSection
           fuelPlans={filteredFuelPlans}
           loading={fuelPlansLoading}
@@ -355,7 +368,7 @@ export default function DashboardV2() {
         />
       )}
 
-      {activeTab === "training-plans" && (
+      {!activeList.error && activeTab === "training-plans" && (
         <TrainingPlansSection
           plans={filteredTrainingPlans}
           allPlans={trainingPlans}
