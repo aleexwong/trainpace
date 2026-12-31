@@ -44,6 +44,14 @@ export class CalculatorPage {
     await this.secondsInput.fill(seconds);
   }
 
+  /** A race split by its km or mile, or "Finish". */
+  splitRow(label: string) {
+    return this.page
+      .getByTestId("race-splits")
+      .getByRole("row")
+      .filter({ has: this.page.getByRole("rowheader", { name: label, exact: true }) });
+  }
+
   async calculate() {
     await this.calculateButton.click();
   }

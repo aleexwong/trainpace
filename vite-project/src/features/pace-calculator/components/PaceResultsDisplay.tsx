@@ -15,11 +15,14 @@ import {
 } from "@/components/ui/tooltip";
 import type { PaceResults, PaceUnit } from "../types";
 import { adjustPaceForTerrain } from "../utils";
+import { RaceSplits } from "./RaceSplits";
 
 interface PaceResultsDisplayProps {
   results: PaceResults;
   raceDistance: string;
   raceTime: string;
+  distanceKm: number;
+  totalSeconds: number;
   paceType: PaceUnit;
   onEdit: () => void;
   onCopy: () => void;
@@ -47,6 +50,8 @@ export function PaceResultsDisplay({
   results,
   raceDistance,
   raceTime,
+  distanceKm,
+  totalSeconds,
   paceType,
   onEdit,
   onCopy,
@@ -244,6 +249,13 @@ export function PaceResultsDisplay({
               );
             })}
         </div>
+
+        <RaceSplits
+          distanceKm={distanceKm}
+          totalSeconds={totalSeconds}
+          raceDistance={raceDistance}
+          unit={isPaceKm ? "km" : "mi"}
+        />
 
         {/* Heart Rate Zones Section */}
         {results.heartRateZones && (

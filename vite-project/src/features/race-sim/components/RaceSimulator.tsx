@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useSearchParams } from "react-router-dom";
-import { simulate, slicePointsToDistance, formatTime, formatPace, timeStringToSeconds, courseDifficultyFactor, realisticCourseTime } from "../simulation-math";
+import { simulate, slicePointsToDistance, formatTime, formatPace, timeStringToSeconds, courseDifficultyFactor, realisticCourseTime, courseSecondsAtKm } from "../simulation-math";
 import { calculateVdot, predictRaceTime } from "@/features/vdot-calculator/vdot-math";
 import type { RaceCourse, SimulationResult } from "../types";
 import marathonData from "@/data/marathon-data.json";
@@ -9,6 +9,8 @@ import { COURSE_ELEVATION_NOTE, isMeasuredCourse } from "@/features/elevation/co
 import { STATIC_PAGE_TITLES, SIMULATE_DESCRIPTION } from "@/lib/seo/titles";
 import { BASE_URL } from "@/lib/seo/types";
 import { HALF_MARATHON_KM, KM_PER_MILE, MARATHON_KM } from "@/lib/units";
+import { buildSplits } from "@/lib/splits";
+import { printPaceBand } from "@/lib/paceBand";
 
 const COURSES: RaceCourse[] = Object.entries(
   marathonData as unknown as Record<string, Omit<RaceCourse, "key">>
@@ -639,9 +641,23 @@ export default function RaceSimulator() {
           {/* Race Brief — key numbers */}
           {hardestSeg && result.segments[result.fastestSegmentIndex] && (
             <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-medium">Race Brief</h2>
                 <div className="flex gap-3">
+                  <button
+                    onClick={() =>
+                      printPaceBand({
+                        race: isFullCourse ? course.name : `${course.name}, first half`,
+                        unit: units,
+                        splits: buildSplits(raceDist.km, units, (km) =>
+                          courseSecondsAtKm(result.segments, km)
+                        ),
+                      })
+                    }
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Print pace band
+                  </button>
                   <button
                     onClick={() => {
                       const lines = [
