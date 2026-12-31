@@ -11,6 +11,17 @@ export function formatMeters(meters: number): string {
   return `${Math.round(meters)} m`;
 }
 
+/** Where a course's elevation gain and loss come from, in words for the page. */
+export const ELEVATION_SOURCE_NOTES = {
+  gpx: "Elevation is measured from the course's GPX track. Rises and drops under 3 m are ignored.",
+  organiser: "Elevation gain and loss are based on the race organiser's figures.",
+  estimate: "Elevation gain and loss are estimates. Published figures for this course vary.",
+} as const;
+
+export function elevationSourceNote(source: string): string {
+  return ELEVATION_SOURCE_NOTES[source as keyof typeof ELEVATION_SOURCE_NOTES];
+}
+
 /** Meta description of a course page. Keep it under 160 characters. */
 export function courseDescription(course: {
   name: string;

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import manifest from "@/data/course-elevation.json";
 import marathonData from "@/data/marathon-data.json";
 import { courseGainLoss, isMeasuredCourse } from "../courseElevation";
+import { elevationSourceNote } from "../courseFormat";
 import { profileGainLoss } from "../utils";
 
 const prof = (ele: number[], stepKm = 0.1) =>
@@ -30,6 +31,13 @@ describe("course elevation manifest", () => {
       .flatMap((f) => [...f.answer.matchAll(/(\d+)m \(\d+ft\) of elevation gain/g)])
       .map((m) => Number(m[1]));
     for (const g of gainClaims) expect(g).toBe(c.gainM);
+  });
+
+  it("every course names its elevation source, and only measured ones say GPX", () => {
+    for (const [key, course] of Object.entries(marathonData)) {
+      expect(elevationSourceNote(course.elevationSource), key).toBeTruthy();
+      expect(course.elevationSource === "gpx", key).toBe(isMeasuredCourse(key));
+    }
   });
 
   it("uses the manifest for its own route doc", () => {
