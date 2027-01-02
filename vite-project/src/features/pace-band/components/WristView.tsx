@@ -6,8 +6,8 @@ import { BandFlat } from "./BandFlat";
 
 const DEGREES_PER_PX = 0.55;
 const MAX_ZOOM = 3;
-/** Seen from the elbow side, so each hand gets the mirrored angle. */
-const startView = (hand: Hand): View => ({ roll: 0, yaw: hand === "left" ? -28 : 28, zoom: 1 });
+/** Seen from the fingertip side, so each hand gets the mirrored angle. */
+const startView = (hand: Hand): View => ({ roll: 0, yaw: hand === "left" ? 8 : -8, zoom: 1 });
 const HANDS: { value: Hand; label: string }[] = [
   { value: "left", label: "Left" },
   { value: "right", label: "Right" },

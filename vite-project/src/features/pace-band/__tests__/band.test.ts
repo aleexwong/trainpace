@@ -12,7 +12,7 @@ import {
   textEm,
 } from "../band-math";
 import { buildBandPdf, guessPaper } from "../band-pdf";
-import { ellipseByArc } from "../wrist-scene";
+import { armGeometry, ellipseByArc } from "../arm-geometry";
 import type { RaceId, SplitId } from "../types";
 
 const times = (race: RaceId, goal: number, split: SplitId) =>
@@ -118,4 +118,27 @@ it("draws the 3D wrist at its real circumference", () => {
   const { y: a, z: b } = half;
   expect(Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)))).toBeCloseTo(170, 1);
   expect(angleAt(85)).toBeCloseTo(Math.PI, 5);
+});
+
+describe("3D arm", () => {
+  it.each([130, 170, 220])("is exactly a %i mm wrist under the band", (wristMm) => {
+    const { half } = ellipseByArc(wristMm);
+    const points = armGeometry(wristMm).getAttribute("position");
+    let checked = 0;
+    for (let i = 0; i < points.count; i++) {
+      if (Math.abs(points.getX(i)) > BAND_WIDTH_MM / 2) continue;
+      expect(Math.hypot(points.getY(i) / half.y, points.getZ(i) / half.z)).toBeCloseTo(1, 3);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(100);
+  });
+
+  it("has no holes", () => {
+    const index = armGeometry(170).getIndex()!.array;
+    const edges = new Set<string>();
+    for (let i = 0; i < index.length; i += 3)
+      for (let c = 0; c < 3; c++) edges.add(`${index[i + c]} ${index[i + ((c + 1) % 3)]}`);
+    const open = [...edges].filter((edge) => !edges.has(edge.split(" ").reverse().join(" ")));
+    expect(open).toEqual([]);
+  });
 });
