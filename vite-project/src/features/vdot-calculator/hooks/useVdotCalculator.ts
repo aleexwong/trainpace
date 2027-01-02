@@ -22,6 +22,7 @@ import {
   formatPace,
 } from "../vdot-math";
 import ReactGA from "react-ga4";
+import { trackCalculatorUse } from "@/lib/trackCalculatorUse";
 import { getPreferredUnit, savePreferredUnit } from "@/lib/distanceUnit";
 import { METERS_PER_MILE } from "@/lib/units";
 
@@ -232,7 +233,8 @@ export function useVdotCalculator(initialInputs?: Partial<VdotInputs>) {
     setErrors((prev) => ({ ...prev, time: undefined }));
   }, []);
 
-  const handleCalculate = useCallback(() => {
+  /** `fromLink`: a shared link filled in the form, so nobody pressed Calculate. */
+  const handleCalculate = useCallback(({ fromLink = false } = {}) => {
     const validation = validateInputs(inputs);
     if (!validation.isValid) {
       setErrors(validation.errors);
@@ -276,6 +278,7 @@ export function useVdotCalculator(initialInputs?: Partial<VdotInputs>) {
       action: "Calculated VDOT",
       label: `${inputs.distanceName} - VDOT ${roundedVdot}`,
     });
+    if (!fromLink) trackCalculatorUse("vdot");
   }, [inputs, totalSeconds, paceUnit]);
 
   const handleReset = useCallback(() => {

@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { trackCalculatorUse } from "@/lib/trackCalculatorUse";
 import { generateTrainingPlan, weeksUntilRace } from "../plan-math";
 import type { PlanGeneratorInputs, TrainingPlan } from "../types";
 import {
@@ -37,6 +38,7 @@ export function usePlanGenerator() {
       setPlan(generated);
       saveDraftPlan(generated);
       saveDraftInputs(inputs);
+      trackCalculatorUse("plan");
     } catch (_e) {
       setError("Failed to generate plan. Please check your inputs.");
     }

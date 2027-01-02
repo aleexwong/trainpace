@@ -49,7 +49,7 @@ export function VdotCalculator({ initialInputs, autoCalculate }: VdotCalculatorP
   // Auto-calculate when arriving from a share link
   useEffect(() => {
     if (autoCalculate) {
-      handleCalculate();
+      handleCalculate({ fromLink: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
