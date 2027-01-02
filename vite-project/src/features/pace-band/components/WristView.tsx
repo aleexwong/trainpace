@@ -1,20 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { createWristScene, type View, type WristScene } from "../wrist-scene";
-import type { Band } from "../types";
+import type { Band, Hand } from "../types";
 import { BandFlat } from "./BandFlat";
 
 const DEGREES_PER_PX = 0.55;
 const MAX_ZOOM = 3;
-const START: View = { roll: 0, yaw: -28, zoom: 1 };
+/** Seen from the elbow side, so each hand gets the mirrored angle. */
+const startView = (hand: Hand): View => ({ roll: 0, yaw: hand === "left" ? -28 : 28, zoom: 1 });
+const HANDS: { value: Hand; label: string }[] = [
+  { value: "left", label: "Left" },
+  { value: "right", label: "Right" },
+];
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+interface WristViewProps {
+  band: Band;
+  hand: Hand;
+  onHandChange: (hand: Hand) => void;
+}
+
 /** Default export so the page can load Three.js in its own chunk. */
-export default function WristView({ band }: { band: Band }) {
+export default function WristView({ band, hand, onHandChange }: WristViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<WristScene | null>(null);
-  const view = useRef<View>(START);
+  const view = useRef<View>(startView(hand));
+  const shownHand = useRef(hand);
   const frame = useRef(0);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   /** Degrees per millisecond of the current drag. */
@@ -36,6 +48,7 @@ export default function WristView({ band }: { band: Band }) {
       return;
     }
     sceneRef.current = scene;
+    scene.setHand(shownHand.current);
     scene.setView(view.current);
     const observer = new ResizeObserver(() => scene.resize());
     observer.observe(canvas);
@@ -43,9 +56,10 @@ export default function WristView({ band }: { band: Band }) {
     // Swing into place once, to show that this is an object you can turn.
     if (!reducedMotion()) {
       const start = performance.now();
+      const to = startView(shownHand.current);
       const swing = (now: number) => {
         const left = (1 - Math.min(1, Math.max(0, now - start) / 1600)) ** 3;
-        move({ yaw: START.yaw + 95 * left, roll: START.roll - 50 * left });
+        move({ yaw: to.yaw - Math.sign(to.yaw) * 95 * left, roll: to.roll - 50 * left });
         if (left > 0) frame.current = requestAnimationFrame(swing);
       };
       frame.current = requestAnimationFrame(swing);
@@ -59,6 +73,14 @@ export default function WristView({ band }: { band: Band }) {
   }, [move]);
 
   useEffect(() => sceneRef.current?.setBand(band), [band]);
+
+  useEffect(() => {
+    if (hand === shownHand.current) return;
+    shownHand.current = hand;
+    cancelAnimationFrame(frame.current);
+    sceneRef.current?.setHand(hand);
+    move(startView(hand));
+  }, [hand, move]);
 
   /** Let the arm run on after a swipe, like a scrolling list. */
   const glide = () => {
@@ -114,7 +136,7 @@ export default function WristView({ band }: { band: Band }) {
         ref={canvasRef}
         role="img"
         tabIndex={0}
-        aria-label={`Pace band on a ${band.wristMm / 10} cm wrist, in 3D. Use the arrow keys to turn it, and plus and minus to zoom.`}
+        aria-label={`Pace band on a ${band.wristMm / 10} cm ${hand} wrist, in 3D. Use the arrow keys to turn it, and plus and minus to zoom.`}
         className={cn("h-full w-full cursor-grab touch-none focus:outline-none active:cursor-grabbing", failed ? "hidden" : "block")}
         onKeyDown={(e) => {
           const { roll, yaw, zoom } = view.current;
@@ -134,7 +156,7 @@ export default function WristView({ band }: { band: Band }) {
         }}
         onDoubleClick={() => {
           cancelAnimationFrame(frame.current);
-          move(START);
+          move(startView(hand));
         }}
         onPointerDown={(e) => {
           cancelAnimationFrame(frame.current);
@@ -151,7 +173,27 @@ export default function WristView({ band }: { band: Band }) {
         }}
         onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
       />
-      {failed && <BandFlat band={band} />}
+      {failed ? (
+        <BandFlat band={band} />
+      ) : (
+        <div role="group" aria-label="Wrist" className="absolute bottom-2 left-2 flex rounded-lg bg-white p-0.5 text-sm">
+          {HANDS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={hand === value}
+              onClick={() => onHandChange(value)}
+              // Taller than it looks: 44 px to tap.
+              className={cn(
+                "relative h-8 w-14 rounded-md p-0 before:absolute before:-inset-y-1.5 before:inset-x-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                hand === value ? "bg-gray-200 text-gray-900" : "text-gray-600"
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }
