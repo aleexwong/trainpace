@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   BAND_WIDTH_MM,
@@ -118,4 +119,21 @@ it("draws the 3D wrist at its real circumference", () => {
   const { y: a, z: b } = half;
   expect(Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)))).toBeCloseTo(170, 1);
   expect(angleAt(85)).toBeCloseTo(Math.PI, 5);
+});
+
+it.each([MIN_WRIST_MM, 170, MAX_WRIST_MM])("keeps the skin inside the band on a %i mm wrist", (wristMm) => {
+  const file = readFileSync(new URL("../assets/arm.bin", import.meta.url));
+  const band = ellipseByArc(buildBand({ race: "marathon", goalSeconds: 14400, split: "mi", wristMm }).loopMm).half;
+  // The mesh is a 170 mm wrist in hundredths of a millimetre.
+  const scale = wristMm / 170 / 100;
+  let checked = 0;
+  for (let i = 0; i < file.readUInt32LE(0); i++) {
+    const at = 8 + i * 16;
+    if (Math.abs(file.readInt16LE(at) / 100) > 20) continue;
+    checked++;
+    const y = file.readInt16LE(at + 2) * scale;
+    const z = file.readInt16LE(at + 4) * scale;
+    expect(Math.hypot(y / band.y, z / band.z)).toBeLessThan(1);
+  }
+  expect(checked).toBeGreaterThan(100);
 });

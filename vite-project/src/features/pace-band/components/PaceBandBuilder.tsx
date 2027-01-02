@@ -1,14 +1,19 @@
-import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
+import { Component, Suspense, lazy, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { loadArm } from "../arm-model";
 import { MAX_WRIST_MM, MIN_WRIST_MM, RACES } from "../band-math";
 import { usePaceBand } from "../hooks/usePaceBand";
 import type { RaceId } from "../types";
 import { BandFlat } from "./BandFlat";
 import { PickerRow, TimeRow } from "./PickerRow";
 
-const WristView = lazy(() => import("./WristView"));
+// The 3D code and the arm load side by side, and the view shows when both are in.
+const WristView = lazy(async () => {
+  const [{ default: View }, arm] = await Promise.all([import("./WristView"), loadArm()]);
+  return { default: (props: Omit<ComponentProps<typeof View>, "arm">) => <View {...props} arm={arm} /> };
+});
 
 const RACE_OPTIONS = (Object.keys(RACES) as RaceId[]).map((value) => ({ value, label: RACES[value].label }));
 

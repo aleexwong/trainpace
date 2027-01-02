@@ -7,23 +7,26 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
-  CapsuleGeometry,
-  Color,
   DirectionalLight,
   FrontSide,
   Group,
-  HemisphereLight,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
   Mesh,
   MeshStandardMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
+  PMREMGenerator,
+  RepeatWrapping,
   Scene,
   ShadowMaterial,
   SRGBColorSpace,
-  Vector3,
+  Texture,
   WebGLRenderer,
 } from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import type { ArmModel } from "./arm-model";
 import { OVERLAP_MM } from "./band-math";
 import type { Band, Hand } from "./types";
 
@@ -31,6 +34,12 @@ import type { Band, Hand } from "./types";
 const WRIST_RATIO = 1.4;
 const TEXTURE_PX_PER_MM = 14;
 const GROUND_Y = -92;
+/** These match scripts/build-arm-model.py. The mesh is in hundredths of a mm. */
+const MODEL_WRIST_MM = 170;
+const MODEL_UNIT_MM = 0.01;
+const ATLAS_PX_PER_MM = 2.4;
+/** One tile of the fine skin pattern covers this much skin. */
+const PORE_TILE_MM = 20;
 
 /** Points on an ellipse of the given circumference, looked up by arc length. */
 export function ellipseByArc(circumference: number, ratio = WRIST_RATIO) {
@@ -105,65 +114,55 @@ function bandGeometry(band: Band) {
   return gridGeometry(positions, 2, uvs);
 }
 
-/** [distance along the arm, width scale, depth scale]. Exactly 1 under the band. */
-const ARM: [number, number, number][] = [
-  // A clean cut through the forearm, with a soft edge.
-  [-105, 0.001, 0.001],
-  [-105, 1.1, 1.26],
-  [-103, 1.16, 1.33],
-  [-34, 1, 1],
-  [26, 1, 1],
-  [52, 1.18, 1],
-  [80, 1.32, 0.88],
-  [100, 1.31, 0.72],
-  [114, 1.18, 0.5],
-  [124, 0.8, 0.22],
-  [126, 0.001, 0.001],
-];
-
-function armGeometry(wristMm: number) {
-  const { half } = ellipseByArc(wristMm);
-  const AROUND = 72;
-  const positions: number[] = [];
-  for (let i = 0; i < ARM.length - 1; i++) {
-    const [x0, w0, d0] = ARM[i];
-    const [x1, w1, d1] = ARM[i + 1];
-    for (let k = i === 0 ? 0 : 1; k <= 12; k++) {
-      const f = k / 12;
-      const e = f * f * (3 - 2 * f);
-      for (let a = 0; a <= AROUND; a++) {
-        const t = (a / AROUND) * Math.PI * 2;
-        positions.push(
-          x0 + (x1 - x0) * f,
-          Math.sin(t) * half.y * (w0 + (w1 - w0) * e),
-          Math.cos(t) * half.z * (d0 + (d1 - d0) * e)
-        );
-      }
-    }
-  }
-  const geometry = gridGeometry(positions, AROUND + 1);
-  // The first and last column are the same line: share normals to hide the join.
-  const normals = geometry.getAttribute("normal");
-  for (let first = 0; first < normals.count; first += AROUND + 1) {
-    const last = first + AROUND;
-    const n = new Vector3(
-      normals.getX(first) + normals.getX(last),
-      normals.getY(first) + normals.getY(last),
-      normals.getZ(first) + normals.getZ(last)
-    ).normalize();
-    normals.setXYZ(first, n.x, n.y, n.z);
-    normals.setXYZ(last, n.x, n.y, n.z);
-  }
+/** The layout that scripts/build-arm-model.py writes. */
+function armGeometry(mesh: ArrayBuffer) {
+  const [vertices, indices] = new Uint32Array(mesh, 0, 2);
+  const START = 8;
+  const STRIDE = 16;
+  const end = START + vertices * STRIDE;
+  const shorts = new InterleavedBuffer(new Int16Array(mesh, START, vertices * 8), 8);
+  const unsigned = new InterleavedBuffer(new Uint16Array(mesh, START, vertices * 8), 8);
+  const bytes = new InterleavedBuffer(new Int8Array(mesh, START, vertices * STRIDE), STRIDE);
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new InterleavedBufferAttribute(shorts, 3, 0));
+  geometry.setAttribute("sky", new InterleavedBufferAttribute(unsigned, 1, 3, true));
+  geometry.setAttribute("normal", new InterleavedBufferAttribute(bytes, 3, 8, true));
+  geometry.setAttribute("uv", new InterleavedBufferAttribute(unsigned, 2, 6, true));
+  geometry.setIndex(new BufferAttribute(new Uint16Array(mesh, end, indices), 1));
   return geometry;
 }
 
-function capsule(from: Vector3, to: Vector3, radius: number) {
-  const direction = to.clone().sub(from);
-  const geometry = new CapsuleGeometry(radius, direction.length(), 8, 20);
-  const mesh = new Mesh(geometry);
-  mesh.position.copy(from).add(to).multiplyScalar(0.5);
-  mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), direction.normalize());
-  return mesh;
+function imageTexture(image: HTMLImageElement) {
+  const texture = new Texture(image);
+  texture.flipY = false;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** Skin that gets darker between the fingers and fades out below the elbow. */
+function skinMaterial({ skin, pores }: ArmModel) {
+  const map = imageTexture(skin);
+  map.colorSpace = SRGBColorSpace;
+  const bumpMap = imageTexture(pores);
+  bumpMap.wrapS = bumpMap.wrapT = RepeatWrapping;
+  bumpMap.repeat.set(skin.width, skin.height).divideScalar(ATLAS_PX_PER_MM * PORE_TILE_MM);
+  const material = new MeshStandardMaterial({ map, bumpMap, bumpScale: 0.35, roughness: 0.5, transparent: true });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute float sky;\nvarying float vSky;\nvarying float vAlong;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSky = sky;\nvAlong = position.x / 100.0;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vSky;\nvarying float vAlong;")
+      .replace(
+        "#include <map_fragment>",
+        // Light that reaches a fold has passed through skin, so it is redder.
+        `#include <map_fragment>
+        diffuseColor.rgb *= pow(vec3(vSky), vec3(0.5, 0.9, 1.0));
+        diffuseColor.a *= smoothstep(-235.0, -150.0, vAlong);`
+      );
+  };
+  return material;
 }
 
 function drawBand(band: Band): HTMLCanvasElement {
@@ -202,7 +201,7 @@ export interface WristScene {
 }
 
 /** Throws when the browser has no WebGL. */
-export function createWristScene(canvas: HTMLCanvasElement): WristScene {
+export function createWristScene(canvas: HTMLCanvasElement, model: ArmModel): WristScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
@@ -211,17 +210,24 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 10, 3000);
-  scene.add(new HemisphereLight(0xffffff, 0x94a3b8, 2));
-  const key = new DirectionalLight(0xffffff, 2.6);
+  // Soft light from all sides, as in a room.
+  const room = new RoomEnvironment();
+  const pmrem = new PMREMGenerator(renderer);
+  const surroundings = pmrem.fromScene(room, 0.04);
+  room.dispose();
+  pmrem.dispose();
+  scene.environment = surroundings.texture;
+  scene.environmentIntensity = 0.55;
+  const key = new DirectionalLight(0xffffff, 1.7);
   key.position.set(-90, 260, 170);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
-  key.shadow.radius = 5;
+  key.shadow.radius = 9;
   key.shadow.normalBias = 1.5;
   Object.assign(key.shadow.camera, { left: -220, right: 220, top: 220, bottom: -220, near: 10, far: 700 });
   scene.add(key);
 
-  const ground = new Mesh(new PlaneGeometry(1600, 1600), new ShadowMaterial({ opacity: 0.2 }));
+  const ground = new Mesh(new PlaneGeometry(1600, 1600), new ShadowMaterial({ opacity: 0.13 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = GROUND_Y;
   ground.receiveShadow = true;
@@ -236,7 +242,17 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
   arm.add(limb, strap);
   /** Which way the fingers point: 1 is right (a left hand), -1 is left. */
   let side = 1;
-  const skin = new MeshStandardMaterial({ color: new Color("#b3bfcd"), roughness: 0.6 });
+  let size = 1;
+  const skin = skinMaterial(model);
+  const limbMesh = new Mesh(armGeometry(model.mesh), skin);
+  limbMesh.castShadow = true;
+  limbMesh.receiveShadow = true;
+  limb.add(limbMesh);
+  const placeLimb = () => {
+    const unit = size * MODEL_UNIT_MM;
+    // A thick wrist has a longer hand, but not by as much.
+    limb.scale.set((side * unit) / Math.sqrt(size), -unit, unit);
+  };
   const face = new MeshStandardMaterial({ side: FrontSide, roughness: 0.9 });
   const inside = new MeshStandardMaterial({ color: 0xffffff, side: BackSide, roughness: 0.9 });
 
@@ -253,19 +269,19 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
   let view: View = { roll: 0, yaw: 0, zoom: 1 };
   const place = () => {
     arm.rotation.x = (view.roll * Math.PI) / 180;
-    // Far enough to show 142 mm of height and 245 mm of arm at zoom 1.
-    const height = Math.max(142, 245 / camera.aspect) / view.zoom;
+    // Far enough to show 142 mm of height and 270 mm of arm at zoom 1.
+    const height = Math.max(142, 270 / camera.aspect) / view.zoom;
     const distance = height / 2 / Math.tan((camera.fov * Math.PI) / 360);
     const yaw = (view.yaw * Math.PI) / 180;
     const pitch = 0.3;
-    // Look at the middle of the arm, and at the band when zoomed in.
-    const x = (side * 22) / view.zoom ** 2;
+    // Look at the middle of the hand and wrist, and at the band when zoomed in.
+    const x = (side * 72) / view.zoom ** 2;
     camera.position.set(
       x + distance * Math.cos(pitch) * Math.sin(yaw),
       distance * Math.sin(pitch),
       distance * Math.cos(pitch) * Math.cos(yaw)
     );
-    camera.lookAt(x, -12 / view.zoom ** 2, 0);
+    camera.lookAt(x, -3 / view.zoom ** 2, 0);
     draw();
   };
 
@@ -273,39 +289,17 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
   // it comes back, because nothing else would.
   canvas.addEventListener("webglcontextrestored", draw);
 
-  const clearArm = () => {
-    [limb, strap].forEach((group) => {
-      group.children.forEach((child) => (child as Mesh).geometry.dispose());
-      group.clear();
-    });
+  const clearStrap = () => {
+    strap.children.forEach((child) => (child as Mesh).geometry.dispose());
+    strap.clear();
     face.map?.dispose();
   };
 
   return {
     setBand(band) {
-      clearArm();
-      const { half } = ellipseByArc(band.wristMm);
-      const palm = half.y * 1.28;
-      const depth = half.z;
-      // Two joints per finger, slightly curled, so the hand reads as a hand.
-      const fingers = [0.74, 0.25, -0.25, -0.73].flatMap((f, i) => {
-        const reach = [68, 76, 71, 56][i];
-        const radius = palm * [0.205, 0.215, 0.205, 0.18][i];
-        const knuckle = new Vector3(104, f * palm, 0);
-        const joint = new Vector3(104 + reach * 0.55, f * palm * 1.08, -depth * 0.12);
-        const tip = new Vector3(104 + reach, f * palm * 1.12, -depth * 0.6);
-        return [capsule(knuckle, joint, radius), capsule(joint, tip, radius * 0.9)];
-      });
-      const thumbBase = new Vector3(46, half.y * 0.66, 0);
-      const thumbJoint = new Vector3(80, half.y * 1.6, depth * 0.2);
-      const thumbTip = new Vector3(112, half.y * 1.95, depth * 0.25);
-      limb.add(
-        new Mesh(armGeometry(band.wristMm)),
-        capsule(thumbBase, thumbJoint, half.y * 0.34),
-        capsule(thumbJoint, thumbTip, half.y * 0.28),
-        ...fingers
-      );
-      limb.children.forEach((child) => ((child as Mesh).material = skin));
+      clearStrap();
+      size = band.wristMm / MODEL_WRIST_MM;
+      placeLimb();
 
       const texture = new CanvasTexture(drawBand(band));
       texture.colorSpace = SRGBColorSpace;
@@ -314,7 +308,7 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
       face.needsUpdate = true;
       const geometry = bandGeometry(band);
       strap.add(new Mesh(geometry, face), new Mesh(geometry, inside));
-      [...limb.children, ...strap.children].forEach((child) => {
+      strap.children.forEach((child) => {
         child.castShadow = true;
         child.receiveShadow = true;
       });
@@ -322,7 +316,7 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
     },
     setHand(hand) {
       side = hand === "left" ? 1 : -1;
-      limb.scale.set(side, -1, 1);
+      placeLimb();
       place();
     },
     setView(next) {
@@ -340,7 +334,11 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
     dispose() {
       cancelAnimationFrame(frame);
       canvas.removeEventListener("webglcontextrestored", draw);
-      clearArm();
+      clearStrap();
+      limbMesh.geometry.dispose();
+      skin.map?.dispose();
+      skin.bumpMap?.dispose();
+      surroundings.dispose();
       [skin, face, inside, ground.material].forEach((m) => m.dispose());
       ground.geometry.dispose();
       key.dispose();

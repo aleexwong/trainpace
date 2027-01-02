@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import type { ArmModel } from "../arm-model";
 import { createWristScene, type View, type WristScene } from "../wrist-scene";
 import type { Band, Hand } from "../types";
 import { BandFlat } from "./BandFlat";
@@ -7,7 +8,7 @@ import { BandFlat } from "./BandFlat";
 const DEGREES_PER_PX = 0.55;
 const MAX_ZOOM = 3;
 /** Seen from the elbow side, so each hand gets the mirrored angle. */
-const startView = (hand: Hand): View => ({ roll: 0, yaw: hand === "left" ? -28 : 28, zoom: 1 });
+const startView = (hand: Hand): View => ({ roll: 0, yaw: hand === "left" ? -14 : 14, zoom: 1 });
 const HANDS: { value: Hand; label: string }[] = [
   { value: "left", label: "Left" },
   { value: "right", label: "Right" },
@@ -16,13 +17,14 @@ const HANDS: { value: Hand; label: string }[] = [
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 interface WristViewProps {
+  arm: ArmModel;
   band: Band;
   hand: Hand;
   onHandChange: (hand: Hand) => void;
 }
 
 /** Default export so the page can load Three.js in its own chunk. */
-export default function WristView({ band, hand, onHandChange }: WristViewProps) {
+export default function WristView({ arm, band, hand, onHandChange }: WristViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<WristScene | null>(null);
   const view = useRef<View>(startView(hand));
@@ -42,7 +44,7 @@ export default function WristView({ band, hand, onHandChange }: WristViewProps) 
     const canvas = canvasRef.current!;
     let scene: WristScene;
     try {
-      scene = createWristScene(canvas);
+      scene = createWristScene(canvas, arm);
     } catch {
       setFailed(true);
       return;
@@ -70,7 +72,7 @@ export default function WristView({ band, hand, onHandChange }: WristViewProps) 
       sceneRef.current = null;
       scene.dispose();
     };
-  }, [move]);
+  }, [arm, move]);
 
   useEffect(() => sceneRef.current?.setBand(band), [band]);
 
