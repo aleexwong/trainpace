@@ -33,18 +33,19 @@ final class TodayTests: XCTestCase {
         let row = app.buttons.matching(runRow).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 20))
         XCTAssertEqual(row.value as? String, "Not done")
+        let name = row.label
         row.tap()
         expectation(for: done, evaluatedWith: row)
         waitForExpectations(timeout: 5)
 
-        // The sample plan has nothing done from this week on, except that row.
+        // The label has the date, so this is the same run.
         app.tabBars.buttons["Plan"].tap()
-        let ticked = app.buttons.matching(
-            NSCompoundPredicate(andPredicateWithSubpredicates: [runRow, done])
-        ).firstMatch
-        XCTAssertTrue(ticked.waitForExistence(timeout: 5))
-        ticked.tap()
-        XCTAssertTrue(ticked.waitForNonExistence(timeout: 5))
+        let planRow = app.buttons[name]
+        XCTAssertTrue(planRow.waitForExistence(timeout: 5))
+        XCTAssertEqual(planRow.value as? String, "Done")
+        planRow.tap()
+        expectation(for: NSPredicate(format: "value == 'Not done'"), evaluatedWith: planRow)
+        waitForExpectations(timeout: 5)
     }
 
     @MainActor

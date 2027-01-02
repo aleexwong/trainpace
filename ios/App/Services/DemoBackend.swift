@@ -3,28 +3,34 @@ import Foundation
 import TrainPaceCore
 
 /// Sample data for simulators, UI tests and builds without a Firebase config.
-/// Pass `-signedOut` to start on the sign-in screen, `-loadError` to fail the
-/// first load, or `-widgetTick` to start after a tap on the widget's button.
+/// Pass `-signedOut` to start on the sign-in screen, `-loadError` to fail until
+/// "Try again" is tapped, or `-widgetTick` to start after a tap on the widget's button.
 @MainActor
 final class DemoBackend: PlanBackend {
     private var plan = DemoBackend.samplePlan()
+    /// The app loads once at launch and again as it becomes active.
+    private var failuresLeft = ProcessInfo.processInfo.arguments.contains("-loadError") ? 2 : 0
     private var onEvent: (@MainActor (BackendEvent) -> Void)?
 
     func start(_ onEvent: @escaping @MainActor (BackendEvent) -> Void) {
         self.onEvent = onEvent
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-signedOut") { return onEvent(.signedOut) }
-        if arguments.contains("-loadError") {
-            return onEvent(.loadFailed("Couldn't load your plans. Check your connection and try again."))
-        }
         if arguments.contains("-widgetTick") {
             SharedStore().plan = plan
             SharedStore().markTodayDone()
         }
-        onEvent(.plans([plan]))
+        reload()
     }
 
-    func reload() { onEvent?(.plans([plan])) }
+    func reload() {
+        if failuresLeft > 0 {
+            failuresLeft -= 1
+            onEvent?(.loadFailed("Couldn't load your plans. Check your connection and try again."))
+        } else {
+            onEvent?(.plans([plan]))
+        }
+    }
     func signIn(email: String, password: String) async throws { onEvent?(.plans([plan])) }
     func resetPassword(email: String) async throws {}
     func signOut() throws { onEvent?(.signedOut) }
