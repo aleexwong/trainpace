@@ -27,7 +27,7 @@ class ViewBoundary extends Component<{ fallback: ReactNode; children: ReactNode 
 }
 
 export function PaceBandBuilder() {
-  const { race, setRace, hours, setHours, hourOptions, minutes, setMinutes, minuteOptions, seconds, setSeconds, secondOptions, split, setSplit, splitOptions, wristMm, setWristMm, band, print, save } =
+  const { race, setRace, hours, setHours, hourOptions, minutes, setMinutes, minuteOptions, seconds, setSeconds, secondOptions, split, setSplit, splitOptions, wristMm, setWristMm, hand, setHand, band, print, save } =
     usePaceBand();
   const [showHelp, setShowHelp] = useState(false);
   const wristBefore = useRef(wristMm);
@@ -40,7 +40,7 @@ export function PaceBandBuilder() {
         <div className="relative h-[clamp(11rem,32svh,15rem)] min-w-0 overflow-hidden rounded-2xl bg-slate-200 has-[canvas:focus-visible]:ring-2 has-[canvas:focus-visible]:ring-ring lg:h-[460px]">
           <ViewBoundary fallback={<BandFlat band={band} />}>
             <Suspense fallback={null}>
-              <WristView band={band} />
+              <WristView band={band} hand={hand} onHandChange={setHand} />
             </Suspense>
           </ViewBoundary>
           <span data-testid="band-size" className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-white px-1.5 py-0.5 text-xs text-gray-600">

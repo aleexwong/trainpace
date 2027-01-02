@@ -25,12 +25,12 @@ import {
   WebGLRenderer,
 } from "three";
 import { OVERLAP_MM } from "./band-math";
-import type { Band } from "./types";
+import type { Band, Hand } from "./types";
 
 /** A wrist is wider than it is thick. This is the usual width-to-depth ratio. */
 const WRIST_RATIO = 1.4;
 const TEXTURE_PX_PER_MM = 14;
-const GROUND_Y = -78;
+const GROUND_Y = -92;
 
 /** Points on an ellipse of the given circumference, looked up by arc length. */
 export function ellipseByArc(circumference: number, ratio = WRIST_RATIO) {
@@ -194,6 +194,7 @@ export interface View {
 
 export interface WristScene {
   setBand(band: Band): void;
+  setHand(hand: Hand): void;
   /** `roll` turns the arm, `yaw` walks around it (degrees). `zoom` 1 shows it all. */
   setView(view: View): void;
   resize(): void;
@@ -228,6 +229,13 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
 
   const arm = new Group();
   scene.add(arm);
+  // The limb is modelled as a right hand with the thumb up. It is flipped so
+  // the thumb points at the runner, and the band's text always reads the same way.
+  const limb = new Group();
+  const strap = new Group();
+  arm.add(limb, strap);
+  /** Which way the fingers point: 1 is right (a left hand), -1 is left. */
+  let side = 1;
   const skin = new MeshStandardMaterial({ color: new Color("#b3bfcd"), roughness: 0.6 });
   const face = new MeshStandardMaterial({ side: FrontSide, roughness: 0.9 });
   const inside = new MeshStandardMaterial({ color: 0xffffff, side: BackSide, roughness: 0.9 });
@@ -251,13 +259,13 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
     const yaw = (view.yaw * Math.PI) / 180;
     const pitch = 0.3;
     // Look at the middle of the arm, and at the band when zoomed in.
-    const x = 22 / view.zoom ** 2;
+    const x = (side * 22) / view.zoom ** 2;
     camera.position.set(
       x + distance * Math.cos(pitch) * Math.sin(yaw),
       distance * Math.sin(pitch),
       distance * Math.cos(pitch) * Math.cos(yaw)
     );
-    camera.lookAt(x, -6 / view.zoom ** 2, 0);
+    camera.lookAt(x, -12 / view.zoom ** 2, 0);
     draw();
   };
 
@@ -266,8 +274,10 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
   canvas.addEventListener("webglcontextrestored", draw);
 
   const clearArm = () => {
-    arm.children.forEach((child) => (child as Mesh).geometry.dispose());
-    arm.clear();
+    [limb, strap].forEach((group) => {
+      group.children.forEach((child) => (child as Mesh).geometry.dispose());
+      group.clear();
+    });
     face.map?.dispose();
   };
 
@@ -286,16 +296,16 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
         const tip = new Vector3(104 + reach, f * palm * 1.12, -depth * 0.6);
         return [capsule(knuckle, joint, radius), capsule(joint, tip, radius * 0.9)];
       });
-      const thumbBase = new Vector3(44, half.y * 0.62, -depth * 0.2);
-      const thumbJoint = new Vector3(82, half.y * 1.45, -depth * 0.4);
-      const thumbTip = new Vector3(112, half.y * 1.72, -depth * 0.55);
-      arm.add(
+      const thumbBase = new Vector3(46, half.y * 0.66, 0);
+      const thumbJoint = new Vector3(80, half.y * 1.6, depth * 0.2);
+      const thumbTip = new Vector3(112, half.y * 1.95, depth * 0.25);
+      limb.add(
         new Mesh(armGeometry(band.wristMm)),
         capsule(thumbBase, thumbJoint, half.y * 0.34),
         capsule(thumbJoint, thumbTip, half.y * 0.28),
         ...fingers
       );
-      arm.children.forEach((child) => ((child as Mesh).material = skin));
+      limb.children.forEach((child) => ((child as Mesh).material = skin));
 
       const texture = new CanvasTexture(drawBand(band));
       texture.colorSpace = SRGBColorSpace;
@@ -303,12 +313,17 @@ export function createWristScene(canvas: HTMLCanvasElement): WristScene {
       face.map = texture;
       face.needsUpdate = true;
       const geometry = bandGeometry(band);
-      arm.add(new Mesh(geometry, face), new Mesh(geometry, inside));
-      arm.children.forEach((child) => {
+      strap.add(new Mesh(geometry, face), new Mesh(geometry, inside));
+      [...limb.children, ...strap.children].forEach((child) => {
         child.castShadow = true;
         child.receiveShadow = true;
       });
       draw();
+    },
+    setHand(hand) {
+      side = hand === "left" ? 1 : -1;
+      limb.scale.set(side, -1, 1);
+      place();
     },
     setView(next) {
       view = next;

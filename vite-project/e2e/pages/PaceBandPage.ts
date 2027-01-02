@@ -11,6 +11,7 @@ export class PaceBandPage {
   readonly wristSlider: Locator;
   readonly wristSize: Locator;
   readonly bandSize: Locator;
+  readonly rightWrist: Locator;
   readonly printButton: Locator;
   readonly saveButton: Locator;
 
@@ -25,6 +26,7 @@ export class PaceBandPage {
     this.wristSlider = page.getByRole("slider", { name: "Wrist size" });
     this.wristSize = page.getByTestId("wrist-size");
     this.bandSize = page.getByTestId("band-size");
+    this.rightWrist = page.getByRole("button", { name: "Right", exact: true });
     this.saveButton = page.getByRole("button", { name: "Save PDF" });
     this.printButton = page.getByRole("button", { name: /^Print/ });
   }

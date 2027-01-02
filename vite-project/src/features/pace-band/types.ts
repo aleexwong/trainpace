@@ -1,3 +1,4 @@
+export type Hand = "left" | "right";
 export type RaceId = "marathon" | "half" | "10k";
 
 /** How often a time is printed. */

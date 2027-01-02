@@ -15,11 +15,11 @@ import {
 } from "../band-math";
 import { buildBandPdf, guessPaper } from "../band-pdf";
 import { printPdf, savePdf } from "../print-band";
-import type { RaceId, SplitId } from "../types";
+import type { Hand, RaceId, SplitId } from "../types";
 
 const PATH = "/pace-band";
 const STORAGE_KEY = "trainpace:pace-band";
-const SETTING_KEYS = ["race", "goal", "every", "wrist"];
+const SETTING_KEYS = ["race", "goal", "every", "wrist", "hand"];
 
 function savedSettings(): string {
   try {
@@ -39,7 +39,9 @@ function readSettings(params: URLSearchParams) {
   const goalSeconds = isValidGoal(race, goal) ? goal : RACES[race].defaultSeconds;
   const wrist = Math.round(Number(params.get("wrist")) / 5) * 5;
   const wristMm = wrist >= MIN_WRIST_MM && wrist <= MAX_WRIST_MM ? wrist : DEFAULT_WRIST_MM;
-  return { race, split, goalSeconds, wristMm };
+  // Most runners wear a band or watch on the left.
+  const hand: Hand = params.get("hand") === "right" ? "right" : "left";
+  return { race, split, goalSeconds, wristMm, hand };
 }
 
 const SIXTY = Array.from({ length: 60 }, (_, i) => i);
@@ -69,6 +71,7 @@ export function usePaceBand() {
   const goalSeconds = goals[race];
   const [split, setSplitState] = useState(initial.split);
   const [wristMm, setWristMm] = useState(initial.wristMm);
+  const [hand, setHand] = useState(initial.hand);
 
   const hours = Math.floor(goalSeconds / 3600);
   const minutes = Math.floor((goalSeconds % 3600) / 60);
@@ -91,6 +94,7 @@ export function usePaceBand() {
     goal: String(goalSeconds),
     every: split,
     wrist: String(wristMm),
+    hand,
   }).toString();
   /** Nothing to save until the runner changes something. */
   const firstQuery = useRef(query);
@@ -147,6 +151,8 @@ export function usePaceBand() {
     },
     wristMm,
     setWristMm,
+    hand,
+    setHand,
     band,
     print: () => {
       void printPdf(...pdf());

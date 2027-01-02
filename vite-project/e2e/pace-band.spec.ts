@@ -38,6 +38,16 @@ test.describe("Pace band", () => {
     await expect(band.hours).toHaveValue("2");
   });
 
+  test("should show the band on the other wrist and remember it", async ({ page }) => {
+    const band = new PaceBandPage(page);
+    await band.goto();
+    await expect(band.preview()).toHaveAccessibleName(/left wrist/);
+    await band.rightWrist.click();
+    await expect(band.preview()).toHaveAccessibleName(/right wrist/);
+    await band.goto();
+    await expect(band.rightWrist).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("should save a change at once and not pull the runner back", async ({ page }) => {
     const band = new PaceBandPage(page);
     await band.goto();
