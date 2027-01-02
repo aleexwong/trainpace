@@ -14,12 +14,11 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
-    TARGETED_DEVICE_FAMILY: "1"
 targets:
   TrainPace:
     type: application
     platform: iOS
-    sources: [App]
+    sources: [App, Shared]
     dependencies:
       - package: TrainPaceCore
       - package: Firebase
@@ -30,6 +29,10 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.trainpace.app
+        # iPhone only. Set on each target: XcodeGen's iOS preset ("1,2") wins
+        # over a project-wide value, and an iPad build that is portrait only
+        # fails App Store upload.
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     info:
@@ -42,7 +45,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSHealthShareUsageDescription: TrainPace reads your runs to mark the workouts in your training plan as done.
-        # WorkoutKit asks for this when it adds workouts to Apple Watch.
+        # For adding planned workouts to Apple Watch. The app saves nothing to Health.
         NSHealthUpdateUsageDescription: TrainPace adds your planned workouts to the Workout app on Apple Watch.
     entitlements:
       path: App/TrainPace.entitlements
@@ -52,12 +55,13 @@ targets:
   TrainPaceWidget:
     type: app-extension
     platform: iOS
-    sources: [Widget]
+    sources: [Widget, Shared]
     dependencies:
       - package: TrainPaceCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.trainpace.app.widget
+        TARGETED_DEVICE_FAMILY: "1"
     info:
       path: Widget/Info.plist
       properties:

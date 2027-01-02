@@ -48,7 +48,31 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(schedule.workouts[0].isDone)
     }
 
+    func testDecodesADocumentWithoutAnID() throws {
+        let json = """
+        {"name":"5K","goalRace":"5K","raceDate":"2026-12-22","totalWeeks":8,"weeks":[],
+         "paces":{"easy":"7:00","tempo":"6:00","interval":"5:30","long":"7:30","recovery":"7:30"}}
+        """
+        let plan = try JSONDecoder().decode(TrainingPlan.self, from: Data(json.utf8))
+        XCTAssertEqual(plan.id, "")
+        XCTAssertEqual(plan.totalWeeks, 8)
+        XCTAssertNil(plan.completedWorkouts)
+    }
+
     // MARK: Dates
+
+    func testCountsDaysWhenAClockChangeSkipsMidnight() throws {
+        // In Chile, 8 September 2024 started at 01:00.
+        var chile = Calendar(identifier: .gregorian)
+        chile.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Santiago"))
+        let schedule = try XCTUnwrap(Schedule(plan(race: "2024-09-29", weeks: 4), calendar: chile))
+        func september(_ day: Int) throws -> Date {
+            try XCTUnwrap(chile.date(from: DateComponents(year: 2024, month: 9, day: day, hour: 9)))
+        }
+        XCTAssertEqual(schedule.days(from: try september(8), to: try september(9)), 1)
+        XCTAssertEqual(schedule.days(from: try september(9), to: try september(8)), -1)
+        XCTAssertEqual(schedule.daysToRace(now: try september(8)), 21)
+    }
 
     func testRaceDayLandsOnTheRaceDateForEveryWeekday() throws {
         for (index, day) in RunDay.allCases.enumerated() {
@@ -56,7 +80,7 @@ final class CoreTests: XCTestCase {
             p.weeks[5].days = [TrainingDay(day: day, workout: Workout(type: .race, label: "Race Day", description: "", durationMin: 0, distanceKm: 21.1))]
             let schedule = try XCTUnwrap(Schedule(p, calendar: calendar))
             XCTAssertEqual(schedule.workouts.last?.date, at(2026, 12, 21 + index), "\(day)")
-            XCTAssertEqual(schedule.start, at(2026, 11, 16))
+            XCTAssertEqual(schedule.start, at(2026, 11, 16, 0))
         }
     }
 
@@ -96,6 +120,13 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(activeSchedule(in: [past], now: now, calendar: calendar))
     }
 
+    func testActivePlanKeepsTheGivenOrderForTheSameRaceDate() {
+        var newest = plan(), older = plan()
+        newest.id = "newest"
+        older.id = "older"
+        XCTAssertEqual(activeSchedule(in: [newest, older], now: at(2026, 12, 1), calendar: calendar)?.plan.id, "newest")
+    }
+
     // MARK: Units (same values as planUnits.test.ts)
 
     func testDistances() {
@@ -110,7 +141,8 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(PaceRange("6:00-6:30 min/km")?.format(.km), "6:00–6:30 /km")
         XCTAssertEqual(PaceRange("8:03-8:03 min/mi")?.format(.km), "5:00 /km")
         XCTAssertEqual(PaceRange("2:10-2:20 min/km")?.format(.km), "2:10–2:20 /km")
-        for bad in ["0:28-0:31 min/km", "fast", "25:00"] { XCTAssertNil(PaceRange(bad), bad) }
+        XCTAssertEqual(PaceRange("1:45")?.format(.km), "1:45 /km")
+        for bad in ["1:39", "0:28-0:31 min/km", "fast", "25:00"] { XCTAssertNil(PaceRange(bad), bad) }
     }
 
     func testOldPlansSavedInMilesAreNotConvertedTwice() {
@@ -148,6 +180,32 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(open.completions(from: [run(17, km: 10)], skipping: ["1:Tue"]), [:])
     }
 
+    func testARunSavedByTwoAppsCountsOnce() throws {
+        let schedule = try XCTUnwrap(Schedule(plan(), calendar: calendar))
+        XCTAssertEqual(schedule.completions(from: [run(17, km: 5), run(17, km: 5.1)]), [:])
+        XCTAssertEqual(
+            schedule.completions(from: [run(17, km: 5), run(17, km: 5.1), run(17, km: 2, hour: 18)]),
+            ["1:Tue": at(2026, 11, 17, 19)]
+        )
+    }
+
+    func testAShortRunDoesNotCompleteRaceDay() throws {
+        // The website saves race day with distanceKm 0. This race is a half marathon.
+        var p = plan(race: "2026-11-22", weeks: 1)
+        p.weeks[0].days = [TrainingDay(day: .sun, workout: Workout(type: .race, label: "Race Day", description: "", durationMin: 0, distanceKm: 0))]
+        let schedule = try XCTUnwrap(Schedule(p, calendar: calendar))
+        XCTAssertEqual(schedule.completions(from: [run(22, km: 2)]), [:])
+        XCTAssertEqual(schedule.completions(from: [run(22, km: 21.3)]), ["1:Sun": at(2026, 11, 22, 8)])
+    }
+
+    func testAMovedWorkoutMatchesRunsOnItsNewDay() throws {
+        var p = plan()
+        p.weeks[0].days[1].day = .wed
+        let schedule = try XCTUnwrap(Schedule(p, calendar: calendar))
+        XCTAssertEqual(schedule.completions(from: [run(17, km: 10)]), [:])
+        XCTAssertEqual(schedule.completions(from: [run(18, km: 10)]), ["1:Wed": at(2026, 11, 18, 8)])
+    }
+
     // MARK: Widget store
 
     func testSharedPlanRoundTrip() throws {
@@ -158,5 +216,22 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(store.plan, plan())
         store.plan = nil
         XCTAssertNil(store.plan)
+    }
+
+    func testMarkingTodayDoneOutsideTheApp() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "CoreTestsPending"))
+        defer { defaults.removePersistentDomain(forName: "CoreTestsPending") }
+        let store = SharedStore(defaults: defaults)
+        XCTAssertNil(store.markTodayDone(now: at(2026, 11, 17), calendar: calendar))
+        store.plan = plan()
+
+        // Wednesday is a rest day. Tuesday has a run, and a second tap changes nothing.
+        XCTAssertNil(store.markTodayDone(now: at(2026, 11, 18), calendar: calendar))
+        XCTAssertEqual(store.pendingTicks, [])
+        for _ in 1...2 {
+            XCTAssertEqual(store.markTodayDone(now: at(2026, 11, 17), calendar: calendar)?.id, "1:Tue")
+        }
+        XCTAssertEqual(store.pendingTicks, [PendingTick(planID: plan().id, key: "1:Tue", date: at(2026, 11, 17))])
+        XCTAssertEqual(store.plan?.completedWorkouts?.keys.sorted(), ["1:Tue"])
     }
 }

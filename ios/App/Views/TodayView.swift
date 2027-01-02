@@ -6,6 +6,7 @@ struct TodayView: View {
     let schedule: Schedule
     @State private var sending = false
     @State private var sent: [ScheduledWorkout] = []
+    @State private var sentUnit: DistanceUnit?
 
     var body: some View {
         NavigationStack {
@@ -15,6 +16,7 @@ struct TodayView: View {
                         TodayWorkout(item: today, pace: schedule.plan.pace(for: today.workout.type))
                     } else {
                         Text(emptyDayTitle).font(.largeTitle.bold())
+                            .accessibilityAddTraits(.isHeader)
                     }
                 }
                 .listRowSeparator(.hidden)
@@ -30,6 +32,8 @@ struct TodayView: View {
                         ForEach(upcoming) { WorkoutRow(item: $0) }
                         watchButton
                     }
+                } else {
+                    watchButton
                 }
             }
             .listStyle(.plain)
@@ -41,12 +45,16 @@ struct TodayView: View {
     @ViewBuilder private var watchButton: some View {
         let workouts = model.watchWorkouts
         if !workouts.isEmpty {
-            let isSent = sent == workouts
+            let isSent = sent == workouts && sentUnit == model.unit
             Button(isSent ? "Sent to Apple Watch" : "Send to Apple Watch",
                    systemImage: isSent ? "checkmark" : "applewatch") {
                 sending = true
+                let unit = model.unit
                 Task {
-                    if await model.sendToWatch() { sent = workouts }
+                    if await model.sendToWatch() {
+                        sent = workouts
+                        sentUnit = unit
+                    }
                     sending = false
                 }
             }
@@ -67,7 +75,7 @@ struct TodayView: View {
 
     private var countdown: String {
         switch schedule.daysToRace(now: model.now) {
-        case 0: "Race day"
+        case 0: "\(schedule.plan.goalRace) today"
         case 1: "\(schedule.plan.goalRace) tomorrow"
         case let days: "\(schedule.plan.goalRace) in \(days) days"
         }
@@ -84,9 +92,10 @@ private struct TodayWorkout: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Today").foregroundStyle(.secondary)
                 Text(item.workout.label).font(.largeTitle.bold())
-                HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    if let km = item.workout.distanceKm, km > 0 { Text(model.unit.format(km: km)) }
-                    if let pace { Text(pace.format(model.unit)) }
+                    .accessibilityAddTraits(.isHeader)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 16) { targets }
+                    VStack(alignment: .leading) { targets }
                 }
                 .font(.title2).monospacedDigit()
             }
@@ -94,6 +103,7 @@ private struct TodayWorkout: View {
             if item.isDone {
                 Button { model.toggle(item) } label: {
                     Label("Done", systemImage: "checkmark").frame(maxWidth: .infinity)
+                        .foregroundStyle(Color.primary)
                 }
                 .buttonStyle(.bordered)
                 .accessibilityHint("Marks this run as not done")
@@ -102,9 +112,15 @@ private struct TodayWorkout: View {
                     Text("Mark done").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(Color.buttonFill)
             }
         }
         .controlSize(.large)
         .padding(.vertical, 8)
+    }
+
+    @ViewBuilder private var targets: some View {
+        if let km = item.workout.distanceKm, km > 0 { Text(model.unit.format(km: km)) }
+        if let pace { Text(pace.format(model.unit)) }
     }
 }

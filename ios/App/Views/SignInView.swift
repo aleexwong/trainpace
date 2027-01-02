@@ -6,6 +6,9 @@ struct SignInView: View {
     @State private var password = ""
     @State private var message: String?
     @State private var busy = false
+    @FocusState private var focus: Field?
+
+    private enum Field { case email, password }
 
     var body: some View {
         NavigationStack {
@@ -16,18 +19,30 @@ struct SignInView: View {
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .focused($focus, equals: .email)
+                        .submitLabel(.next)
+                        .onSubmit { focus = .password }
                     SecureField("Password", text: $password)
                         .textContentType(.password)
+                        .focused($focus, equals: .password)
+                        .submitLabel(.go)
+                        .onSubmit { signIn() }
                 } footer: {
                     if let message { Text(message) }
                 }
                 Section {
-                    Button("Sign in") {
-                        run(failure: "Couldn't sign in. Check your email and password.") {
-                            try await model.signIn(email: email, password: password)
-                        }
+                    Button { signIn() } label: {
+                        Text("Sign in").frame(maxWidth: .infinity)
+                            .overlay(alignment: .trailing) { if busy { ProgressView() } }
                     }
-                    .disabled(email.isEmpty || password.isEmpty || busy)
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .tint(Color.buttonFill)
+                    .disabled(!canSignIn)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+                Section {
                     Button("Reset password") {
                         run(failure: "Couldn't send the email. Check the address.") {
                             try await model.resetPassword(email: email)
@@ -38,6 +53,18 @@ struct SignInView: View {
                 }
             }
             .navigationTitle("TrainPace")
+            .onChange(of: message) { _, message in
+                if let message { AccessibilityNotification.Announcement(message).post() }
+            }
+        }
+    }
+
+    private var canSignIn: Bool { !email.isEmpty && !password.isEmpty && !busy }
+
+    private func signIn() {
+        guard canSignIn else { return }
+        run(failure: "Couldn't sign in. Check your email and password.") {
+            try await model.signIn(email: email, password: password)
         }
     }
 

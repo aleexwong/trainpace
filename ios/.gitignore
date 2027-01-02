@@ -9,3 +9,8 @@ xcuserdata/
 .DS_Store
 # Download from the Firebase console (see README.md)
 GoogleService-Info.plist
+# Signing keys and profiles
+*.p8
+*.p12
+*.cer
+*.mobileprovision

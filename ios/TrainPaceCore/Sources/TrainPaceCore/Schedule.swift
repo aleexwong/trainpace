@@ -25,6 +25,7 @@ public struct Schedule: Sendable {
     public let plan: TrainingPlan
     public let calendar: Calendar
     public let raceDay: Date
+    /// Midnight at the start of week 1, so that it includes Monday morning runs.
     public let start: Date
     /// Every run in date order. Rest days are left out.
     public let workouts: [ScheduledWorkout]
@@ -42,7 +43,7 @@ public struct Schedule: Sendable {
         self.plan = plan
         self.calendar = calendar
         raceDay = race
-        start = date(1, .mon)
+        start = calendar.startOfDay(for: date(1, .mon))
         workouts = plan.weeks.flatMap { week in
             week.days.filter { $0.workout.type != .rest }.map {
                 ScheduledWorkout(
@@ -76,10 +77,15 @@ public struct Schedule: Sendable {
         workouts.filter { $0.weekNumber == number }
     }
 
+    /// Counts from noon to noon. Some clock changes skip midnight, and the day
+    /// after one of those would count as 0 days later.
     public func days(from: Date, to: Date) -> Int {
-        calendar.dateComponents(
-            [.day], from: calendar.startOfDay(for: from), to: calendar.startOfDay(for: to)
-        ).day!
+        func noon(_ date: Date) -> Date {
+            var parts = calendar.dateComponents([.year, .month, .day], from: date)
+            parts.hour = 12
+            return calendar.date(from: parts)!
+        }
+        return calendar.dateComponents([.day], from: noon(from), to: noon(to)).day!
     }
 
     private static func noon(_ text: String, _ calendar: Calendar) -> Date? {
@@ -104,6 +110,8 @@ public extension Calendar {
 }
 
 /// The plan the runner is in now (nearest race first), else the next one to start.
+/// For two plans with the same race date, the first in `plans` wins. The website
+/// passes the newest plan first.
 public func activeSchedule(
     in plans: [TrainingPlan], now: Date = .now, calendar: Calendar = .plan
 ) -> Schedule? {

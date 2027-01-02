@@ -93,4 +93,32 @@ public struct TrainingPlan: Codable, Hashable, Identifiable, Sendable {
         self.paces = paces
         self.completedWorkouts = completedWorkouts
     }
+
+    /// The website takes the id from the document's name, so a document without
+    /// an `id` field is valid. The caller sets the id after decoding.
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decodeIfPresent(String.self, forKey: .id) ?? ""
+        name = try values.decode(String.self, forKey: .name)
+        goalRace = try values.decode(String.self, forKey: .goalRace)
+        raceDate = try values.decode(String.self, forKey: .raceDate)
+        totalWeeks = try values.decode(Int.self, forKey: .totalWeeks)
+        weeks = try values.decode([TrainingWeek].self, forKey: .weeks)
+        paces = try values.decode(PlanPaces.self, forKey: .paces)
+        completedWorkouts = try values.decodeIfPresent([String: String].self, forKey: .completedWorkouts)
+    }
+
+    /// The distance to run in km, or nil when the plan doesn't say. The website
+    /// saves race day with a distance of 0, so that comes from the goal race.
+    public func distanceKm(for workout: Workout) -> Double? {
+        if let km = workout.distanceKm, km > 0 { return km }
+        guard workout.type == .race else { return nil }
+        return switch goalRace {
+        case "5K": 5
+        case "10K": 10
+        case "Half Marathon": 21.1
+        case "Marathon": 42.2
+        default: nil
+        }
+    }
 }

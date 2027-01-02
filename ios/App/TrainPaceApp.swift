@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct TrainPaceApp: App {
@@ -12,6 +13,11 @@ struct TrainPaceApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active { model.refresh() }
                 }
+                // A new day while the app stays open.
+                .onReceive(NotificationCenter.default.publisher(
+                    for: UIApplication.significantTimeChangeNotification
+                )) { _ in model.refresh() }
+                .onReceive(NotificationCenter.default.publisher(for: .runMarkedDone)) { _ in model.refresh() }
         }
     }
 

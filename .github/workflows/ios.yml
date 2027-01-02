@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - run: swift test --package-path ios/TrainPaceCore
 
   app:
@@ -27,12 +29,22 @@ jobs:
         working-directory: ios
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Cache Swift packages
         uses: actions/cache@v4
         with:
           path: ios/build/SourcePackages
           key: ios-packages-${{ hashFiles('ios/project.yml') }}
+          restore-keys: ios-packages-
+
+      # The first boot takes minutes, so it runs while the app builds.
+      - name: Boot a simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone 16"))][0].udid')
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+          nohup xcrun simctl bootstatus "$id" -b > /dev/null 2>&1 &
 
       - name: Generate the Xcode project
         env:
@@ -41,22 +53,26 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
-      - name: Pick a simulator
+      - name: Build
+        id: build
         run: |
-          id=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone 16"))][0].udid')
-          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
-
-      - name: Build and run UI tests
-        run: |
-          set -o pipefail
-          xcodebuild test -project TrainPace.xcodeproj -scheme TrainPace \
+          xcodebuild build-for-testing -project TrainPace.xcodeproj -scheme TrainPace \
             -destination "id=$SIMULATOR" -derivedDataPath build \
-            -skipPackagePluginValidation -quiet
+            -skipPackagePluginValidation -quiet COMPILER_INDEX_STORE_ENABLE=NO
+
+      # Without parallel testing the tests run on the booted simulator, not on a
+      # new clone, and the screenshots reuse it.
+      - name: Run UI tests
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR" -b
+          xcodebuild test-without-building -project TrainPace.xcodeproj -scheme TrainPace \
+            -destination "id=$SIMULATOR" -derivedDataPath build \
+            -parallel-testing-enabled NO -resultBundlePath build/Tests.xcresult
 
       - name: Screenshots
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          xcrun simctl boot "$SIMULATOR" || true
-          xcrun simctl bootstatus "$SIMULATOR"
+          xcrun simctl bootstatus "$SIMULATOR" -b
           xcrun simctl install "$SIMULATOR" build/Build/Products/Debug-iphonesimulator/TrainPace.app
           mkdir -p build/screenshots
           shot() {
@@ -68,6 +84,10 @@ jobs:
           shot today -demo
           shot plan -demo -planTab
           shot sign-in -demo -signedOut
+          shot load-error -demo -loadError
+          xcrun simctl ui "$SIMULATOR" content_size accessibility-large
+          shot today-large-text -demo
+          xcrun simctl ui "$SIMULATOR" content_size large
           xcrun simctl ui "$SIMULATOR" appearance dark
           shot today-dark -demo
 
@@ -77,3 +97,10 @@ jobs:
           name: ios-screenshots
           path: ios/build/screenshots
           retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-test-results
+          path: ios/build/Tests.xcresult
+          retention-days: 7

@@ -25,7 +25,10 @@ struct HealthRuns {
             sortDescriptors: [SortDescriptor(\.startDate)]
         )
         return try await query.result(for: store).map { workout in
+            // Some apps save only the total, without the distance samples that
+            // the statistics are made from.
             let distance = workout.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity()
+                ?? workout.totalDistance
             return RecordedRun(
                 start: workout.startDate, end: workout.endDate,
                 distanceKm: (distance?.doubleValue(for: .meter()) ?? 0) / 1000

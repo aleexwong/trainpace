@@ -23,7 +23,8 @@ public struct PaceRange: Hashable, Sendable {
     public let slow: Int
 
     /// Reads "6:49–7:23" or "10:58-11:53 min/miles". Returns nil for text that
-    /// isn't a possible running pace.
+    /// isn't a possible running pace, with the limits of importedPaceToKm in
+    /// plan-math.ts.
     public init?(_ text: String, perMile: Bool = false) {
         let isPerMile = perMile || text.range(of: #"/\s*mi"#, options: [.regularExpression, .caseInsensitive]) != nil
         let seconds = text.matches(of: #/(\d{1,2}):(\d{2})/#).map { match -> Int in
@@ -31,7 +32,7 @@ public struct PaceRange: Hashable, Sendable {
             return Int((isPerMile ? total / kmPerMile : total).rounded())
         }
         guard let fast = seconds.prefix(2).min(), let slow = seconds.prefix(2).max(),
-              fast >= 120, slow <= 1200 else { return nil }
+              fast >= 100, slow <= 1200 else { return nil }
         self.fast = fast
         self.slow = slow
     }

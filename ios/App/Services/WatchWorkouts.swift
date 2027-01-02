@@ -10,7 +10,7 @@ struct WatchWorkouts {
     enum Failure: LocalizedError {
         case notAllowed
         var errorDescription: String? {
-            "TrainPace isn't allowed to add workouts. You can change this in the Settings app."
+            "TrainPace isn't allowed to add workouts. You can change this in the Watch app, under Workout."
         }
     }
 
@@ -19,19 +19,25 @@ struct WatchWorkouts {
     func send(_ workouts: [ScheduledWorkout], from schedule: Schedule, unit: DistanceUnit) async throws {
         let scheduler = WorkoutScheduler.shared
         guard await scheduler.requestAuthorization() == .authorized else { throw Failure.notAllowed }
+        // WorkoutKit reads dates in the phone's own calendar, which may not be
+        // Gregorian like the plan's.
+        var calendar = Calendar.current
+        calendar.timeZone = schedule.calendar.timeZone
         await scheduler.removeAllWorkouts()
         for item in workouts {
-            var when = schedule.calendar.dateComponents([.year, .month, .day], from: item.date)
+            var when = calendar.dateComponents([.era, .year, .month, .day], from: item.date)
             when.hour = 7
             await scheduler.schedule(WorkoutPlan(.custom(workout(item, schedule.plan, unit))), at: when)
         }
     }
 
     private func workout(_ item: ScheduledWorkout, _ plan: TrainingPlan, _ unit: DistanceUnit) -> CustomWorkout {
-        let goal: WorkoutGoal = if let km = item.workout.distanceKm, km > 0 {
+        let goal: WorkoutGoal = if let km = plan.distanceKm(for: item.workout) {
             .distance(unit == .mi ? km / 1.609344 : km, unit == .mi ? .miles : .kilometers)
-        } else {
+        } else if item.workout.durationMin > 0 {
             .time(item.workout.durationMin, .minutes)
+        } else {
+            .open
         }
         var step = WorkoutStep(goal: goal)
         // Tempo and interval runs include easy running, and the plan doesn't
