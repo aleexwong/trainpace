@@ -144,6 +144,7 @@ export function RaceDetailsForm({
                   type="number"
                   data-testid="fuel-time-minutes"
                   placeholder="Minutes (e.g. 45)"
+                  aria-label="Finish time in minutes"
                   value={timeMinutes}
                   onChange={(e) => setTimeMinutes(e.target.value)}
                   className="w-full px-4 py-3 text-lg border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
@@ -158,6 +159,7 @@ export function RaceDetailsForm({
                     type="number"
                     data-testid="fuel-time-hours"
                     placeholder="HH"
+                    aria-label="Hours"
                     value={timeHours}
                     onChange={(e) => setTimeHours(e.target.value)}
                     className="w-full px-4 py-3 text-lg border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
@@ -171,6 +173,7 @@ export function RaceDetailsForm({
                     type="number"
                     data-testid="fuel-time-minutes"
                     placeholder="MM"
+                    aria-label="Minutes"
                     value={timeMinutes}
                     onChange={(e) => setTimeMinutes(e.target.value)}
                     className="w-full px-4 py-3 text-lg border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
@@ -194,6 +197,7 @@ export function RaceDetailsForm({
                 type="text"
                 inputMode="decimal"
                 placeholder={weightUnit === "kg" ? "e.g. 68.5" : "e.g. 150"}
+                aria-label={`Weight in ${weightUnit}`}
                 value={displayValue}
                 onChange={(e) => handleWeightChange(e.target.value)}
                 className="w-full px-4 py-3 pr-20 text-lg border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
@@ -245,6 +249,7 @@ export function RaceDetailsForm({
             min={MIN_CARBS_PER_HOUR}
             max={MAX_CARBS_PER_HOUR[raceType]}
             step={5}
+            thumbLabel="Carbs per hour"
             className="mt-2"
           />
           <div className="flex justify-between text-xs text-gray-500 mt-2">

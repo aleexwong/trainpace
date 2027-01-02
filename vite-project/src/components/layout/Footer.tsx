@@ -90,6 +90,14 @@ const Footer = () => {
                   Race Simulator
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/pace-band"
+                  className="text-slate-600 hover:text-emerald-600 transition-colors text-sm"
+                >
+                  Pace Band
+                </Link>
+              </li>
             </ul>
           </div>
 

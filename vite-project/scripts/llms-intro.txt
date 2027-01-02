@@ -34,5 +34,6 @@ Tools exposed by the MCP server:
 - [Pace Calculator](https://trainpace.com/calculator): Training paces (easy, tempo, interval, long run) from a recent race result
 - [VDOT Calculator](https://trainpace.com/vdot): VDOT fitness score and equivalent race-time predictions
 - [Training Plan Builder](https://trainpace.com/plan): Personalized week-by-week 5K/10K/half/marathon plans
+- [Pace Band](https://trainpace.com/pace-band): Printable wristband with split times, sized to the runner's wrist
 - [Race Fuel Planner](https://trainpace.com/fuel): Carb and gel strategy for race day
 - [Elevation Finder](https://trainpace.com/elevation-finder): Upload a GPX file for elevation profile, climb analysis, and pacing guidance

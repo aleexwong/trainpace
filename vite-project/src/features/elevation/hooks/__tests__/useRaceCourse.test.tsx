@@ -21,10 +21,10 @@ const { boston, chicago } = marathonData;
 
 let result: ReturnType<typeof useRaceCourse>;
 // Every render, because act() hides the ones before effects run.
-let renders: Array<{ raceKey?: string; name?: string; distance?: number }>;
+let renders: Array<{ raceKey?: string; name?: string; start?: number }>;
 function Probe({ raceKey }: { raceKey?: string }) {
   result = useRaceCourse(raceKey);
-  renders.push({ raceKey, name: result.course?.name, distance: result.course?.distance });
+  renders.push({ raceKey, name: result.course?.name, start: result.course?.startElevation });
   return null;
 }
 
@@ -82,53 +82,32 @@ describe("useRaceCourse", () => {
   });
 
   it("applies the admin override for the doc and the date", async () => {
+    const points = [point(1), point(2)];
     mocks.docs["race_routes/chicago"] = { docId: "newDoc", raceDate: "2027-10-10" };
-    mocks.docs["gpx_uploads/newDoc"] = { metadata: { totalDistance: 42.3 } };
+    mocks.docs["gpx_uploads/newDoc"] = { displayPoints: points };
     await render("chicago");
     expect(result.resolvedDocId).toBe("newDoc");
     expect(result.raceDate).toBe("2027-10-10");
-    expect(result.course).toMatchObject({ distance: 42.3, raceDate: "2027-10-10" });
+    expect(result.course).toMatchObject({ thumbnailPoints: points, raceDate: "2027-10-10" });
   });
 
-  it("prefers static route data over metadata and points", async () => {
+  it("takes only the course line from an unmeasured course's doc", async () => {
     const points = [point(1), point(2)];
     mocks.docs[`gpx_uploads/${chicago.slug}`] = {
       staticRouteData: {
-        totalDistance: 42.4,
-        totalElevationGain: 111,
-        totalElevationLoss: 112,
+        totalDistance: 42.9,
+        totalElevationGain: 8,
+        totalElevationLoss: 10,
         elevationProfile: [
-          { distanceKm: 0, elevation: 180.6 },
-          { distanceKm: 42.4, elevation: 170.2 },
+          { distanceKm: 0, elevation: 1 },
+          { distanceKm: 42.9, elevation: 2 },
         ],
       },
-      metadata: { totalDistance: 1, elevationGain: 2, elevationLoss: 3, startElevation: 4, endElevation: 5 },
+      metadata: { totalDistance: 42.9, elevationGain: 8, startElevation: 1 },
       thumbnailPoints: points,
     };
     await render("chicago");
-    expect(result.course).toMatchObject({
-      distance: 42.4,
-      elevationGain: 111,
-      elevationLoss: 112,
-      startElevation: 181,
-      endElevation: 170,
-      thumbnailPoints: points,
-    });
-  });
-
-  it("fills a metadata-only doc from metadata, then points, then the bundle", async () => {
-    mocks.docs[`gpx_uploads/${chicago.slug}`] = {
-      metadata: { elevationGain: 120, startElevation: 190 },
-      displayPoints: [point(7), point(33)],
-    };
-    await render("chicago");
-    expect(result.course).toMatchObject({
-      distance: chicago.distance,
-      elevationGain: 120,
-      elevationLoss: chicago.elevationLoss,
-      startElevation: 190,
-      endElevation: 33,
-    });
+    expect(result.course).toEqual({ ...chicago, thumbnailPoints: points });
   });
 
   it("keeps the measured gain and loss for the measured course doc", async () => {
@@ -147,31 +126,31 @@ describe("useRaceCourse", () => {
     mocks.docs[`gpx_uploads/${boston.slug}`] = slow.promise;
     await render("boston");
     await render("chicago");
-    await act(async () => slow.resolve({ metadata: { totalDistance: 1 } }));
+    await act(async () => slow.resolve({ staticRouteData: { elevationProfile: [{ distanceKm: 0, elevation: 1 }, { distanceKm: 42, elevation: 2 }] } }));
     expect(result.course).toEqual(chicago);
     expect(result.resolvedDocId).toBe(chicago.slug);
     expect(result.pointsPending).toBe(false);
   });
 
   it("never renders one race's data under another race", async () => {
-    mocks.docs[`gpx_uploads/${boston.slug}`] = { metadata: { totalDistance: 1 } };
+    mocks.docs[`gpx_uploads/${boston.slug}`] = { staticRouteData: { elevationProfile: [{ distanceKm: 0, elevation: 1 }, { distanceKm: 42, elevation: 2 }] } };
     await render("boston");
-    expect(result.course?.distance).toBe(1);
+    expect(result.course?.startElevation).toBe(1);
     await render("chicago");
     const chicagoRenders = renders.filter((r) => r.raceKey === "chicago");
     expect(chicagoRenders.length).toBeGreaterThan(0);
     for (const r of chicagoRenders) {
-      expect(r).toMatchObject({ name: chicago.name, distance: chicago.distance });
+      expect(r).toMatchObject({ name: chicago.name, start: chicago.startElevation });
     }
   });
 
   it("starts again from the bundled course after a page without one", async () => {
-    mocks.docs[`gpx_uploads/${chicago.slug}`] = { metadata: { totalDistance: 1 } };
+    mocks.docs[`gpx_uploads/${chicago.slug}`] = { staticRouteData: { elevationProfile: [{ distanceKm: 0, elevation: 1 }, { distanceKm: 42, elevation: 2 }] } };
     await render("chicago");
     await render(undefined);
     renders = [];
     await render("chicago");
-    expect(renders[0].distance).toBe(chicago.distance);
+    expect(renders[0].start).toBe(chicago.startElevation);
   });
 
   it("applies the date override when the route doc is missing", async () => {

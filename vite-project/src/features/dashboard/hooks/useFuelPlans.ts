@@ -3,7 +3,7 @@ import {
   collection,
   query,
   where,
-  getDocs,
+  getDocsFromServer,
   orderBy,
 } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
@@ -19,13 +19,15 @@ export function useFuelPlans(userId: string | undefined) {
 
     try {
       setLoading(true);
+      setError(null);
       const fuelPlansQuery = query(
         collection(db, "user_fuel_plans"),
         where("userId", "==", userId),
         orderBy("createdAt", "desc")
       );
 
-      const snapshot = await getDocs(fuelPlansQuery);
+      // Not getDocs: offline, that returns an empty list instead of an error.
+      const snapshot = await getDocsFromServer(fuelPlansQuery);
       const plans = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
@@ -34,7 +36,7 @@ export function useFuelPlans(userId: string | undefined) {
       setFuelPlans(plans);
     } catch (err) {
       console.error("Error loading fuel plans:", err);
-      setError("Failed to load fuel plans");
+      setError("Your fuel plans could not be loaded.");
     } finally {
       setLoading(false);
     }

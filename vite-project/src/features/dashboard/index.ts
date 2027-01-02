@@ -5,6 +5,7 @@ export { PacePlanCard } from "./components/PacePlanCard";
 export { RoutesSection } from "./components/RoutesSection";
 export { FuelPlansSection } from "./components/FuelPlansSection";
 export { PacePlansSection } from "./components/PacePlansSection";
+export { LoadError } from "./components/LoadError";
 export { SearchBar } from "./components/SearchBar";
 export { TrainingPlanCard } from "./components/TrainingPlanCard";
 export { TrainingPlansSection } from "./components/TrainingPlansSection";

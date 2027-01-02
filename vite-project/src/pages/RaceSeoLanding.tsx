@@ -14,8 +14,7 @@ import {
   RaceTips,
 } from "@/features/seo-pages/components/RacePrepBlocks";
 import { RaceGuideSection } from "@/features/seo-pages/components/RaceGuideSection";
-import { isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
-import { formatKm, formatMeters } from "@/features/elevation/courseFormat";
+import { elevationSourceNote, formatKm, formatMeters } from "@/features/elevation/courseFormat";
 import { useRaceCourse } from "@/features/elevation/hooks/useRaceCourse";
 
 /** "1-5" → "Miles 1-5", "26" → "Mile 26". */
@@ -231,9 +230,9 @@ export default function RaceSeoLanding() {
                     </div>
                   </div>
                 </div>
-                {page.previewRouteKey && isMeasuredCourse(page.previewRouteKey) && (
-                  <p className="mt-2 text-xs text-gray-500">Gain and loss: {COURSE_ELEVATION_NOTE}</p>
-                )}
+                <p className="mt-2 text-xs text-gray-500">
+                  {elevationSourceNote(previewRoute.elevationSource)}
+                </p>
               </div>
 
               <div className="border-t border-orange-100 bg-white">

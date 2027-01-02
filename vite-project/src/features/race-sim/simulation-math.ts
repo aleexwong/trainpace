@@ -172,6 +172,13 @@ export function simulate(
   };
 }
 
+/** Race time when the runner reaches `km` on a simulated course. */
+export function courseSecondsAtKm(segments: SimSegment[], km: number): number {
+  const seg = segments.find((s) => km <= s.endKm) ?? segments[segments.length - 1];
+  const intoSegment = Math.min(km, seg.endKm) - seg.startKm;
+  return seg.cumulativeTimeSeconds - seg.predictedTimeSeconds + intoSegment * seg.predictedPaceSecPerKm;
+}
+
 export function formatTime(totalSeconds: number): string {
   const s = Math.round(totalSeconds);
   const h = Math.floor(s / 3600);

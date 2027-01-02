@@ -4,7 +4,7 @@ import manifest from "../src/data/course-elevation.json" with { type: "json" };
 // Boston's gain/loss is derived from its course profile (scripts/buildCourseElevation.ts),
 // never asserted as a typed-in number here.
 const { gainM, lossM } = manifest.courses.boston;
-const NOTE = /rises and drops under 3 m ignored/i;
+const NOTE = /rises and drops under 3 m are ignored/i;
 
 test.describe("Boston shows one elevation figure everywhere", () => {
   for (const width of [390, 1280]) {

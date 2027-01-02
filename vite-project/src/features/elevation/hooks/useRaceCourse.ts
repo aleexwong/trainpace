@@ -16,7 +16,10 @@ export interface RaceCourse {
   name: string;
   city: string;
   country: string;
+  /** Official race distance in km. A GPX track usually measures long, so never use its length. */
   distance: number;
+  /** Key of ELEVATION_SOURCE_NOTES. */
+  elevationSource: string;
   elevationGain: number;
   elevationLoss: number;
   startElevation: number;
@@ -41,60 +44,39 @@ const COURSES: Record<string, RaceCourse | undefined> = marathonData;
 
 type RouteDoc = {
   staticRouteData?: {
-    totalDistance?: number;
-    totalElevationGain?: number;
-    totalElevationLoss?: number;
     elevationProfile?: Array<{ distanceKm: number; elevation: number }>;
-  };
-  metadata?: {
-    totalDistance?: number;
-    elevationGain?: number;
-    elevationLoss?: number;
-    startElevation?: number;
-    endElevation?: number;
   };
   thumbnailPoints?: CoursePoint[];
   displayPoints?: CoursePoint[];
 };
 
-const firstFinite = (...values: unknown[]) =>
-  values.find((v): v is number => Number.isFinite(v));
-
+/**
+ * Only the course line, plus elevation for a measured course, comes from the
+ * route doc. Most stored tracks are too coarse to measure climbing (Chicago
+ * reads 8 m), so other courses keep the figures the prerendered page shows.
+ */
 function mergeRouteDoc(
   raceKey: string,
   course: RaceCourse,
   docId: string,
   data: RouteDoc
 ): RaceCourse {
-  const stats = data.staticRouteData;
-  const meta = data.metadata;
-  const profile = stats?.elevationProfile;
+  const profile = data.staticRouteData?.elevationProfile;
   const points = data.thumbnailPoints?.length
     ? data.thumbnailPoints
     : data.displayPoints ?? [];
-  // Measured courses use the shared figure (see courseElevation.ts).
   const measured = courseGainLoss(raceKey, docId, profile);
 
   return {
     ...course,
-    distance: firstFinite(stats?.totalDistance, meta?.totalDistance) ?? course.distance,
-    elevationGain:
-      firstFinite(measured?.gain, stats?.totalElevationGain, meta?.elevationGain) ??
-      course.elevationGain,
-    elevationLoss:
-      firstFinite(measured?.loss, stats?.totalElevationLoss, meta?.elevationLoss) ??
-      course.elevationLoss,
-    startElevation: Math.round(
-      firstFinite(profile?.[0]?.elevation, meta?.startElevation, points[0]?.ele) ??
-        course.startElevation
-    ),
-    endElevation: Math.round(
-      firstFinite(
-        profile?.[profile.length - 1]?.elevation,
-        meta?.endElevation,
-        points[points.length - 1]?.ele
-      ) ?? course.endElevation
-    ),
+    ...(measured && {
+      elevationGain: measured.gain,
+      elevationLoss: measured.loss,
+      startElevation: Math.round(profile?.[0]?.elevation ?? course.startElevation),
+      endElevation: Math.round(
+        profile?.[profile.length - 1]?.elevation ?? course.endElevation
+      ),
+    }),
     thumbnailPoints: points.length ? points : course.thumbnailPoints,
   };
 }
@@ -133,7 +115,10 @@ export function useRaceCourse(raceKey: string | undefined) {
         update({ docId, raceDate });
         const snap = await getDoc(doc(db, "gpx_uploads", docId));
         if (snap.exists()) {
-          update({ live: mergeRouteDoc(raceKey, bundled, docId, snap.data() as RouteDoc) });
+          const data = snap.data() as RouteDoc;
+          update({
+            live: mergeRouteDoc(raceKey, bundled, docId, data),
+          });
         }
       } catch (err) {
         console.error("Failed to load race course:", err);

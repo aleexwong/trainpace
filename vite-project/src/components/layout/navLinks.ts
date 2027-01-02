@@ -5,6 +5,7 @@ export const TOOL_LINKS: NavItem[] = [
   { href: "/vdot", label: "VDOT Calculator" },
   { href: "/plan", label: "Training Plans" },
   { href: "/simulate", label: "Race Simulator" },
+  { href: "/pace-band", label: "Pace Band" },
   { href: "/fuel", label: "Fuel Planner" },
   { href: "/elevation-finder", label: "Elevation Finder" },
 ];

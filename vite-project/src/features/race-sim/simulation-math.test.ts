@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { courseDifficultyFactor, realisticCourseTime, simulate, timeStringToSeconds } from "./simulation-math";
+import { courseDifficultyFactor, courseSecondsAtKm, realisticCourseTime, simulate, timeStringToSeconds } from "./simulation-math";
 import type { CoursePoint } from "./types";
 
 const distanceKm = 42.195;
@@ -56,5 +56,15 @@ describe("timeStringToSeconds", () => {
   it("parses valid times", () => {
     expect(timeStringToSeconds("3:59:59")).toBe(14399);
     expect(timeStringToSeconds("25:00")).toBe(1500);
+  });
+});
+
+describe("courseSecondsAtKm", () => {
+  it("agrees with the checkpoints on the page", () => {
+    const points = [0, 10, 25, distanceKm].map((dist, i) => ({ dist, ele: [0, 200, 50, 90][i], lat: 0, lng: 0 }));
+    const { segments, checkpoints } = simulate(points, goalTime);
+    for (const cp of checkpoints) {
+      expect(courseSecondsAtKm(segments, cp.distKm)).toBeCloseTo(cp.cumulativeTimeSeconds);
+    }
   });
 });

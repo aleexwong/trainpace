@@ -45,6 +45,7 @@ const VdotCalculatorPage = lazy(() => import("./pages/VdotCalculatorPage"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const TrainingPlanPage = lazy(() => import("./pages/TrainingPlanPage"));
 const RaceSimPage = lazy(() => import("./pages/RaceSimPage"));
+const PaceBandPage = lazy(() => import("./pages/PaceBandPage"));
 const BlogList = lazy(() =>
   import("./features/blog").then((m) => ({ default: m.BlogList }))
 );
@@ -75,6 +76,7 @@ function App() {
           <Route path="/vdot" element={<VdotCalculatorPage />} />
           <Route path="/plan" element={<TrainingPlanPage />} />
           <Route path="/simulate" element={<RaceSimPage />} />
+          <Route path="/pace-band" element={<PaceBandPage />} />
           <Route path="/plan/:seoSlug" element={<RemountOnParam name="seoSlug"><PlanSeoLanding /></RemountOnParam>} />
           <Route path="/race" element={<RaceIndex />} />
           <Route path="/race/:raceSlug" element={<RemountOnParam name="raceSlug"><RaceSeoLanding /></RemountOnParam>} />

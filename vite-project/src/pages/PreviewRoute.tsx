@@ -17,8 +17,7 @@ import { Helmet } from "react-helmet-async";
 import { previewRouteTitle } from "@/lib/seo/titles";
 import { SavePreviewRouteButton } from "../components/SavePreviewRouteButton";
 import { BASE_URL } from "@/lib/seo/types";
-import { isMeasuredCourse, COURSE_ELEVATION_NOTE } from "@/features/elevation/courseElevation";
-import { courseDescription, formatKm, formatMeters } from "@/features/elevation/courseFormat";
+import { courseDescription, elevationSourceNote, formatKm, formatMeters } from "@/features/elevation/courseFormat";
 import { useRaceCourse, type RaceCourse } from "@/features/elevation/hooks/useRaceCourse";
 
 type FAQItem = NonNullable<RaceCourse["faq"]>[number];
@@ -203,7 +202,7 @@ export default function PreviewRoute() {
         </p>
 
         {/* Key Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <div className="flex items-center space-x-2 mb-1">
               <MapPin className="w-4 h-4 text-emerald-500" />
@@ -222,9 +221,6 @@ export default function PreviewRoute() {
             <p className="text-2xl font-bold text-gray-900">
               {formatMeters(route.elevationGain)}
             </p>
-            {isMeasuredCourse(slug) && (
-              <p className="text-xs text-gray-500 mt-1">{COURSE_ELEVATION_NOTE}</p>
-            )}
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-4">
@@ -245,6 +241,7 @@ export default function PreviewRoute() {
             <p className="text-lg font-bold text-gray-900">{route.raceDate}</p>
           </div>
         </div>
+        <p className="mt-2 text-xs text-gray-500">{elevationSourceNote(route.elevationSource)}</p>
       </div>
 
       {/* Route Map */}

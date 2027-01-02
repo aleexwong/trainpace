@@ -3,7 +3,7 @@ import {
   collection,
   query,
   where,
-  getDocs,
+  getDocsFromServer,
   orderBy,
 } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
@@ -19,13 +19,15 @@ export function usePacePlans(userId: string | undefined) {
 
     try {
       setLoading(true);
+      setError(null);
       const pacePlansQuery = query(
         collection(db, "user_pace_plans"),
         where("userId", "==", userId),
         orderBy("createdAt", "desc")
       );
 
-      const snapshot = await getDocs(pacePlansQuery);
+      // Not getDocs: offline, that returns an empty list instead of an error.
+      const snapshot = await getDocsFromServer(pacePlansQuery);
       const plans = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
@@ -47,7 +49,7 @@ export function usePacePlans(userId: string | undefined) {
       setPacePlans(plans);
     } catch (err) {
       console.error("Error loading pace plans:", err);
-      setError("Failed to load pace plans");
+      setError("Your pace plans could not be loaded.");
     } finally {
       setLoading(false);
     }

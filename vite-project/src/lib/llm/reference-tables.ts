@@ -25,6 +25,12 @@ import { calculateFuelPlan } from "../../features/fuel/fuel-math";
 import type { RaceType } from "../../features/fuel/types";
 import { PLAN_WEEKS, buildPhaseMap } from "../../features/plan/plan-math";
 import type { GoalRace, FitnessLevel } from "../../features/plan/types";
+import {
+  BAND_WIDTH_MM,
+  OVERLAP_MM,
+  SLACK_MM,
+} from "../../features/pace-band/band-math";
+import { KM_PER_MILE, MARATHON_KM } from "../units";
 import type { DocTable } from "./types";
 
 // ── Distances ──────────────────────────────────────────────────────────────
@@ -248,5 +254,49 @@ export function planStructureTable(): DocTable {
       "Taper",
     ],
     rows,
+  };
+}
+
+// ── Pace band ──────────────────────────────────────────────────────────────
+
+/** Cut size of the printed band for each wrist size. */
+export function paceBandSizeTable(): DocTable {
+  return {
+    type: "table",
+    caption: `Each band is ${BAND_WIDTH_MM / 10} cm wide. The length includes ${SLACK_MM / 10} cm of slack and ${OVERLAP_MM / 10} cm of overlap for tape.`,
+    headers: ["Wrist size", "Band length"],
+    rows: [140, 150, 160, 170, 180, 190, 200].map((wristMm) =>
+      [wristMm, wristMm + SLACK_MM + OVERLAP_MM].map(
+        (mm) => `${mm / 10} cm (${(mm / 25.4).toFixed(1)} in)`
+      )
+    ),
+  };
+}
+
+// ── Marathon splits ────────────────────────────────────────────────────────
+
+/** Even-pace marathon splits for common goal times. */
+export function marathonSplitTable(): DocTable {
+  const marks: [string, number][] = [
+    ["5K", 5],
+    ["10K", 10],
+    ["Halfway", MARATHON_KM / 2],
+    ["30K", 30],
+    ["20 miles", 20 * KM_PER_MILE],
+    ["40K", 40],
+  ];
+  return {
+    type: "table",
+    caption: "Even-pace marathon splits",
+    headers: ["Goal time", "Pace per km", "Pace per mile", ...marks.map(([label]) => label)],
+    rows: [180, 195, 210, 225, 240, 255, 270, 300].map((minutes) => {
+      const pace = (minutes * 60) / MARATHON_KM;
+      return [
+        formatTime(minutes * 60),
+        formatPace(pace),
+        formatPace(pace * KM_PER_MILE),
+        ...marks.map(([, km]) => formatTime(pace * km)),
+      ];
+    }),
   };
 }

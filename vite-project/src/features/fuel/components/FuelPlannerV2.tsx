@@ -23,6 +23,7 @@ import {
 } from "../hooks/useFuelCalculation";
 import { useAIRecommendations } from "../hooks/useAIRecommendations";
 import { useFuelPlanPersistence } from "../hooks/useFuelPlanPersistence";
+import { buildFuelShareUrl } from "../shareLink";
 import { RaceDetailsForm } from "./RaceDetailsForm";
 import { FuelPlanResults } from "./FuelPlanResults";
 import { FuelPlanPlaceholder } from "./FuelPlanPlaceholder";
@@ -35,6 +36,8 @@ export interface FuelPlannerV2Props {
     raceType?: RaceType;
     timeHours?: string;
     timeMinutes?: string;
+    /** Only a share link sets this, so it also opens the finished plan. */
+    carbsPerHour?: number;
   };
 }
 
@@ -65,7 +68,9 @@ export function FuelPlannerV2({
   const [timeMinutes, setTimeMinutes] = useState(
     initialInputs?.timeMinutes ?? ""
   );
-  const [customCarbsPerHour, setCustomCarbsPerHour] = useState<number | undefined>(undefined);
+  const [customCarbsPerHour, setCustomCarbsPerHour] = useState<number | undefined>(
+    initialInputs?.carbsPerHour
+  );
   const [result, setResult] = useState<FuelPlanResult | null>(null);
   const mobileResultsRef = useRevealOnShow<HTMLDivElement>(!!result);
 
@@ -126,7 +131,9 @@ export function FuelPlannerV2({
   // Download live. Invalid input clears it rather than showing the old one.
   // `generated` survives a momentarily invalid field (backspacing the hours),
   // so the plan comes back as soon as the input is valid again.
-  const [generated, setGenerated] = useState(false);
+  const [generated, setGenerated] = useState(
+    initialInputs?.carbsPerHour !== undefined
+  );
   useEffect(() => {
     if (generated) setResult(calculationResult);
     resetRecommendations();
@@ -243,6 +250,29 @@ export function FuelPlannerV2({
     });
   };
 
+  const handleShare = async () => {
+    if (!result) return;
+
+    try {
+      await navigator.clipboard.writeText(
+        buildFuelShareUrl({
+          raceType,
+          finishTimeMin: getFinishTimeInMinutes(raceType, timeHours, timeMinutes),
+          carbsPerHour: result.carbsPerHour,
+        })
+      );
+      toast({ title: "Link copied" });
+
+      ReactGA.event({
+        category: "Fuel Planner",
+        action: "Copied Share Link",
+        label: raceType,
+      });
+    } catch {
+      toast({ title: "Could not copy link", variant: "destructive" });
+    }
+  };
+
   const handleFeedback = (helpful: boolean) => {
     setFeedbackGiven(true);
 
@@ -308,6 +338,7 @@ export function FuelPlannerV2({
             <button
               onClick={() => setShowInfo(!showInfo)}
               className="p-3 rounded-full bg-white shadow-md hover:shadow-lg transition-all"
+              aria-label={showInfo ? "Hide information" : "Show information"}
             >
               <Info className="h-5 w-5 md:h-6 md:w-6 text-emerald-600" />
             </button>
@@ -360,6 +391,7 @@ export function FuelPlannerV2({
                   onEdit={handleEdit}
                   onCopy={handleCopy}
                   onDownload={handleDownload}
+                  onShare={handleShare}
                 />
               ) : (
                 <FuelPlanPlaceholder />
@@ -390,6 +422,7 @@ export function FuelPlannerV2({
                   onEdit={handleEdit}
                   onCopy={handleCopy}
                   onDownload={handleDownload}
+                  onShare={handleShare}
                 />
               )}
             </div>

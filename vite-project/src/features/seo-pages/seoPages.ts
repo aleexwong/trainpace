@@ -2809,7 +2809,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Total gain/loss and grade breakdown',
       'Useful for race course and long-run planning',
     ],
-    cta: { href: '/elevationfinder', label: 'Open ElevationFinder' },
+    cta: { href: '/elevation-finder', label: 'Open ElevationFinder' },
     howTo: {
       name: 'How to analyze a GPX elevation profile',
       description:
@@ -2837,7 +2837,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Visual profile (where climbs are)',
       'Grade breakdown by segment',
     ],
-    cta: { href: '/elevationfinder', label: 'Calculate Elevation Gain' },
+    cta: { href: '/elevation-finder', label: 'Calculate Elevation Gain' },
   },
   {
     id: generatePageId('elevation', 'how-to-read-elevation-profile'),
@@ -2855,7 +2855,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Spotting key climbs and descents',
       'How to adjust effort and pacing',
     ],
-    cta: { href: '/elevationfinder', label: 'View a GPX Elevation Profile' },
+    cta: { href: '/elevation-finder', label: 'View a GPX Elevation Profile' },
     faq: [
       {
         question: 'What is a "hilly" course?',
@@ -2885,7 +2885,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Hardest climbs at a glance',
       'Better pacing strategy for race day',
     ],
-    cta: { href: '/elevationfinder', label: 'Analyze Route Difficulty' },
+    cta: { href: '/elevation-finder', label: 'Analyze Route Difficulty' },
   },
   {
     id: generatePageId('elevation', 'strava-gpx-analyzer'),
@@ -2903,7 +2903,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Elevation profile + map',
       'Grade and climb breakdown',
     ],
-    cta: { href: '/elevationfinder', label: 'Analyze a Strava GPX' },
+    cta: { href: '/elevation-finder', label: 'Analyze a Strava GPX' },
   },
   {
     id: generatePageId('elevation', 'hilly-course-pacing'),
@@ -2921,7 +2921,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Find key climbs before race day',
       'Avoid blowing up late',
     ],
-    cta: { href: '/elevationfinder', label: 'Analyze a Hilly Route' },
+    cta: { href: '/elevation-finder', label: 'Analyze a Hilly Route' },
   },
   {
     id: generatePageId('elevation', 'marathon-course-elevation'),
@@ -2939,7 +2939,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Find the hardest sections',
       'Better pacing + fueling planning',
     ],
-    cta: { href: '/elevationfinder', label: 'Upload a Marathon GPX' },
+    cta: { href: '/elevation-finder', label: 'Upload a Marathon GPX' },
   },
   {
     id: generatePageId('elevation', 'grade-percentage-calculator'),
@@ -2957,7 +2957,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Why 3% vs 8% feels wildly different',
       'Use grade + length to plan effort',
     ],
-    cta: { href: '/elevationfinder', label: 'Analyze a Route' },
+    cta: { href: '/elevation-finder', label: 'Analyze a Route' },
   },
   {
     id: generatePageId('elevation', 'garmin-gpx-analyzer'),
@@ -2975,7 +2975,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Elevation profile + grade breakdown',
       'Find hardest climbs fast',
     ],
-    cta: { href: '/elevationfinder', label: 'Upload Garmin GPX' },
+    cta: { href: '/elevation-finder', label: 'Upload Garmin GPX' },
   },
   {
     id: generatePageId('elevation', 'coros-gpx-analyzer'),
@@ -2993,7 +2993,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Elevation gain/loss',
       'Grade-based difficulty',
     ],
-    cta: { href: '/elevationfinder', label: 'Upload COROS GPX' },
+    cta: { href: '/elevation-finder', label: 'Upload COROS GPX' },
   },
   {
     id: generatePageId('elevation', 'trail-running-elevation'),
@@ -3011,7 +3011,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Better effort planning',
       'Useful for long trail runs',
     ],
-    cta: { href: '/elevationfinder', label: 'Analyze a Trail GPX' },
+    cta: { href: '/elevation-finder', label: 'Analyze a Trail GPX' },
   },
   {
     id: generatePageId('elevation', 'hill-repeats-planning'),
@@ -3029,7 +3029,7 @@ export const elevationGuideSeoPages: SeoPageConfig[] = [
       'Use grade % and climb length',
       'Plan safer downhill segments',
     ],
-    cta: { href: '/elevationfinder', label: 'Find a Hill in Your GPX' },
+    cta: { href: '/elevation-finder', label: 'Find a Hill in Your GPX' },
   },
 ];
 

@@ -40,17 +40,20 @@ import blogData from "../../data/blog-posts.json";
 import faqData from "../../data/faq-data.json";
 import marathonData from "../../data/marathon-data.json";
 import { stripLeadingH1 } from "../../features/blog/utils";
-import { courseDescription, formatKm, formatMeters } from "../../features/elevation/courseFormat";
+import { courseDescription, elevationSourceNote, formatKm, formatMeters } from "../../features/elevation/courseFormat";
 import {
   equivalentRaceTimeTable,
   fuelReferenceTable,
   fuelTimelineTable,
+  marathonSplitTable,
+  paceBandSizeTable,
   planStructureTable,
   trainingPaceTable,
 } from "./reference-tables";
 import type { DocBlock, PageDoc } from "./types";
 import { goalPaceTables } from "../../features/seo-pages/goalPaceTables";
 import {
+  PACE_BAND_DESCRIPTION,
   SIMULATE_DESCRIPTION,
   STATIC_PAGE_TITLES,
   VDOT_DESCRIPTION,
@@ -378,6 +381,8 @@ export function getPageDescription(url: string): string {
       return "Free periodized running plans for 5K to marathon: week-by-week base, development, sharpening, and taper phases sized to your fitness.";
     case "/simulate":
       return SIMULATE_DESCRIPTION;
+    case "/pace-band":
+      return PACE_BAND_DESCRIPTION;
     case "/fuel":
       return "How many gels you need for a marathon or half: a fueling schedule with 60-90 g/hr carb targets and timing, so you don't hit the wall.";
     case "/elevationfinder":
@@ -469,6 +474,11 @@ function toolNav(currentPath: string): DocBlock[] {
       href: "/simulate",
       label: "Race Simulator",
       note: "elevation-adjusted splits for major marathons",
+    },
+    {
+      href: "/pace-band",
+      label: "Pace Band",
+      note: "printable wristband with your split times",
     },
     {
       href: "/fuel",
@@ -641,6 +651,7 @@ function courseBlocks(course: MarathonCourse, opts: { faq: boolean }): DocBlock[
         ["Elevation gain", `${formatMeters(course.elevationGain)} (${ft(course.elevationGain)} ft)`],
         ["Elevation loss", `${formatMeters(course.elevationLoss)} (${ft(course.elevationLoss)} ft)`],
         ["Start / finish elevation", `${formatMeters(course.startElevation)} / ${formatMeters(course.endElevation)}`],
+        ["Elevation source", elevationSourceNote(course.elevationSource)],
         ["Official site", course.website],
       ],
     },
@@ -807,6 +818,12 @@ function calculatorBlocks(): DocBlock[] {
     { type: "heading", level: 2, text: "Training paces by 5K time" },
     trainingPaceTable("km"),
     trainingPaceTable("mile"),
+    { type: "heading", level: 2, text: "Marathon split times by goal time" },
+    marathonSplitTable(),
+    {
+      type: "paragraph",
+      text: "These splits are for an even pace. The calculator shows a split for every kilometer or mile of any race distance. It can also plan a negative split (a second half that is 2% faster than the first). You can print the splits as a pace band to wear on your wrist.",
+    },
     { type: "heading", level: 2, text: "How the zones are used" },
     {
       type: "list",
@@ -918,8 +935,44 @@ function simulateBlocks(): DocBlock[] {
       type: "paragraph",
       text: "The grade adjustment uses the Minetti et al. (2002) energy cost of running on slopes. The simulator also checks the goal against your VDOT, so you can see whether it is realistic for your current fitness.",
     },
+    {
+      type: "paragraph",
+      text: "You can print a pace band for the course. It lists your target time at every kilometer or mile, with the hills already included.",
+    },
     { type: "heading", level: 2, text: "Courses you can simulate" },
     { type: "list", items: courses.map((c) => c.name) },
+  ];
+}
+
+function paceBandBlocks(): DocBlock[] {
+  return [
+    { type: "heading", level: 1, text: "Printable Pace Band" },
+    {
+      type: "paragraph",
+      text: "A pace band is a strip of paper that you wear on your wrist during a race. It shows the time you should see on your watch at each mile or kilometer. Choose a marathon, half marathon or 10K, enter your goal time and set your wrist size. A 3D view shows how the band fits, and the band prints at the correct size.",
+    },
+    { type: "heading", level: 2, text: "Pace band size by wrist size" },
+    {
+      type: "paragraph",
+      text: "To find your wrist size, wrap a string around your wrist where you wear a watch, then measure the string.",
+    },
+    paceBandSizeTable(),
+    { type: "heading", level: 2, text: "Marathon splits by goal time" },
+    {
+      type: "paragraph",
+      text: "The splits use an even pace from start to finish. They do not change for hills.",
+    },
+    marathonSplitTable(),
+    { type: "heading", level: 2, text: "How to print and wear it" },
+    {
+      type: "list",
+      ordered: true,
+      items: [
+        "Print at 100% (Actual size). A line on the page lets you check the size with a ruler.",
+        "Cut along the dashed line. Clear tape on both sides protects the band from sweat and rain.",
+        "Wrap it around your wrist, slide the blank end under, and tape it.",
+      ],
+    },
   ];
 }
 
@@ -1304,6 +1357,8 @@ function getContentBlocks(url: string): DocBlock[] {
       return planBlocks();
     case "/simulate":
       return simulateBlocks();
+    case "/pace-band":
+      return paceBandBlocks();
     case "/fuel":
       return fuelBlocks();
     case "/elevationfinder":
@@ -1370,6 +1425,7 @@ export function getAllDocPaths(): string[] {
     "/fuel",
     "/plan",
     "/simulate",
+    "/pace-band",
     "/elevationfinder",
     "/elevation-finder",
     "/race",
